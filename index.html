@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jmai Spel – alla spel på ett ställe</title>
+<title>No Cap Spel – alla spel på ett ställe</title>
 <meta name="description" content="Racing, skräck, frågesport, ordpussel och mattespel. Spela direkt i webbläsaren.">
 <link rel="icon" type="image/png" sizes="32x32" href="ikoner/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181a33">
-<meta name="apple-mobile-web-app-title" content="Jmai Spel">
-<meta name="application-name" content="Jmai Spel">
+<meta name="apple-mobile-web-app-title" content="No Cap Spel">
+<meta name="application-name" content="No Cap Spel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -37,7 +37,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .logo span:nth-child(1){color:var(--yellow);transform:rotate(-8deg)}
 .logo span:nth-child(2){color:var(--pink);transform:rotate(6deg) translateY(2px)}
 .logo span:nth-child(3){color:var(--cyan);transform:rotate(-4deg)}
+.logo span:nth-child(3){margin-left:8px}
 .logo span:nth-child(4){color:var(--green);transform:rotate(9deg) translateY(-2px)}
+.logo span:nth-child(5){color:var(--orange);transform:rotate(-6deg) translateY(1px)}
 .logo span.sp{color:#fff;margin-left:8px;transform:rotate(-2deg)}
 .search{flex:1;max-width:520px;margin:0 auto;position:relative}
 .search input{width:100%;height:42px;border-radius:21px;border:2px solid var(--line);background:var(--bg);color:var(--text);padding:0 18px 0 44px;font:inherit;font-size:15px}
@@ -135,6 +137,10 @@ main{margin-left:var(--side);padding:calc(var(--top) + 18px) 24px 60px}
   animation:ram 14s linear infinite}
 @keyframes ram{to{background-position:0 0,300% 0}}
 .frame .grid{transform:rotate(.4deg)}
+.frame.tillsammans{transform:rotate(.4deg);background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    linear-gradient(120deg,var(--pink),var(--orange),var(--yellow),var(--pink)) 0 0/300% 100% border-box}
+.frame.tillsammans .grid{transform:rotate(-.4deg)}
+.frame .row-head{margin-bottom:12px}
 .grid.mini{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 /* tuesday mini games */
 .minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -189,7 +195,7 @@ footer a{color:var(--cyan)}
 
 <header class="top">
   <button class="burger" id="burger" aria-label="Visa kategorier" aria-expanded="false">☰</button>
-  <a href="#" class="logo display" id="home" aria-label="Jmai Spel, till startsidan"><span>J</span><span>M</span><span>A</span><span>I</span><span class="sp">spel</span></a>
+  <a href="#" class="logo display" id="home" aria-label="No Cap Spel, till startsidan"><span>N</span><span>O</span><span>C</span><span>A</span><span>P</span><span class="sp">spel</span></a>
   <label class="search"><span class="sr" hidden>Sök spel</span><input id="q" type="search" placeholder="Sök bland 37 spel …" autocomplete="off" aria-label="Sök spel"></label>
   <button class="random" id="random" title="Öppna ett slumpat spel">🎲 <span class="t">Slumpa spel</span></button>
 </header>
@@ -286,16 +292,18 @@ const MINIS = [
 GAMES.push(...MINIS);
 
 const BADGE_TXT = {new:'NY!', hot:'HETT 🔥', d3:'3D', code:'Kod', mp:'Flera spelare'};
-const HERO_FAST = ['crazy-sander','gta7','tuta-kor','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
+const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
+// Spel som kräver flera spelare visas i en egen ram på startsidan, inte bland visningsspelen eller i raderna.
+const arFler = g => g.b.includes('mp');
 // Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
 const STORA = ['kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
-  'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','dawnrift','helicopter','office-space','geohuntklon','planetarium'];
+  'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','dawnrift','helicopter','office-space','planetarium'];
 const HERO = (() => {
   let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}
-  const val = STORA.filter(id => id !== senast && GAMES.some(g => g.id === id && g.img));
+  const val = STORA.filter(id => id !== senast && GAMES.some(g => g.id === id && g.img && !arFler(g)));
   const stor = val[Math.floor(Math.random() * val.length)];
   try { localStorage.setItem('jmai_storspel', stor); } catch (e) {}
-  return [stor, ...HERO_FAST.filter(h => h !== stor)].slice(0, 8);
+  return [stor, ...HERO_FAST.filter(h => h !== stor && !arFler(GAMES.find(g => g.id === h)))].slice(0, 8);
 })();
 const ROWS = ['action','racing','party','ord','barn','matte','sprak','geo','skrack','kreativ'];
 const ROW_TEXT = {
@@ -370,6 +378,17 @@ function rowEl(id, list, title, text, more=true){
   return sec;
 }
 
+function tillsammansSection(){
+  const sec = document.createElement('section');
+  sec.className = 'frame tillsammans';
+  sec.setAttribute('aria-label', 'Spel för flera spelare');
+  sec.insertAdjacentHTML('beforeend', `<div class="row-head"><h2 class="display"><span class="blob" style="background:var(--pink)">🎉</span>Spela tillsammans</h2><p>Spel för flera spelare, i soffan, klassrummet eller ute</p></div>`);
+  const grid = document.createElement('div'); grid.className = 'grid';
+  GAMES.filter(arFler).forEach((g,i) => grid.appendChild(tile(g,i)));
+  sec.appendChild(grid);
+  return sec;
+}
+
 function miniSection(){
   // En ram utan rubrik med alla Tisdagsspel som egna rutor
   const sec = document.createElement('section');
@@ -391,9 +410,11 @@ function show(id){
     bento.className = 'bento';
     HERO.forEach((h,i) => bento.appendChild(tile(GAMES.find(g=>g.id===h), i)));
     main.appendChild(bento);
-    main.appendChild(rowEl('nytt', inCat('nytt'), 'Nytt just nu', 'Det senaste från verkstaden'));
+    main.appendChild(rowEl('nytt', inCat('nytt').filter(g => !arFler(g)), 'Nytt just nu', 'Det senaste från verkstaden'));
+    main.appendChild(tillsammansSection());
     ROWS.forEach((r,i) => {
-      main.appendChild(rowEl(r, inCat(r).filter(g => !g.tp), null, ROW_TEXT[r]));
+      const lista = inCat(r).filter(g => !g.tp && !arFler(g));
+      if (lista.length) main.appendChild(rowEl(r, lista, null, ROW_TEXT[r]));
       if (i === 4) main.appendChild(miniSection());
     });
   } else {
