@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jmai Spel – alla spel på ett ställe</title>
 <meta name="description" content="Racing, skräck, frågesport, ordpussel och mattespel. Spela direkt i webbläsaren.">
+<link rel="icon" type="image/png" sizes="32x32" href="ikoner/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#181a33">
+<meta name="apple-mobile-web-app-title" content="Jmai Spel">
+<meta name="application-name" content="Jmai Spel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -280,7 +286,17 @@ const MINIS = [
 GAMES.push(...MINIS);
 
 const BADGE_TXT = {new:'NY!', hot:'HETT 🔥', d3:'3D', code:'Kod', mp:'Flera spelare'};
-const HERO = ['crazy-sander','gta7','tuta-kor','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
+const HERO_FAST = ['crazy-sander','gta7','tuta-kor','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
+// Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
+const STORA = ['kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
+  'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','dawnrift','helicopter','office-space','geohuntklon','planetarium'];
+const HERO = (() => {
+  let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}
+  const val = STORA.filter(id => id !== senast && GAMES.some(g => g.id === id && g.img));
+  const stor = val[Math.floor(Math.random() * val.length)];
+  try { localStorage.setItem('jmai_storspel', stor); } catch (e) {}
+  return [stor, ...HERO_FAST.filter(h => h !== stor)].slice(0, 8);
+})();
 const ROWS = ['action','racing','party','ord','barn','matte','sprak','geo','skrack','kreativ'];
 const ROW_TEXT = {
   action:'Spring, flyg och slåss', racing:'Gasen i botten (eller max 30 km/h)', party:'Spela tillsammans i soffan eller klassrummet',

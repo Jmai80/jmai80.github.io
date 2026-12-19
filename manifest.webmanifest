@@ -1,0 +1,16 @@
+{
+  "name": "Jmai Spel",
+  "short_name": "Jmai Spel",
+  "description": "Racing, skräck, frågesport, ordpussel och mattespel. Spela direkt i webbläsaren.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#0e0f1f",
+  "theme_color": "#181a33",
+  "icons": [
+    { "src": "ikoner/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
