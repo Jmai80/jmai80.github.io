@@ -1,167 +1,430 @@
 <!DOCTYPE html>
 <html lang="sv">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spel</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jmai Spel – alla spel på ett ställe</title>
+<meta name="description" content="Racing, skräck, frågesport, ordpussel och mattespel. Spela direkt i webbläsaren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0f1f; --panel:#181a33; --panel2:#22254a; --line:#2e3263;
+  --purple:#7a3cff; --pink:#ff3d9a; --yellow:#ffd23f; --cyan:#21d4fd; --green:#3ddc84; --orange:#ff8a1f;
+  --text:#f4f3ff; --muted:#a3a6d4;
+  --side:232px; --top:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;font-weight:600;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:10px}
+.display{font-family:'Lilita One','Arial Black',sans-serif;font-weight:400;letter-spacing:.01em}
 
-      body {
-        background-color: #121213;
-        color: #ffffff;
-        font-family: 'Segoe UI', sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 40px 16px;
-      }
+/* ---------- top bar ---------- */
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);background:var(--panel);display:flex;align-items:center;gap:16px;padding:0 18px;z-index:30;box-shadow:0 2px 0 var(--line)}
+.burger{display:none;width:40px;height:40px;border-radius:12px;background:var(--panel2);font-size:20px}
+.logo{display:flex;align-items:center;gap:2px;font-size:30px;line-height:1;white-space:nowrap}
+.logo span{display:inline-block;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.logo span:nth-child(1){color:var(--yellow);transform:rotate(-8deg)}
+.logo span:nth-child(2){color:var(--pink);transform:rotate(6deg) translateY(2px)}
+.logo span:nth-child(3){color:var(--cyan);transform:rotate(-4deg)}
+.logo span:nth-child(4){color:var(--green);transform:rotate(9deg) translateY(-2px)}
+.logo span.sp{color:#fff;margin-left:8px;transform:rotate(-2deg)}
+.search{flex:1;max-width:520px;margin:0 auto;position:relative}
+.search input{width:100%;height:42px;border-radius:21px;border:2px solid var(--line);background:var(--bg);color:var(--text);padding:0 18px 0 44px;font:inherit;font-size:15px}
+.search input:focus{outline:none;border-color:var(--purple)}
+.search::before{content:"🔍";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.8}
+.random{height:42px;padding:0 18px;border-radius:21px;background:var(--purple);font-weight:900;white-space:nowrap;box-shadow:0 4px 0 #4b1fb0;transition:transform .1s}
+.random:hover{transform:translateY(-2px) rotate(-2deg)}
+.random:active{transform:translateY(2px);box-shadow:0 1px 0 #4b1fb0}
 
-      header {
-        text-align: center;
-        margin-bottom: 48px;
-      }
+/* ---------- sidebar ---------- */
+.side{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);background:var(--panel);padding:14px 10px 30px;overflow-y:auto;z-index:20;box-shadow:2px 0 0 var(--line)}
+.side button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;font-weight:800;font-size:15px;text-align:left}
+.side button .ic{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;font-size:17px;flex:none}
+.side button .n{margin-left:auto;font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:10px}
+.side button:hover{background:var(--panel2)}
+.side button[aria-pressed="true"]{background:var(--purple)}
+.side button[aria-pressed="true"] .n{background:rgba(0,0,0,.25);color:#fff}
+.side hr{border:0;border-top:2px solid var(--line);margin:12px 8px}
+.side .note{font-size:12.5px;color:var(--muted);padding:6px 12px;line-height:1.5}
+.side .note a{color:var(--cyan)}
 
-      h1 {
-        font-size: 2.5rem;
-        font-weight: 700;
-        letter-spacing: 0.2rem;
-        margin-bottom: 8px;
-      }
+/* ---------- main ---------- */
+main{margin-left:var(--side);padding:calc(var(--top) + 18px) 24px 60px}
 
-      header p {
-        color: #ccc;
-        font-size: 1.1rem;
-      }
+.ticker{overflow:hidden;border-radius:14px;background:var(--yellow);color:#1b1140;margin-bottom:20px;transform:rotate(-.6deg)}
+.ticker div{display:flex;gap:28px;width:max-content;padding:8px 0;animation:tick 60s linear infinite;font-family:'Lilita One',sans-serif;font-size:18px}
+.ticker div span{white-space:nowrap}
+.ticker div span:nth-child(3n){color:#c4006a}
+.ticker div span:nth-child(3n+1){color:#4b1fb0}
+@keyframes tick{to{transform:translateX(-50%)}}
 
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 20px;
-        width: 100%;
-        max-width: 900px;
-      }
+/* hero bento */
+.bento{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:118px;gap:12px;margin-bottom:34px}
+.bento .tile:nth-child(1){grid-column:span 4;grid-row:span 3}
+.bento .tile:nth-child(2){grid-column:span 2;grid-row:span 2}
+.bento .tile:nth-child(3){grid-column:span 2;grid-row:span 2}
+.bento .tile:nth-child(4){grid-column:span 2}
+.bento .tile:nth-child(5){grid-column:span 2}
+.bento .tile:nth-child(n+6){grid-column:span 2;grid-row:span 1}
+.bento .tile:nth-child(6){grid-column:span 3;grid-row:span 2}
+.bento .tile:nth-child(7){grid-column:span 3;grid-row:span 2}
+.bento .tile:nth-child(8){grid-column:span 2;grid-row:span 2}
 
-      .card {
-        background-color: #1a1a1b;
-        border-radius: 8px;
-        padding: 28px 24px;
-        text-decoration: none;
-        color: #ffffff;
-        border: 2px solid #3a3a3c;
-        transition: border-color 0.2s, transform 0.2s;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
+/* rows */
+.row{margin-bottom:34px}
+.row-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.row-head h2{font-size:26px;display:flex;align-items:center;gap:10px}
+.row-head h2 .blob{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:20px;transform:rotate(-6deg)}
+.row-head p{color:var(--muted);font-size:14px}
+.row-head .more{margin-left:auto;font-weight:900;color:var(--cyan);font-size:14px;padding:6px 12px;border-radius:12px}
+.row-head .more:hover{background:var(--panel2)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.strip .tile{aspect-ratio:16/10;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grid .tile{aspect-ratio:16/10}
 
-      .card:hover {
-        border-color: #538d4e;
-        transform: translateY(-4px);
-      }
+/* ---------- tile ---------- */
+.tile{position:relative;display:block;border-radius:16px;overflow:hidden;background:var(--panel2);isolation:isolate;transition:transform .15s ease, box-shadow .15s ease}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px) rotate(var(--tilt,-1deg));box-shadow:0 0 0 3px var(--hl,var(--purple)),0 12px 24px rgba(0,0,0,.45);z-index:2}
+.tile:hover img{transform:scale(1.06)}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:26px 12px 9px;background:linear-gradient(transparent,rgba(8,8,24,.92) 55%);display:flex;flex-direction:column;gap:2px}
+.tile .cap b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tile .cap small{font-size:13px;color:#d6d7f5;line-height:1.35;max-height:0;overflow:hidden;opacity:0;transition:max-height .2s ease,opacity .2s ease}
+.tile.drawn .cap b{display:none}
+.tile:hover .cap small,.tile:focus-visible .cap small{max-height:6em;opacity:1}
+.bento .tile:first-child .cap b{font-size:32px}
+.bento .tile:first-child .cap small{font-size:15px;max-width:46ch}
+.bento .tile:first-child .cap{padding:60px 20px 18px}
+.bento .tile:first-child .cap small{max-height:none;opacity:1}
 
-      .card-emoji {
-        font-size: 2.5rem;
-      }
+/* drawn thumbnails */
+.art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;padding:10px 10px 40px}
+.art .emo{font-size:clamp(40px,5vw,64px);filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));transform:rotate(var(--r,-8deg))}
+.art .nm{font-family:'Lilita One',sans-serif;font-size:clamp(18px,2vw,26px);line-height:1;text-align:center;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3);transform:rotate(calc(var(--r,-8deg) * -.4))}
+.art::before,.art::after{content:"";position:absolute;border-radius:50%;opacity:.35}
+.art::before{width:70%;aspect-ratio:1;left:-20%;top:-35%;background:rgba(255,255,255,.35)}
+.art::after{width:40%;aspect-ratio:1;right:-10%;bottom:-25%;background:rgba(0,0,0,.25)}
+.tile:hover .art .emo{transform:rotate(calc(var(--r,-8deg) * -1)) scale(1.1);transition:transform .2s}
 
-      .card-title {
-        font-size: 1.3rem;
-        font-weight: 700;
-      }
+/* badges */
+.badges{position:absolute;top:8px;left:8px;display:flex;gap:5px;z-index:3}
+.badge{font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:8px;color:#1b1140;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.badge.new{background:var(--green);transform:rotate(-5deg)}
+.badge.hot{background:var(--orange);color:#fff;transform:rotate(4deg)}
+.badge.d3{background:var(--cyan)}
+.badge.code{background:#fff}
+.badge.mp{background:var(--pink);color:#fff;transform:rotate(-3deg)}
+.badge.pack{background:var(--yellow);transform:rotate(3deg)}
 
-      .card-description {
-        font-size: 0.9rem;
-        color: #ccc;
-        line-height: 1.5;
-      }
+/* Tisdagsspelen: ram utan text */
+.frame{margin:6px 0 40px;padding:16px;border-radius:26px;border:4px solid transparent;transform:rotate(-.4deg);
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    linear-gradient(120deg,var(--yellow),var(--pink),var(--purple),var(--cyan),var(--green),var(--yellow)) 0 0/300% 100% border-box;
+  animation:ram 14s linear infinite}
+@keyframes ram{to{background-position:0 0,300% 0}}
+.frame .grid{transform:rotate(.4deg)}
+.grid.mini{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+/* tuesday mini games */
+.minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.minis a{padding:7px 12px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3);transition:transform .1s}
+.minis a:nth-child(odd){transform:rotate(-2deg)}
+.minis a:nth-child(even){transform:rotate(2deg)}
+.minis a:hover{transform:scale(1.08) rotate(0)}
 
-      .card-tag {
-        display: inline-block;
-        margin-top: 4px;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        background-color: #3a3a3c;
-        color: #ccc;
-        width: fit-content;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>🎮 SPEL</h1>
-      <p>Välj ett spel för att börja!</p>
-    </header>
+.empty{padding:50px 20px;text-align:center;color:var(--muted);font-size:17px}
+.empty b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:28px;color:var(--text);margin-bottom:6px}
 
-    <div class="grid">
-      <a class="card" href="https://jmai80.github.io/wordle">
-        <span class="card-emoji">📝</span>
-        <span class="card-title">Wordle</span>
-        <span class="card-description">Gissa det hemliga svenska ordet på 6 försök!</span>
-        <span class="card-tag">Svenska</span>
-      </a>
+footer{margin-left:var(--side);padding:24px;color:var(--muted);font-size:13.5px;border-top:2px solid var(--line)}
+footer a{color:var(--cyan)}
 
-      <a class="card" href="https://jmai80.github.io/cityguess">
-        <span class="card-emoji">🌍</span>
-        <span class="card-title">CityGuess</span>
-        <span class="card-description">Gissa staden bakom det berömda landmärket!</span>
-        <span class="card-tag">Geografi</span>
-      </a>
-      <a class="card" href="https://jmai80.github.io/multiplikationsjakten">
-  <span class="card-emoji">✖️</span>
-  <span class="card-title">Multiplikationsjakten</span>
-  <span class="card-description">Testa dina multiplikationskunskaper — 20 frågor på tid!</span>
-  <span class="card-tag">Matte</span>
-</a>
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:110px}
+  .bento .tile:nth-child(1){grid-column:span 4;grid-row:span 3}
+  .bento .tile:nth-child(n+2){grid-column:span 2;grid-row:span 2}
+}
+@media (max-width:860px){
+  :root{--side:0px}
+  .burger{display:grid;place-items:center}
+  .side{width:260px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 30px rgba(0,0,0,.6)}
+  body.menu .side{transform:none}
+  .random .t{display:none}
+  .random{padding:0 13px}
+  .logo{font-size:24px}
+  .logo span.sp{display:none}
+  main{padding:calc(var(--top) + 14px) 12px 40px}
+  .bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:96px;gap:10px}
+  .bento .tile:nth-child(1){grid-column:span 2;grid-row:span 3}
+  .bento .tile:nth-child(n+2){grid-column:span 1;grid-row:span 1}
+  .bento .tile:nth-child(8){display:none}
+  .bento .tile:first-child .cap b{font-size:26px}
+  .strip{grid-auto-columns:68%}
+  .grid,.grid.mini{grid-template-columns:repeat(2,1fr);gap:10px}
+  .frame{padding:10px;border-radius:20px}
+  .tile .cap{padding:20px 10px 8px}
+  .tile .cap small{display:none}
+  .bento .tile:first-child .cap small{display:block}
+  .row-head h2{font-size:21px}
+  .row-head p{display:none}
+}
+@media (max-width:520px){ .search input{font-size:14px;padding-left:38px} .search::before{left:13px} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
 
-<a class="card" href="https://jmai80.github.io/particles">
-  <span class="card-emoji">✨</span>
-  <span class="card-title">Particles</span>
-  <span class="card-description">Skapa magiska partikelströmmar med fingrarna!</span>
-  <span class="card-tag">Interaktivt</span>
-</a>
-<a class="card" href="https://jmai80.github.io/divisionsjakten">
-  <span class="card-emoji">➗</span>
-  <span class="card-title">Divisionsjakten</span>
-  <span class="card-description">Testa dina divisionskunskaper — 15 frågor på tid!</span>
-  <span class="card-tag">Matte</span>
-</a>
-<a class="card" href="https://jmai80.github.io/volymer">
-  <span class="card-emoji">🧪</span>
-  <span class="card-title">Volymer</span>
-  <span class="card-description">Träna på att omvandla volymer och jämföra olika måttenheter!</span>
-  <span class="card-tag">Matte</span>
-</a>
-<a class="card" href="https://jmai80.github.io/plusochminus">
-  <span class="card-emoji">➕</span>
-  <span class="card-title">Plus och Minus</span>
-  <span class="card-description">Träna på addition och subtraktion!</span>
-  <span class="card-tag">Matte</span>
-</a>
-<a class="card" href="https://jmai80.github.io/flag-quiz">
-  <span class="card-emoji">🎮</span>
-  <span class="card-title">Flag Quiz</span>
-  <span class="card-description">Testa dina kunskaper om världens flaggor!</span>
-  <span class="card-tag">Geografi</span>
-</a>
-<a class="card" href="https://jmai80.github.io/englishWordle">
-  <span class="card-emoji">📝</span>
-  <span class="card-title">English Wordle</span>
-  <span class="card-description">Guess the secret English word in 6 tries!</span>
-  <span class="card-tag">Engelska</span>
-</a>
-<a class="card" href="https://jmai80.github.io/englishQuiz">
-  <span class="card-emoji">❓</span>
-  <span class="card-title">English Quiz</span>
-  <span class="card-description">Testa dina engelska kunskaper!</span>
-  <span class="card-tag">Engelska</span>
-</a>
-    </div>
-  </body>
+<header class="top">
+  <button class="burger" id="burger" aria-label="Visa kategorier" aria-expanded="false">☰</button>
+  <a href="#" class="logo display" id="home" aria-label="Jmai Spel, till startsidan"><span>J</span><span>M</span><span>A</span><span>I</span><span class="sp">spel</span></a>
+  <label class="search"><span class="sr" hidden>Sök spel</span><input id="q" type="search" placeholder="Sök bland 37 spel …" autocomplete="off" aria-label="Sök spel"></label>
+  <button class="random" id="random" title="Öppna ett slumpat spel">🎲 <span class="t">Slumpa spel</span></button>
+</header>
+
+<nav class="side" id="side" aria-label="Kategorier"></nav>
+
+<main id="main"></main>
+
+<footer>
+  Alla spel är gjorda av Jmai80, med hjälp av Claude. Källkoden finns på <a href="https://github.com/Jmai80">github.com/Jmai80</a>.
+  Spel märkta <b>Kod</b> körs lokalt med <code>npm run dev</code> och länkar till sitt repo.
+</footer>
+
+<script>
+const BASE = 'https://jmai80.github.io/';
+const GH = 'https://github.com/Jmai80/';
+
+const CATS = [
+  {id:'hem',     name:'Startsidan',        ic:'🏠', bg:'#7a3cff'},
+  {id:'nytt',    name:'Nya spel',          ic:'✨', bg:'#3ddc84'},
+  {id:'action',  name:'Action & 3D',       ic:'💥', bg:'#ff3d9a'},
+  {id:'racing',  name:'Racing & köra',     ic:'🏎️', bg:'#ff8a1f'},
+  {id:'skrack',  name:'Skräck',            ic:'👻', bg:'#8b1e3f'},
+  {id:'party',   name:'Party & frågesport',ic:'🎉', bg:'#ffd23f'},
+  {id:'ord',     name:'Ord & pussel',      ic:'🧩', bg:'#21d4fd'},
+  {id:'barn',    name:'För barn',          ic:'🧸', bg:'#ff6fb5'},
+  {id:'matte',   name:'Matte',             ic:'➗', bg:'#2bb673'},
+  {id:'sprak',   name:'Språk',             ic:'🗣️', bg:'#4f7cff'},
+  {id:'geo',     name:'Geografi',          ic:'🌍', bg:'#13a89e'},
+  {id:'kreativ', name:'Leka & titta',      ic:'🪐', bg:'#5a2bd6'},
+];
+
+// img: thumbnail in thumbs/, otherwise a drawn card (emo + c1/c2)
+const GAMES = [
+  {id:'crazy-sander', name:'Crazy Sander', desc:'Spring genom en färgglad stad, samla mynt och undvik bussar. Broccoli ger dubbla poäng.', cats:['action','barn','nytt'], img:1, b:['new','d3'], date:'2026-11-28'},
+  {id:'gta7', name:'GTA 7', desc:'Grovt Tillgrepp av Automobil. Sno bilar, kör pizza och hjälp tant Gun i småstaden Sjuby.', cats:['action','racing'], img:1, b:['hot','d3'], date:'2026-11-01'},
+  {id:'epa-gnesta', name:'EPA-Gnesta', desc:'Kör EPA-traktor genom Gnesta. Max 30 km/h, LGF-skylt och Radio Frösjön på.', cats:['racing','action','nytt'], img:1, b:['new','d3'], date:'2026-11-18'},
+  {id:'riksvag7', name:'Riksväg 7', desc:'Racing mot fem datorförare på landsvägen mellan Ekeby och Sjuby, med topplista.', cats:['racing','nytt'], img:1, b:['d3'], date:'2026-10-31'},
+  {id:'nattskiftet', name:'Nattskiftet', desc:'Nattvakt på Brunos Pizzaland. Överlev från midnatt till sex. Stäng dörrarna i tid.', cats:['skrack','action','nytt'], img:1, b:['d3'], date:'2026-10-30'},
+  {id:'megamemory', name:'MegaMemory', desc:'Memory med emojis och konfetti. Tre nivåer, upp till 48 brickor.', cats:['barn','ord','nytt'], img:1, b:['new'], date:'2026-11-16'},
+  {id:'tuta-kor', name:'Tuta & Kör', desc:'Racing för de minsta. Den stora skärmen visar banan och mobilen blir ratt med en jättestor tuta.', cats:['racing','barn','party','nytt'], img:1, b:['new','mp','d3'], date:'2026-12-19'},
+  {id:'valve', name:'Hjärtvalv', desc:'Pusselspel i NES-anda. Samla hjärtan och ta juvelen utan att hamna i stenögats blick.', cats:['ord','nytt'], img:1, b:['new'], date:'2026-12-18'},
+  {id:'kalabalik', name:'Kalabalik', desc:'Frågesport för hela familjen. Storskärmen visar frågan, alla svarar på mobilen.', cats:['party','nytt'], emo:'🎊', c1:'#ff3d9a', c2:'#ffb000', b:['mp'], date:'2026-10-30'},
+  {id:'neonroads', name:'Neonroads', desc:'Ett rymdrace i SkyRoads anda. Hoppa mellan plattformar i neonljus.', cats:['racing','action'], img:1, b:[], date:'2026-06-12'},
+  {id:'Doom2026', name:'Doom 2026', desc:'Ett förstapersonsspel i labyrinter. Skjut alla fiender innan tiden tar slut.', cats:['action','skrack'], img:1, b:[], date:'2026-06-12'},
+  {id:'koppla', name:'Koppla', desc:'Svenskt ordpussel: hitta fyra grupper om fyra ord. Bygg egna pussel också.', cats:['ord'], img:1, b:['hot'], date:'2026-06-19'},
+  {id:'fragesport', name:'Frågesport', desc:'Kahoot-liknande frågesport med rum, QR-kod och topplista.', cats:['party'], emo:'🏆', c1:'#7a3cff', c2:'#21d4fd', b:['mp'], date:'2026-10-06', path:'fragesport/'},
+  {id:'spionklon', name:'Spionklon', desc:'Partyspel där en av er är spion. Skicka runt telefonen och avslöja hen.', cats:['party'], img:0, emo:'🕵️', c1:'#1b2a4a', c2:'#ff3d9a', b:['mp'], date:'2026-04-25'},
+  {id:'mode-quiz', name:'Ateljé', desc:'Modequiz på tid: känn igen plagg, porträtt och ikoniska ögonblick.', cats:['party'], img:1, b:[], date:'2026-06-12'},
+  {id:'svtnamngenerator', name:'SVT-namngeneratorn', desc:'Slumpa fram kvällens debattgäster med efternamn du aldrig hört förut.', cats:['party','kreativ'], img:1, b:[], date:'2026-10-24'},
+  {id:'geohuntklon', name:'Stämpla', desc:'Digital orientering. Kontrollerna stämplas med mobilens GPS när du kommer fram.', cats:['geo','party'], img:1, b:['mp'], date:'2026-10-10'},
+  {id:'ordprovet', name:'Ordprovet', desc:'Träna högskoleprovets ordförståelse. Fyrtio svåra ord, fem alternativ.', cats:['ord','sprak'], img:1, b:[], date:'2026-06-12'},
+  {id:'wordle', name:'Wordle', desc:'Gissa det hemliga svenska ordet på sex försök.', cats:['ord','sprak'], emo:'🟩', c1:'#538d4e', c2:'#b59f3b', b:[], date:'2026-03-29'},
+  {id:'englishWordle', name:'English Wordle', desc:'Guess the secret English word in six tries.', cats:['ord','sprak'], emo:'🔤', c1:'#3a7d44', c2:'#4f7cff', b:[], date:'2026-04-03'},
+  {id:'basic-jumper', name:'Basic Jumper', desc:'Plattformsspel: hoppa högre och högre utan att ramla ner.', cats:['action','barn'], img:1, b:[], date:'2026-05-07'},
+  {id:'spanska', name:'¡Toca y escucha!', desc:'Spanska för barn. Tryck på en bild och hör ordet, sen hittar du rätt bild.', cats:['sprak','barn'], img:1, b:[], date:'2026-09-12'},
+  {id:'englishQuiz', name:'English Quiz', desc:'Testa dina kunskaper i engelska.', cats:['sprak'], emo:'🇬🇧', c1:'#1d3b8f', c2:'#e0313c', b:[], date:'2026-04-04'},
+  {id:'multiplikationsjakten', name:'Multiplikationsjakten', desc:'Tjugo multiplikationsfrågor på tid.', cats:['matte','barn'], emo:'✖️', c1:'#ff8a1f', c2:'#ff3d9a', b:[], date:'2026-03-30'},
+  {id:'divisionsjakten', name:'Divisionsjakten', desc:'Femton divisionsfrågor på tid.', cats:['matte','barn'], emo:'➗', c1:'#2bb673', c2:'#21d4fd', b:[], date:'2026-04-01'},
+  {id:'plusochminus', name:'Plus och minus', desc:'Träna addition och subtraktion.', cats:['matte','barn'], emo:'➕', c1:'#ffd23f', c2:'#ff8a1f', b:[], date:'2026-04-01'},
+  {id:'volymer', name:'Volymer', desc:'Omvandla liter, deciliter och milliliter.', cats:['matte'], emo:'🧪', c1:'#7a3cff', c2:'#ff6fb5', b:[], date:'2026-04-01'},
+  {id:'flag-quiz', name:'Flaggquiz', desc:'Känner du igen världens flaggor? Femton frågor.', cats:['geo'], emo:'🚩', c1:'#e0313c', c2:'#ffd23f', b:[], date:'2026-04-01'},
+  {id:'cityguess', name:'CityGuess', desc:'Gissa staden bakom det berömda landmärket.', cats:['geo'], emo:'🗼', c1:'#13a89e', c2:'#4f7cff', b:[], date:'2026-03-29'},
+  {id:'planetarium', name:'Planetarium', desc:'Klicka på planeterna och lär dig vad de heter.', cats:['kreativ','barn'], img:1, b:[], date:'2026-04-04'},
+  {id:'particles', name:'Particles', desc:'Rita partikelströmmar med fingret eller musen.', cats:['kreativ'], img:1, b:[], date:'2026-03-30'},
+  {id:'dawnrift', name:'Dawnrift', desc:'Äventyr i 3D med svärd, pilbåge, uppdrag och en by att utforska.', cats:['action'], img:1, b:['code','d3'], date:'2026-06-17', code:1},
+  {id:'helicopter', name:'Helikoptern', desc:'Flygsimulator: lyft, styr och landa på taket innan tiden tar slut.', cats:['action','racing'], img:1, b:['code','d3'], date:'2026-06-18', code:1},
+  {id:'office-space', name:'Office Space', desc:'Gå runt och utforska en kontorsvåning i 3D.', cats:['kreativ'], emo:'🏢', c1:'#3a4466', c2:'#21d4fd', b:['code','d3'], date:'2026-07-26', code:1},
+];
+
+// De 18 Tisdagsspelen: varje spel öppnas direkt med ?spel=Scennamn
+const MINIS = [
+  ['OrderGame','Räknestegen','Tryck på talen i rätt ordning, från minst till störst.',['matte']],
+  ['SumGame','Summaspelet','Välj tal som tillsammans blir tio.',['matte']],
+  ['ColorGame','Färgfesten','Rösten säger en färg, du trycker på rätt ballong.',['sprak']],
+  ['PuzzleGame','Pussel','Lägg pusselbitarna på rätt plats.',[]],
+  ['MemoryGame','Memory','Vänd brickorna och hitta alla par.',[]],
+  ['SoundGame','Ljudjakten','Lyssna på ljudet och tryck på rätt bild.',['sprak']],
+  ['WordGame','Ordspelet','Läs ordet och välj bilden som passar.',['sprak']],
+  ['StarGame','Stjärnsamlaren','Fånga stjärnorna innan de försvinner.',[]],
+  ['RhymeGame','Rimraketen','Vilket ord rimmar? Välj rätt och skjut iväg raketen.',['sprak']],
+  ['PatternGame','Mönstermagin','Vad kommer sen i mönstret?',['matte']],
+  ['TicTacToe','Tre i rad','Kryss mot ring för två spelare.',['party']],
+  ['FruitCatcher','Fruktfångaren','Fånga frukten i korgen.',['action']],
+  ['MazeGame','Labyrinten','Hjälp musen hem genom labyrinten.',[]],
+  ['SpinnerGame','Spinnern','Stoppa hjulet på rätt bild.',[]],
+  ['PacManGame','Pac-Man','Ät alla prickar och undvik spökena.',['action']],
+  ['ClockGame','Klockspelet','Vad är klockan? Välj rätt tid.',['matte']],
+  ['JumpGame','Hoppspelet','Hoppa över hindren och slå ditt rekord.',['action']],
+  ['WordBuilder','Ordbyggaren','Bygg ordet av bokstäverna som faller ner.',['sprak']],
+].map(([scene,name,desc,cats]) => ({id:'tp-'+scene, name, desc, cats:['barn',...cats], img:1, b:[], date:'2026-06-08', tp:1, path:'Tuesday-Phaser/?spel='+scene}));
+GAMES.push(...MINIS);
+
+const BADGE_TXT = {new:'NY!', hot:'HETT 🔥', d3:'3D', code:'Kod', mp:'Flera spelare'};
+const HERO = ['crazy-sander','gta7','tuta-kor','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
+const ROWS = ['action','racing','party','ord','barn','matte','sprak','geo','skrack','kreativ'];
+const ROW_TEXT = {
+  action:'Spring, flyg och slåss', racing:'Gasen i botten (eller max 30 km/h)', party:'Spela tillsammans i soffan eller klassrummet',
+  ord:'För dig som gillar bokstäver', barn:'Enkla, färgglada och roliga', matte:'Räkna snabbt och slå ditt rekord',
+  sprak:'Svenska, engelska och spanska', geo:'Flaggor, städer och orientering', skrack:'Spela inte ensam i mörkret',
+  kreativ:'Ingen vinst, ingen förlust, bara kul'
+};
+
+const url = g => g.code ? GH + g.id : BASE + (g.path || g.id + '/');
+const tilts = ['-2deg','1.5deg','-1deg','2deg','-1.5deg'];
+const hls = ['#7a3cff','#ff3d9a','#ffd23f','#21d4fd','#3ddc84','#ff8a1f'];
+
+function tile(g, i=0){
+  const a = document.createElement('a');
+  a.className = g.img ? 'tile' : 'tile drawn';
+  a.href = url(g);
+  a.style.setProperty('--tilt', tilts[i % tilts.length]);
+  a.style.setProperty('--hl', hls[(i*7 + g.name.length) % hls.length]);
+  if (g.code) { a.target = '_blank'; a.rel = 'noopener'; }
+  const badges = g.b.length ? `<div class="badges">${g.b.map(b=>`<span class="badge ${b}">${BADGE_TXT[b]}</span>`).join('')}</div>` : '';
+  const media = g.img
+    ? `<img src="thumbs/${g.id}.webp" alt="" loading="lazy">`
+    : `<div class="art" style="background:linear-gradient(135deg,${g.c1},${g.c2});--r:${(i%2?'':'-')}${6+(g.name.length%7)}deg"><span class="emo">${g.emo}</span><span class="nm">${g.name}</span></div>`;
+  a.innerHTML = `${media}${badges}<span class="cap"><b>${g.name}</b><small>${g.desc}</small></span>`;
+  a.setAttribute('aria-label', `${g.name}. ${g.desc}${g.code ? ' Öppnar källkoden på GitHub.' : ''}`);
+  return a;
+}
+
+function inCat(id){
+  if (id === 'nytt') return GAMES.filter(g => !g.tp).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  return GAMES.filter(g => g.cats.includes(id));
+}
+
+/* sidebar */
+const side = document.getElementById('side');
+let current = 'hem';
+function buildSide(){
+  side.innerHTML = '';
+  CATS.forEach((c,i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', c.id === current);
+    const n = c.id === 'hem' ? GAMES.length : inCat(c.id).length;
+    b.innerHTML = `<span class="ic" style="background:${c.bg}">${c.ic}</span>${c.name}<span class="n">${n}</span>`;
+    b.onclick = () => { show(c.id); closeMenu(); };
+    side.appendChild(b);
+    if (i === 1) side.appendChild(document.createElement('hr'));
+  });
+  side.insertAdjacentHTML('beforeend', `<hr><p class="note">Tryck / för att söka.</p>`);
+}
+
+/* views */
+const main = document.getElementById('main');
+const q = document.getElementById('q');
+
+function ticker(){
+  const names = GAMES.map(g => g.name);
+  const line = [...names, ...names].map(n => `<span>★ ${n}</span>`).join('');
+  return `<div class="ticker" aria-hidden="true"><div>${line}</div></div>`;
+}
+
+function rowEl(id, list, title, text, more=true){
+  const c = CATS.find(c => c.id === id);
+  const sec = document.createElement('section');
+  sec.className = 'row';
+  sec.innerHTML = `<div class="row-head"><h2 class="display"><span class="blob" style="background:${c.bg}">${c.ic}</span>${title || c.name}</h2><p>${text || ''}</p>${more ? `<button class="more">Visa alla ${list.length}</button>` : ''}</div>`;
+  const strip = document.createElement('div');
+  strip.className = 'strip';
+  list.forEach((g,i) => strip.appendChild(tile(g,i)));
+  sec.appendChild(strip);
+  if (more) sec.querySelector('.more').onclick = () => show(id);
+  return sec;
+}
+
+function miniSection(){
+  // En ram utan rubrik med alla Tisdagsspel som egna rutor
+  const sec = document.createElement('section');
+  sec.className = 'frame';
+  sec.setAttribute('aria-label', 'Tisdagsspelen, 18 små spel för barn');
+  const grid = document.createElement('div'); grid.className = 'grid mini';
+  MINIS.forEach((g,i) => grid.appendChild(tile(g,i)));
+  sec.appendChild(grid);
+  return sec;
+}
+
+function show(id){
+  current = id; q.value = '';
+  buildSide();
+  main.innerHTML = '';
+  if (id === 'hem'){
+    main.insertAdjacentHTML('beforeend', ticker());
+    const bento = document.createElement('div');
+    bento.className = 'bento';
+    HERO.forEach((h,i) => bento.appendChild(tile(GAMES.find(g=>g.id===h), i)));
+    main.appendChild(bento);
+    main.appendChild(rowEl('nytt', inCat('nytt'), 'Nytt just nu', 'Det senaste från verkstaden'));
+    ROWS.forEach((r,i) => {
+      main.appendChild(rowEl(r, inCat(r).filter(g => !g.tp), null, ROW_TEXT[r]));
+      if (i === 4) main.appendChild(miniSection());
+    });
+  } else {
+    const c = CATS.find(c => c.id === id);
+    const list = inCat(id);
+    main.insertAdjacentHTML('beforeend', `<div class="row-head"><h2 class="display" style="font-size:34px"><span class="blob" style="background:${c.bg}">${c.ic}</span>${c.name}</h2><p>${ROW_TEXT[id] || 'De senast gjorda spelen'}</p></div>`);
+    const grid = document.createElement('div'); grid.className = 'grid';
+    list.forEach((g,i) => grid.appendChild(tile(g,i)));
+    main.appendChild(grid);
+  }
+  window.scrollTo({top:0});
+}
+
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+q.addEventListener('input', () => {
+  const t = norm(q.value.trim());
+  if (!t){ show(current); return; }
+  const list = GAMES.filter(g => norm(g.name + ' ' + g.desc + ' ' + g.cats.map(c=>CATS.find(x=>x.id===c).name).join(' ')).includes(t)
+  );
+  main.innerHTML = '';
+  main.insertAdjacentHTML('beforeend', `<div class="row-head"><h2 class="display" style="font-size:30px">Sökresultat för ”${q.value.trim().replace(/[<>&]/g,'')}”</h2><p>${list.length} spel</p></div>`);
+  if (!list.length){
+    main.insertAdjacentHTML('beforeend', `<div class="empty"><b>Inga spel hittades</b>Prova ett annat ord, till exempel ”bil”, ”ord” eller ”matte”.</div>`);
+    return;
+  }
+  const grid = document.createElement('div'); grid.className = 'grid';
+  list.forEach((g,i) => grid.appendChild(tile(g,i)));
+  main.appendChild(grid);
+});
+
+document.getElementById('random').onclick = () => {
+  const pool = GAMES.filter(g => !g.code);
+  location.href = url(pool[Math.floor(Math.random()*pool.length)]);
+};
+document.getElementById('home').onclick = e => { e.preventDefault(); show('hem'); };
+
+const burger = document.getElementById('burger');
+function closeMenu(){ document.body.classList.remove('menu'); burger.setAttribute('aria-expanded','false'); }
+burger.onclick = () => {
+  const open = document.body.classList.toggle('menu');
+  burger.setAttribute('aria-expanded', open);
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeMenu();
+  if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); }
+});
+
+q.placeholder = innerWidth < 520 ? 'Sök spel …' : `Sök bland ${GAMES.length} spel …`;
+show('hem');
+</script>
+</body>
 </html>
