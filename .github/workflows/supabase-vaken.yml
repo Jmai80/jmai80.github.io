@@ -1,0 +1,62 @@
+# Håller båda Supabase-projekten vakna.
+#
+# Gratisprojekt i Supabase pausas efter ungefär en veckas inaktivitet. Varje
+# anrop till databasen räknas som aktivitet, så det här jobbet läser en rad ur
+# varje projekt en gång om dagen.
+#
+# Projekten:
+#   wordle    – Wordle, English Wordle, Engelskaquiz, Plus och minus, Volymer,
+#               Flaggquiz, Frågesport, Kalabalik, Dawnrift
+#   cityguess – CityGuess, Multiplikationsjakten, Divisionsjakten, Doom 2026,
+#               Riksväg 7, webscrapern
+#
+# Nycklarna nedan är de publika nycklarna som redan står i spelens egen kod
+# (wordle/app.js och cityguess/app.js), så de är inga hemligheter.
+#
+# GitHub stänger av schemalagda jobb i repon där inget har hänt på 60 dagar.
+# Det var det som stoppade det gamla hjärtslaget i Doom2026 i augusti. Därför
+# slår jobbet på sig själv igen i sista steget varje gång det körs.
+#
+# Misslyckas ett anrop blir körningen röd och GitHub skickar ett mejl.
+
+name: Håll Supabase vaket
+
+on:
+  schedule:
+    # Varje dag 05:43 UTC. Udda minut, eftersom jobb på hela timmar kan försenas.
+    - cron: "43 5 * * *"
+  # Gör att jobbet kan köras för hand under fliken Actions
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Läs en rad ur varje projekt
+        run: |
+          fel=0
+          ping() {
+            namn="$1"; url="$2"; nyckel="$3"
+            kod=$(curl --silent --output /dev/null --write-out "%{http_code}" --max-time 30 \
+              "$url/rest/v1/highscores?limit=1" \
+              -H "apikey: $nyckel" -H "Authorization: Bearer $nyckel")
+            if [ "$kod" = "200" ]; then
+              echo "✅ $namn svarade ($kod)"
+            else
+              echo "❌ $namn svarade inte som det skulle ($kod). Är projektet pausat? Starta det i Supabase."
+              fel=1
+            fi
+          }
+          ping wordle    https://oyhbdwtwtjtskfzwysrc.supabase.co sb_publishable_kiKGG5B390hjmaIMqi3GXA_H8Qb_vB_
+          ping cityguess https://jisleyrtpojsfjtlbplp.supabase.co sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG
+          exit $fel
+
+      - name: Håll jobbet påslaget
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-vaken.yml/enable"
