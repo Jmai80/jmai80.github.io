@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Runväktaren</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+  /* Layout: en kolumn – rubrikrad, spelskärmen fyller resten, pekknappar och tangenthjälp under */
+  :root {
+    --natt: #12101f;
+    --natt-ljus: #1d1a33;
+    --panel: #1c1930;
+    --kant: #2e2a48;
+    --bjork: #ece6d6;
+    --dov: #9a93b5;
+    --guld: #e7b54a;
+    --guld-mork: #a8771f;
+    --rod: #e8344d;
+    --rubrik: "Jacquard 12", "Pixelify Sans", Georgia, serif;
+    --text: "Pixelify Sans", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 42%, var(--natt-ljus) 0%, var(--natt) 70%) var(--natt);
+    color: var(--bjork);
+    font-family: var(--text);
+    font-size: 15px;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sida {
+    box-sizing: border-box;
+    height: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 10px;
+    padding-block: 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .huvud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  .huvud h1 {
+    margin: 0;
+    font-family: var(--rubrik);
+    font-weight: 400;
+    font-size: clamp(30px, 4.6vw, 44px);
+    line-height: 1;
+    color: var(--guld);
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .huvud .under {
+    margin: 0 auto 0 0;
+    color: var(--dov);
+    font-size: 14px;
+  }
+  .ljud {
+    font: inherit;
+    font-size: 13px;
+    color: var(--bjork);
+    background: var(--panel);
+    border: 1px solid var(--kant);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .ljud:hover { border-color: var(--guld-mork); }
+  .ljud:focus-visible, .pad button:focus-visible { outline: 2px solid var(--guld); outline-offset: 2px; }
+
+  .ram { position: relative; min-height: 180px; }
+  #skarm {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #0e0c18;
+    box-shadow: 0 0 0 2px var(--kant), 0 0 0 6px #0b0a14, 0 18px 50px rgba(0, 0, 0, 0.55);
+    border-radius: 2px;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .hjalp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--dov);
+    font-size: 13px;
+  }
+  .hjalp li { display: flex; align-items: center; gap: 6px; }
+  kbd {
+    font-family: var(--text);
+    font-size: 12px;
+    color: var(--bjork);
+    background: var(--panel);
+    border: 1px solid var(--kant);
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    padding: 1px 6px;
+    min-width: 12px;
+    text-align: center;
+  }
+  .bygg { color: #6f6890; font-size: 12px; text-align: center; margin: 0; }
+  .bygg code { font-family: var(--text); color: var(--dov); }
+
+  /* Pekknappar – visas bara på pekskärmar */
+  .pad { display: none; }
+  @media (pointer: coarse) {
+    .hjalp, .bygg, .sida > footer { display: none; }
+    .pad {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+  }
+  .dpad {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    flex: none;
+    touch-action: none;
+  }
+  .dpad span {
+    position: absolute;
+    background: var(--panel);
+    border: 1px solid var(--kant);
+    box-shadow: inset 0 -3px 0 #0b0a14;
+  }
+  .dpad .lodrat { left: 50px; top: 4px; width: 48px; height: 140px; border-radius: 10px; }
+  .dpad .vagrat { top: 50px; left: 4px; height: 48px; width: 140px; border-radius: 10px; }
+  .dpad .mitt { left: 62px; top: 62px; width: 24px; height: 24px; border-radius: 50%; background: #15132a; border-color: #15132a; box-shadow: none; }
+  .dpad i {
+    position: absolute;
+    width: 0; height: 0;
+    border: 9px solid transparent;
+    pointer-events: none;
+  }
+  .dpad .pu { left: 65px; top: 12px; border-bottom-color: var(--dov); }
+  .dpad .pn { left: 65px; bottom: 12px; border-top-color: var(--dov); }
+  .dpad .pv { top: 65px; left: 12px; border-right-color: var(--dov); }
+  .dpad .ph { top: 65px; right: 12px; border-left-color: var(--dov); }
+  .dpad[data-riktning="upp"] .pu { border-bottom-color: var(--guld); }
+  .dpad[data-riktning="ner"] .pn { border-top-color: var(--guld); }
+  .dpad[data-riktning="vanster"] .pv { border-right-color: var(--guld); }
+  .dpad[data-riktning="hoger"] .ph { border-left-color: var(--guld); }
+  .knappar { display: flex; align-items: center; gap: 14px; }
+  .pad button {
+    font-family: var(--text);
+    color: var(--bjork);
+    border: 1px solid var(--kant);
+    background: var(--panel);
+    touch-action: none;
+  }
+  #knappA {
+    width: 82px; height: 82px;
+    border-radius: 50%;
+    background: var(--guld);
+    color: #2a1a06;
+    border: 2px solid var(--guld-mork);
+    box-shadow: inset 0 -5px 0 var(--guld-mork);
+    font-size: 26px;
+    font-weight: 600;
+  }
+  #knappStart {
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    box-shadow: inset 0 -3px 0 #0b0a14;
+  }
+  .pad button.nere { transform: translateY(2px); box-shadow: none; }
+
+  /* Felrutan om något i rum.js eller monster.js inte stämmer */
+  .fel {
+    position: fixed;
+    z-index: 5;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    max-width: 640px;
+    margin: 0 auto;
+    max-height: 70%;
+    overflow: auto;
+    background: #1f1220;
+    border: 2px solid var(--rod);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  }
+  .fel h2 { margin: 0 0 8px; font-family: var(--rubrik); font-weight: 400; font-size: 28px; color: #ff8a9a; }
+  .fel ul { margin: 0 0 12px; padding-left: 20px; line-height: 1.45; }
+  .fel li.varning { color: var(--dov); }
+  .fel button { font: inherit; color: var(--bjork); background: var(--panel); border: 1px solid var(--kant); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+
+  @media (max-width: 520px) {
+    .huvud .under { display: none; }
+  }
+  /* Mobil på höjden: skärmen överst, knapparna i utrymmet under */
+  @media (pointer: coarse) and (orientation: portrait) {
+    .sida { grid-template-rows: auto auto minmax(0, 1fr); }
+    .ram { aspect-ratio: 256 / 224; min-height: 0; width: 100%; }
+    .pad { align-self: center; }
+  }
+  /* Mobil på bredden: korset till vänster, A-knappen till höger */
+  @media (pointer: coarse) and (orientation: landscape) {
+    .sida { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 6px 16px; padding-block: 6px; }
+    .huvud { grid-column: 1 / -1; }
+    .huvud h1 { font-size: 26px; }
+    .pad { display: contents; }
+    .dpad { grid-column: 1; grid-row: 2; align-self: center; }
+    .ram { grid-column: 2; grid-row: 2; }
+    .knappar { grid-column: 3; grid-row: 2; align-self: center; flex-direction: column-reverse; }
+  }
+</style>
+
+<div class="sida">
+  <header class="huvud">
+    <h1>Runväktaren</h1>
+    <p class="under">Ett äventyr i fem rum</p>
+    <button class="ljud" id="ljudKnapp" type="button" aria-pressed="false">Ljud: på</button>
+  </header>
+
+  <main class="ram">
+    <canvas id="skarm" width="768" height="672" aria-label="Spelskärm för Runväktaren"></canvas>
+  </main>
+
+  <div class="pad" aria-hidden="true">
+    <div class="dpad" id="dpad">
+      <span class="lodrat"></span><span class="vagrat"></span><span class="mitt"></span>
+      <i class="pu"></i><i class="pn"></i><i class="pv"></i><i class="ph"></i>
+    </div>
+    <div class="knappar">
+      <button id="knappStart" type="button">Start</button>
+      <button id="knappA" type="button">A</button>
+    </div>
+  </div>
+
+  <footer>
+    <ul class="hjalp">
+      <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> eller <kbd>WASD</kbd> Gå</li>
+      <li><kbd>Mellanslag</kbd> eller <kbd>J</kbd> Svärd</li>
+      <li><kbd>P</kbd> Paus</li>
+      <li><kbd>M</kbd> Ljud</li>
+    </ul>
+    <p class="bygg">Bygg egna rum i <code>rum.js</code> och nya monster i <code>monster.js</code></p>
+  </footer>
+</div>
+
+<section class="fel" id="fel" hidden role="alert">
+  <h2>Något i världen behöver rättas</h2>
+  <ul></ul>
+  <button type="button">Stäng</button>
+</section>
+
+<script src="grafik.js"></script>
+<script src="monster.js"></script>
+<script src="rum.js"></script>
+<script src="motor.js"></script>
+
+</body></html>
