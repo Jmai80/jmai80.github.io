@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bajskorvspelet</title>
+<style>
+  :root{
+    --himmel1:#7FD4FF;
+    --himmel2:#BDEEFF;
+    --gras:#6FD36A;
+    --gras-mork:#4FB84F;
+    --sol:#FFD23F;
+    --tugg:#FF6FB5;
+    --choklad:#8B5A2B;
+    --blackplommon:#3A2233;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{
+    height:100%;
+    overflow:hidden;
+    background:var(--blackplommon);
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", Verdana, system-ui, sans-serif;
+    -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none;
+  }
+
+  #spel{
+    position:fixed; inset:0;
+    overflow:hidden;
+    background:linear-gradient(var(--himmel1) 0%, var(--himmel2) 55%);
+    cursor:default;
+  }
+
+  /* --- bakgrund --- */
+  #mark{
+    position:absolute; left:0; right:0; bottom:0; height:34%;
+    background:
+      radial-gradient(circle at 10% 0%, var(--gras) 0 12px, transparent 13px),
+      linear-gradient(var(--gras) 0 18px, var(--gras-mork) 18px);
+    border-top:10px solid #8FE68A;
+  }
+  .moln{
+    position:absolute;
+    font-size:74px;
+    opacity:.9;
+    filter:saturate(0) brightness(2.6);
+    animation:driva linear infinite;
+  }
+  @keyframes driva{
+    from{transform:translateX(-20vw);}
+    to{transform:translateX(120vw);}
+  }
+  #sol{
+    position:absolute; top:18px; right:26px;
+    font-size:62px;
+    animation:snurra 22s linear infinite;
+  }
+  @keyframes snurra{to{transform:rotate(360deg);}}
+
+  /* --- hud --- */
+  #hud{
+    position:absolute; top:0; left:0; right:0;
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    z-index:40;
+    pointer-events:none;
+  }
+  .plakat{
+    background:#fff;
+    border:6px solid var(--blackplommon);
+    border-radius:22px;
+    box-shadow:0 6px 0 var(--blackplommon);
+    padding:6px 16px;
+    display:flex; align-items:center; gap:10px;
+    font-size:30px; font-weight:900;
+    color:var(--blackplommon);
+  }
+  #prickar{display:flex; gap:8px; margin-left:auto;}
+  .prick{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:#ffffffaa;
+    border:5px solid var(--blackplommon);
+    display:grid; place-items:center;
+    font-size:20px;
+    transition:transform .18s;
+  }
+  .prick.full{background:var(--sol); transform:scale(1.18) rotate(-8deg);}
+
+  /* --- figurer --- */
+  .figur{
+    position:absolute;
+    font-size:64px;
+    line-height:1;
+    transform:translate(-50%,-50%);
+    will-change:transform;
+  }
+  #hjalte{z-index:30; font-size:78px; filter:drop-shadow(0 8px 0 rgba(0,0,0,.18));}
+  #hatt{position:absolute; z-index:31; font-size:40px; transform:translate(-50%,-50%);}
+  .kompis{z-index:20; font-size:38px; opacity:.95;}
+  .godis{z-index:10; animation:guppa 1.6s ease-in-out infinite;}
+  @keyframes guppa{
+    0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);}
+    50%{transform:translate(-50%,-62%) scale(1.1) rotate(6deg);}
+  }
+  #toa{
+    z-index:12; font-size:96px;
+    animation:lockar .8s ease-in-out infinite;
+  }
+  @keyframes lockar{
+    0%,100%{transform:translate(-50%,-50%) scale(1);}
+    50%{transform:translate(-50%,-50%) scale(1.16);}
+  }
+
+  /* --- effekter --- */
+  .gnista{
+    position:absolute; z-index:35; font-size:34px;
+    transform:translate(-50%,-50%);
+    animation:spreta .7s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes spreta{
+    from{transform:translate(-50%,-50%) scale(.4); opacity:1;}
+    to{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.4); opacity:0;}
+  }
+  .konfetti{
+    position:absolute; top:-10vh; z-index:50; font-size:38px;
+    animation:ramla linear forwards;
+    pointer-events:none;
+  }
+  @keyframes ramla{
+    from{transform:translateY(-10vh) rotate(0deg);}
+    to{transform:translateY(115vh) rotate(var(--rot));}
+  }
+  #beroem{
+    position:absolute; z-index:45;
+    transform:translate(-50%,-50%);
+    font-size:46px; font-weight:900;
+    color:#fff;
+    -webkit-text-stroke:7px var(--blackplommon);
+    paint-order:stroke fill;
+    pointer-events:none;
+    animation:hoppupp .9s ease-out forwards;
+  }
+  @keyframes hoppupp{
+    0%{transform:translate(-50%,-50%) scale(.3) rotate(-10deg); opacity:0;}
+    30%{transform:translate(-50%,-80%) scale(1.15) rotate(4deg); opacity:1;}
+    100%{transform:translate(-50%,-160%) scale(1) rotate(-2deg); opacity:0;}
+  }
+  #banderoll{
+    position:absolute; inset:0; z-index:60;
+    display:grid; place-items:center;
+    pointer-events:none;
+  }
+  #banderoll span{
+    font-size:clamp(48px, 12vw, 120px);
+    font-weight:900;
+    color:var(--sol);
+    -webkit-text-stroke:10px var(--blackplommon);
+    paint-order:stroke fill;
+    animation:pang 2.2s ease-out forwards;
+  }
+  @keyframes pang{
+    0%{transform:scale(.2) rotate(-12deg); opacity:0;}
+    20%{transform:scale(1.2) rotate(6deg); opacity:1;}
+    35%{transform:scale(1) rotate(-3deg);}
+    80%{transform:scale(1) rotate(2deg); opacity:1;}
+    100%{transform:scale(1.4); opacity:0;}
+  }
+
+  /* --- startruta --- */
+  #start{
+    position:absolute; inset:0; z-index:70;
+    display:grid; place-items:center;
+    background:rgba(58,34,51,.55);
+    backdrop-filter:blur(3px);
+  }
+  #startkort{
+    background:#fff;
+    border:10px solid var(--blackplommon);
+    border-radius:40px;
+    box-shadow:0 14px 0 var(--blackplommon);
+    padding:34px 40px 38px;
+    text-align:center;
+    max-width:min(90vw, 560px);
+  }
+  #startkort h1{
+    font-size:clamp(38px, 9vw, 66px);
+    font-weight:900;
+    color:var(--choklad);
+    line-height:.95;
+    margin-bottom:6px;
+  }
+  #startkort .undertext{
+    font-size:22px; font-weight:700; color:var(--blackplommon); opacity:.75;
+    margin-bottom:22px;
+  }
+  #startkort .stort{font-size:92px; display:block; margin-bottom:10px; animation:lockar 1.2s ease-in-out infinite;}
+  #knapp{
+    font-family:inherit;
+    font-size:34px; font-weight:900;
+    color:#fff; background:var(--tugg);
+    border:8px solid var(--blackplommon);
+    border-radius:26px;
+    box-shadow:0 9px 0 var(--blackplommon);
+    padding:14px 40px;
+    cursor:pointer;
+  }
+  #knapp:active{transform:translateY(7px); box-shadow:0 2px 0 var(--blackplommon);}
+  #knapp:focus-visible{outline:6px solid var(--sol); outline-offset:4px;}
+
+  /* --- pekknappar --- */
+  #kors{
+    position:absolute; right:18px; bottom:18px; z-index:55;
+    display:grid;
+    grid-template-columns:repeat(3, 74px);
+    grid-template-rows:repeat(3, 74px);
+    gap:8px;
+  }
+  .pil{
+    font-family:inherit;
+    font-size:36px; font-weight:900;
+    background:#ffffffdd; color:var(--blackplommon);
+    border:6px solid var(--blackplommon);
+    border-radius:20px;
+    box-shadow:0 6px 0 var(--blackplommon);
+    display:grid; place-items:center;
+    cursor:pointer;
+  }
+  .pil:active{transform:translateY(5px); box-shadow:0 1px 0 var(--blackplommon);}
+  .upp{grid-area:1/2;} .vanster{grid-area:2/1;} .hoger{grid-area:2/3;} .ner{grid-area:3/2;}
+
+  @media (hover:hover) and (pointer:fine){ #kors{display:none;} }
+  @media (prefers-reduced-motion:reduce){
+    .moln,#sol,.godis,#toa{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div id="spel">
+  <div id="sol">☀️</div>
+  <div id="mark"></div>
+
+  <div id="hud">
+    <div class="plakat"><span>🏆</span><span id="poang">0</span></div>
+    <div class="plakat"><span id="nivatext">Nivå 1</span></div>
+    <div id="prickar"></div>
+  </div>
+
+  <div id="lager"></div>
+  <div id="banderoll"></div>
+
+  <div id="kors">
+    <button class="pil upp" data-rikt="up" aria-label="Upp">▲</button>
+    <button class="pil vanster" data-rikt="left" aria-label="Vänster">◀</button>
+    <button class="pil hoger" data-rikt="right" aria-label="Höger">▶</button>
+    <button class="pil ner" data-rikt="down" aria-label="Ner">▼</button>
+  </div>
+
+  <div id="start">
+    <div id="startkort">
+      <span class="stort">💩</span>
+      <h1>Bajskorvspelet</h1>
+      <p class="undertext">Styr bajskorven med piltangenterna och ät allt gott!</p>
+      <button id="knapp">Spela</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const spel   = document.getElementById('spel');
+  const lager  = document.getElementById('lager');
+  const prickar= document.getElementById('prickar');
+  const poangEl= document.getElementById('poang');
+  const nivaEl = document.getElementById('nivatext');
+  const banderoll = document.getElementById('banderoll');
+  const startruta = document.getElementById('start');
+
+  /* ---------- ljud ---------- */
+  let ac = null;
+  function ljudkort(){
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function ton({f=440, f2=null, typ='sine', langd=.16, vol=.22, nar=0}){
+    const c = ljudkort(), t = c.currentTime + nar;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = typ; o.frequency.setValueAtTime(f, t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + langd);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + langd);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + langd + .05);
+  }
+  function brus({langd=.5, fran=2400, till=300, vol=.25, nar=0}){
+    const c = ljudkort(), t = c.currentTime + nar;
+    const n = Math.floor(c.sampleRate * langd);
+    const buf = c.createBuffer(1, n, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i] = Math.random()*2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const filt = c.createBiquadFilter(); filt.type='lowpass';
+    filt.frequency.setValueAtTime(fran, t);
+    filt.frequency.exponentialRampToValueAtTime(till, t + langd);
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + langd);
+    src.connect(filt).connect(g).connect(c.destination);
+    src.start(t); src.stop(t + langd);
+  }
+  const ljud = {
+    mums(i){ ton({f: 520 + i*70, f2: 1100 + i*90, typ:'triangle', langd:.14, vol:.25}); },
+    studs(){ ton({f:180, f2:90, typ:'sine', langd:.12, vol:.18}); },
+    prutt(){
+      const c = ljudkort(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.linearRampToValueAtTime(70, t+.34);
+      const lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 26; lg.gain.value = 30;
+      lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t+.4);
+      f.type='lowpass'; f.frequency.value=900;
+      g.gain.setValueAtTime(.3, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t+.38);
+      o.connect(f).connect(g).connect(c.destination);
+      o.start(t); o.stop(t+.4);
+    },
+    spolning(){ brus({langd:1.0, fran:3000, till:240, vol:.22}); },
+    fanfar(){
+      [523,659,784,1047].forEach((f,i)=> ton({f, typ:'square', langd:.2, vol:.16, nar:i*.11}));
+      ton({f:1568, typ:'triangle', langd:.5, vol:.18, nar:.46});
+    }
+  };
+
+  /* ---------- läge ---------- */
+  const GODIS = ['🍭','🍩','🍎','🍪','🍌','🧀','🍇','🍓','🥨','🍒','🧁','🍊'];
+  const HATTAR= ['','🎩','👑','🎀','🕶️','🎓','🧢','⭐','🌈'];
+  const KOMPISAR = ['🪰','🐛','🐞','🐝','🦋','🐌','🐸','🐥'];
+  const BEROM = ['Bra jobbat!','Mums!','Wow!','Toppen!','Grymt!','Åh vad gott!','Snyggt!','Jippi!','Supert!'];
+
+  const läge = {
+    fas:'start', niva:1, poang:0, behover:5, tagit:0,
+    x:0, y:0, vx:0, vy:0, spar:[], kompisar:[], godisar:[], toa:null
+  };
+
+  const tangent = {up:false,down:false,left:false,right:false};
+  const hjalte = Object.assign(document.createElement('div'), {id:'hjalte', className:'figur', textContent:'💩'});
+  const hatt   = Object.assign(document.createElement('div'), {id:'hatt', textContent:''});
+  lager.append(hjalte, hatt);
+
+  const slump = (a,b) => a + Math.random()*(b-a);
+  const valj  = arr => arr[Math.floor(Math.random()*arr.length)];
+  const kant  = () => ({ v:70, h:window.innerWidth-70, t:110, b:window.innerHeight-70 });
+
+  /* ---------- byggstenar ---------- */
+  function nyGodis(){
+    const k = kant();
+    const el = document.createElement('div');
+    el.className = 'figur godis';
+    el.textContent = valj(GODIS);
+    const g = { el, x: slump(k.v, k.h), y: slump(k.t, k.b) };
+    el.style.animationDelay = slump(0,1.5)+'s';
+    placera(el, g.x, g.y);
+    lager.appendChild(el);
+    läge.godisar.push(g);
+  }
+
+  function placera(el, x, y){ el.style.left = x+'px'; el.style.top = y+'px'; }
+
+  function gnistor(x, y, antal=10){
+    for(let i=0;i<antal;i++){
+      const g = document.createElement('div');
+      g.className = 'gnista';
+      g.textContent = valj(['✨','⭐','💛','🌟','💫']);
+      const v = slump(0, Math.PI*2), r = slump(60,150);
+      g.style.setProperty('--dx', Math.cos(v)*r+'px');
+      g.style.setProperty('--dy', Math.sin(v)*r+'px');
+      placera(g, x, y);
+      lager.appendChild(g);
+      g.addEventListener('animationend', ()=>g.remove());
+    }
+  }
+
+  function beröm(text, x, y){
+    const b = document.createElement('div');
+    b.id = 'beroem';
+    b.textContent = text;
+    placera(b, x, y);
+    lager.appendChild(b);
+    b.addEventListener('animationend', ()=>b.remove());
+  }
+
+  function konfetti(){
+    for(let i=0;i<70;i++){
+      const k = document.createElement('div');
+      k.className = 'konfetti';
+      k.textContent = valj(['🎉','✨','⭐','🎈','💛','🎊','🍬']);
+      k.style.left = slump(0, window.innerWidth)+'px';
+      k.style.setProperty('--rot', slump(-720,720)+'deg');
+      k.style.animationDuration = slump(1.8, 3.4)+'s';
+      k.style.animationDelay = slump(0,.7)+'s';
+      spel.appendChild(k);
+      k.addEventListener('animationend', ()=>k.remove());
+    }
+  }
+
+  function ritaPrickar(){
+    prickar.innerHTML = '';
+    for(let i=0;i<läge.behover;i++){
+      const p = document.createElement('div');
+      p.className = 'prick' + (i < läge.tagit ? ' full' : '');
+      p.textContent = i < läge.tagit ? '⭐' : '';
+      prickar.appendChild(p);
+    }
+  }
+
+  /* ---------- spelflöde ---------- */
+  function startaNiva(){
+    läge.fas = 'spela';
+    läge.behover = Math.min(4 + läge.niva, 9);
+    läge.tagit = 0;
+    läge.godisar.forEach(g => g.el.remove());
+    läge.godisar = [];
+    if(läge.toa){ läge.toa.el.remove(); läge.toa = null; }
+    for(let i=0;i<läge.behover;i++) nyGodis();
+    nivaEl.textContent = 'Nivå ' + läge.niva;
+    hatt.textContent = HATTAR[Math.min(läge.niva-1, HATTAR.length-1)];
+    ritaPrickar();
+  }
+
+  function tagGodis(g, i){
+    läge.godisar.splice(i,1);
+    g.el.remove();
+    läge.tagit++;
+    läge.poang++;
+    poangEl.textContent = läge.poang;
+    ljud.mums(läge.tagit);
+    gnistor(g.x, g.y);
+    beröm(valj(BEROM), g.x, g.y);
+    ritaPrickar();
+    if(läge.tagit >= läge.behover) framToa();
+  }
+
+  function framToa(){
+    läge.fas = 'toa';
+    const k = kant();
+    const el = document.createElement('div');
+    el.className = 'figur';
+    el.id = 'toa';
+    el.textContent = '🚽';
+    let x, y, forsok = 0;
+    do{
+      x = slump(k.v+40, k.h-40); y = slump(k.t+40, k.b-40); forsok++;
+    } while(Math.hypot(x-läge.x, y-läge.y) < 220 && forsok < 30);
+    placera(el, x, y);
+    lager.appendChild(el);
+    läge.toa = {el, x, y};
+    ljud.prutt();
+    beröm('Hitta toan! 🚽', läge.x, läge.y);
+  }
+
+  function firande(){
+    läge.fas = 'firar';
+    läge.toa.el.remove(); läge.toa = null;
+    ljud.spolning();
+    ljud.fanfar();
+    konfetti();
+
+    const kompisEmoji = KOMPISAR[(läge.niva-1) % KOMPISAR.length];
+    const kel = document.createElement('div');
+    kel.className = 'figur kompis';
+    kel.textContent = kompisEmoji;
+    placera(kel, läge.x, läge.y);
+    lager.appendChild(kel);
+    läge.kompisar.push({el:kel});
+
+    läge.niva++;
+    const s = document.createElement('span');
+    s.textContent = 'NIVÅ ' + läge.niva + '!';
+    banderoll.appendChild(s);
+    s.addEventListener('animationend', ()=>s.remove());
+
+    setTimeout(startaNiva, 2000);
+  }
+
+  /* ---------- slinga ---------- */
+  function steg(){
+    const FART = 0.85, FRIKTION = 0.86, MAX = 9.5;
+    if(läge.fas === 'spela' || läge.fas === 'toa'){
+      if(tangent.left)  läge.vx -= FART;
+      if(tangent.right) läge.vx += FART;
+      if(tangent.up)    läge.vy -= FART;
+      if(tangent.down)  läge.vy += FART;
+    }
+    läge.vx *= FRIKTION; läge.vy *= FRIKTION;
+    läge.vx = Math.max(-MAX, Math.min(MAX, läge.vx));
+    läge.vy = Math.max(-MAX, Math.min(MAX, läge.vy));
+    läge.x += läge.vx; läge.y += läge.vy;
+
+    // studsa mjukt mot kanterna
+    const k = kant();
+    if(läge.x < k.v){ läge.x = k.v; läge.vx = Math.abs(läge.vx)*.65; if(Math.abs(läge.vx)>1.5) ljud.studs(); }
+    if(läge.x > k.h){ läge.x = k.h; läge.vx = -Math.abs(läge.vx)*.65; if(Math.abs(läge.vx)>1.5) ljud.studs(); }
+    if(läge.y < k.t){ läge.y = k.t; läge.vy = Math.abs(läge.vy)*.65; if(Math.abs(läge.vy)>1.5) ljud.studs(); }
+    if(läge.y > k.b){ läge.y = k.b; läge.vy = -Math.abs(läge.vy)*.65; if(Math.abs(läge.vy)>1.5) ljud.studs(); }
+
+    // kläm och sträck
+    const fart = Math.hypot(läge.vx, läge.vy);
+    const sx = 1 + Math.min(fart,10)*0.018;
+    const sy = 1 - Math.min(fart,10)*0.014;
+    const lut = Math.max(-18, Math.min(18, läge.vx*2));
+    hjalte.style.left = läge.x+'px';
+    hjalte.style.top  = läge.y+'px';
+    hjalte.style.transform = `translate(-50%,-50%) scale(${sx},${sy}) rotate(${lut}deg)`;
+    hatt.style.left = läge.x+'px';
+    hatt.style.top  = (läge.y - 46)+'px';
+    hatt.style.transform = `translate(-50%,-50%) rotate(${lut}deg)`;
+
+    // kompisar följer i en rad
+    läge.spar.unshift({x:läge.x, y:läge.y});
+    if(läge.spar.length > 260) läge.spar.length = 260;
+    läge.kompisar.forEach((kmp, i) => {
+      const p = läge.spar[Math.min((i+1)*22, läge.spar.length-1)];
+      if(p){ kmp.el.style.left = p.x+'px'; kmp.el.style.top = (p.y+14)+'px'; }
+    });
+
+    // krockar
+    if(läge.fas === 'spela'){
+      for(let i = läge.godisar.length-1; i >= 0; i--){
+        const g = läge.godisar[i];
+        if(Math.hypot(g.x-läge.x, g.y-läge.y) < 58) tagGodis(g, i);
+      }
+    } else if(läge.fas === 'toa' && läge.toa){
+      if(Math.hypot(läge.toa.x-läge.x, läge.toa.y-läge.y) < 70) firande();
+    }
+
+    requestAnimationFrame(steg);
+  }
+
+  /* ---------- styrning ---------- */
+  const karta = {
+    ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
+    w:'up', s:'down', a:'left', d:'right'
+  };
+  addEventListener('keydown', e => {
+    const r = karta[e.key] || karta[e.key.toLowerCase?.()];
+    if(r){ tangent[r] = true; e.preventDefault(); ljudkort(); }
+    if(e.key === ' ' && läge.fas === 'start') starta();
+  });
+  addEventListener('keyup', e => {
+    const r = karta[e.key] || karta[e.key.toLowerCase?.()];
+    if(r){ tangent[r] = false; e.preventDefault(); }
+  });
+
+  document.querySelectorAll('.pil').forEach(b => {
+    const r = b.dataset.rikt;
+    const pa = e => { e.preventDefault(); tangent[r] = true; ljudkort(); };
+    const av = e => { e.preventDefault(); tangent[r] = false; };
+    b.addEventListener('pointerdown', pa);
+    b.addEventListener('pointerup', av);
+    b.addEventListener('pointerleave', av);
+    b.addEventListener('pointercancel', av);
+  });
+
+  // dra med fingret var som helst på planen
+  let drar = false;
+  spel.addEventListener('pointerdown', e => {
+    if(e.target.closest('.pil, #startkort')) return;
+    drar = true; styrMot(e.clientX, e.clientY);
+  });
+  spel.addEventListener('pointermove', e => { if(drar) styrMot(e.clientX, e.clientY); });
+  addEventListener('pointerup', () => { drar = false; });
+  function styrMot(x, y){
+    const dx = x - läge.x, dy = y - läge.y, d = Math.hypot(dx, dy);
+    if(d > 12){ läge.vx += (dx/d) * 1.3; läge.vy += (dy/d) * 1.3; }
+  }
+
+  /* ---------- moln ---------- */
+  for(let i=0;i<4;i++){
+    const m = document.createElement('div');
+    m.className = 'moln';
+    m.textContent = '☁️';
+    m.style.top = slump(60, window.innerHeight*0.42)+'px';
+    m.style.animationDuration = slump(38, 70)+'s';
+    m.style.animationDelay = '-' + slump(0, 40) + 's';
+    m.style.fontSize = slump(50, 100)+'px';
+    spel.appendChild(m);
+  }
+
+  /* ---------- start ---------- */
+  function starta(){
+    ljudkort();
+    startruta.style.display = 'none';
+    läge.x = window.innerWidth/2;
+    läge.y = window.innerHeight/2;
+    startaNiva();
+    ljud.prutt();
+  }
+  document.getElementById('knapp').addEventListener('click', starta);
+
+  addEventListener('resize', () => {
+    const k = kant();
+    läge.x = Math.max(k.v, Math.min(k.h, läge.x));
+    läge.y = Math.max(k.t, Math.min(k.b, läge.y));
+  });
+
+  läge.x = window.innerWidth/2;
+  läge.y = window.innerHeight/2;
+  placera(hjalte, läge.x, läge.y);
+  requestAnimationFrame(steg);
+})();
+</script>
+</body>
+</html>
