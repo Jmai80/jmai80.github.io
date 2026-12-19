@@ -123,9 +123,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tlform{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
 .tlform input{flex:1 1 200px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--studio2);color:var(--text);font:600 18px var(--brod);padding:0 14px}
 .tlform input:focus{border-color:var(--gul);outline:none}
+.tltips{margin:0 0 10px;color:var(--text);font-size:16px}
 .tlstatus{margin:4px 0 10px;color:var(--dov);font-size:15px;min-height:1.4em}
 .tllista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.tllista li{display:grid;grid-template-columns:44px 1fr auto 118px;gap:12px;align-items:center;padding:9px 14px;background:var(--studio2);border-radius:10px;font-variant-numeric:tabular-nums}
+.tllista li{display:grid;grid-template-columns:44px 1fr auto 170px;gap:12px;align-items:center;padding:9px 14px;background:var(--studio2);border-radius:10px;font-variant-numeric:tabular-nums}
 .tllista .nr{font:800 20px var(--rubrik);color:var(--dov)}
 .tllista li:nth-child(-n+3) .nr{color:var(--gul)}
 .tllista .vem{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -168,7 +169,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="namn" id="namn"></div>
 
     <p class="regler">
-      <b>Så får man poäng:</b> upp till 1 000 poäng per stad. En fullträff ger 1 000, och poängen sjunker ju längre bort pilen hamnar. På bana 1 ger 50 km fel ungefär 850 poäng och 250 km ungefär 435. Bana 2 är lite generösare, eftersom avstånden är större. Tio städer per bana, alltså högst 10 000 poäng.<br>
+      <b>Så får man poäng:</b> upp till 1 000 poäng per stad. En fullträff ger 1 000, och poängen sjunker ju längre bort pilen hamnar. På bana 1 ger 50 km fel ungefär 850 poäng och 250 km ungefär 435. Bana 2 är lite generösare, eftersom avstånden är större. Tio städer per bana.<br>
+      <b>Topplistan:</b> spela bana 1 och fortsätt direkt till bana 2, så läggs poängen ihop, högst 20 000. Du kan spara efter varje bana, men när du har sparat är resan slut.<br>
       <b>Styrning:</b> klicka eller tryck på kartan för att sätta pilen, dra för att flytta den och tryck <b>Lås pilen</b> (eller Enter). Zooma med scrollhjulet, två fingrar eller knapparna.<br>
       <b>Flera lag:</b> lagen turas om att sätta sin pil, och ingen ser de andras pilar förrän alla har låst. Den som hamnar närmast får <b>100 extra poäng</b>. Topplistan gäller bara när man spelar ensam.
     </p>
@@ -202,7 +204,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <p class="ingress" id="slutText"></p>
     <div class="podium" id="podium"></div>
     <div id="tlBox" hidden>
-      <div class="etikett">TOPPLISTA · <span id="tlBana"></span></div>
+      <div class="etikett">TOPPLISTA</div>
+      <p class="tltips" id="tlTips"></p>
       <form class="tlform" id="tlForm"><input id="tlNamn" maxlength="20" placeholder="Skriv ditt namn" autocomplete="nickname" aria-label="Ditt namn"><button class="knapp" type="submit" id="tlSpara">SPARA</button></form>
       <p class="tlstatus" id="tlStatus" aria-live="polite"></p>
       <ol class="tllista" id="tlLista"></ol>
@@ -222,7 +225,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="skarm" id="topp" aria-label="Topplista">
   <div class="kort">
     <h1 class="logo skylt">TOPP<span>LISTA</span></h1>
-    <div class="flikar" role="tablist" id="toppFlikar"></div>
+    <p class="ingress">Poängen från båda banorna räknas ihop. Högst 20 000 poäng.</p>
     <p class="tlstatus" id="toppStatus" aria-live="polite"></p>
     <ol class="tllista" id="toppLista"></ol>
     <button class="lank" id="toppAlla" hidden>Visa hela topplistan</button>
@@ -391,7 +394,8 @@ function valjStader() {
   // Bana 2: mest städer i Nordafrika och Västasien, några europeiska
   return blanda([...blanda(st.filter(c => c.reg === 'me')).slice(0, 8), ...blanda(st.filter(c => c.reg === 'eu')).slice(0, 2)]);
 }
-function startaBana() {
+function startaBana(fortsatt = false) {
+  if (!fortsatt || !S.resa) S.resa = { poang: 0, km: 0, stader: 0, banor: 0, sparad: false };
   S.lag = Array.from({ length: S.antal }, (_, i) => ({ namn: S.antal === 1 ? 'Du' : (S.namn[i] || '').trim() || `Lag ${i + 1}`, farg: FARGER[i], hex: HEX[i], poang: 0, km: 0, historik: [] }));
   S.rundor = valjStader(); S.runda = 0;
   $('start').classList.remove('on'); $('slut').classList.remove('on'); $('spel').hidden = false;
@@ -570,10 +574,18 @@ function visaSlut() {
   const max = S.rundor.length * 1000;
   $('podium').hidden = S.antal === 1;
   $('tlBox').hidden = S.antal !== 1;
+  const sista = BANOR.indexOf(S.bana) === BANOR.length - 1;
   if (S.antal === 1) {
-    $('slutRubrik').textContent = 'FRAMME!';
-    $('slutText').textContent = `Du fick ${fmtP(rang[0].poang)} av ${fmtP(max)} möjliga poäng. I snitt hamnade du ${fmtKm(rang[0].km / S.rundor.length)} från rätt stad.`;
-    oppnaSpara(rang[0].poang, Math.min(20000, Math.round(rang[0].km / S.rundor.length)));
+    const R = S.resa;
+    R.poang += rang[0].poang; R.km += rang[0].km; R.stader += S.rundor.length; R.banor += 1;
+    const banNr = BANOR.indexOf(S.bana) + 1;
+    $('slutRubrik').textContent = sista ? 'FRAMME!' : `BANA ${banNr} KLAR!`;
+    let t = `Bana ${banNr} gav ${fmtP(rang[0].poang)} av ${fmtP(max)} möjliga poäng. I snitt hamnade du ${fmtKm(rang[0].km / S.rundor.length)} från rätt stad.`;
+    if (R.banor > 1) t += ` Totalt har du ${fmtP(R.poang)} poäng från ${R.banor} banor.`;
+    $('slutText').textContent = t;
+    $('tlTips').textContent = sista ? `Spara ${fmtP(R.poang)} poäng i topplistan.`
+      : `Spara ${fmtP(R.poang)} poäng nu, eller fortsätt till bana ${banNr + 1} och samla fler poäng först. När du har sparat är resan slut.`;
+    oppnaSpara(R.poang, Math.min(20000, Math.round(R.km / R.stader)), R.banor);
   } else {
     $('slutRubrik').textContent = rang[0].namn.toUpperCase() + ' VANN!';
     $('slutText').textContent = `${rang[0].namn} vann med ${fmtP(rang[0].poang)} poäng.`;
@@ -582,13 +594,12 @@ function visaSlut() {
     <span class="p">${fmtP(l.poang)} p</span><span class="km">snitt ${fmtKm(l.km / S.rundor.length)}</span></div>`).join('');
   $('historik').innerHTML = `<tr><th>Stad</th>${S.lag.map(l => `<th style="color:${l.hex}">${esc(l.namn)}</th>`).join('')}</tr>` +
     S.rundor.map((st, r) => `<tr><td>${esc(st.sv)}</td>${S.lag.map(l => `<td>${l.historik[r].toLocaleString('sv-SE')}</td>`).join('')}</tr>`).join('');
-  const sista = BANOR.indexOf(S.bana) === BANOR.length - 1;
   $('nastaBana').hidden = sista;
 }
-$('nastaBana').onclick = () => { S.bana = BANOR[BANOR.indexOf(S.bana) + 1]; startaBana(); };
-$('igen').onclick = startaBana;
+$('nastaBana').onclick = () => { S.bana = BANOR[BANOR.indexOf(S.bana) + 1]; startaBana(true); };
+$('igen').onclick = () => startaBana(false);
 $('tillStart').onclick = () => { $('slut').classList.remove('on'); $('start').classList.add('on'); ritaStart(); };
-$('startknapp').onclick = startaBana;
+$('startknapp').onclick = () => startaBana(false);
 
 // ---------- topplista ----------
 // I Claude sparas listan i sidans egen databas. Utanför Claude (t.ex. på GitHub Pages) används Supabase.
@@ -601,30 +612,29 @@ const TL = (() => {
   let dbP = null;
   const db = () => dbP || (dbP = vanta(window.claude.use('db')).catch(() => null));
   const ordna = rader => rader.sort((a, b) => b.poang - a.poang || a.snittKm - b.snittKm || a.tid - b.tid);
-  async function hamta(bana) {
+  async function hamta() {
     if (iClaude) {
       const d = await db(); if (!d) throw new Error('ingen databas');
-      const snap = await vanta(d.collection('topplista').where('bana', '==', bana).limit(1000).get());
-      return ordna(snap.docs.map(x => { const v = x.data(); return { id: x.id, namn: String(v.namn || ''), poang: +v.poang || 0, snittKm: +v.snittKm || 0, tid: +v.tid || 0 }; }));
+      const snap = await vanta(d.collection('resor').limit(1000).get());
+      return ordna(snap.docs.map(x => { const v = x.data(); return { id: x.id, namn: String(v.namn || ''), poang: +v.poang || 0, banor: +v.banor || 1, snittKm: +v.snittKm || 0, tid: +v.tid || 0 }; }));
     }
-    const r = await vanta(fetch(`${SB}?select=id,namn,poang,snitt_km,skapad&bana=eq.${bana}&order=poang.desc,snitt_km.asc&limit=1000`, { headers: H }));
+    const r = await vanta(fetch(`${SB}?select=id,namn,poang,banor,snitt_km,skapad&order=poang.desc,snitt_km.asc&limit=1000`, { headers: H }));
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    return ordna((await r.json()).map(x => ({ id: String(x.id), namn: x.namn, poang: x.poang, snittKm: x.snitt_km, tid: Date.parse(x.skapad) || 0 })));
+    return ordna((await r.json()).map(x => ({ id: String(x.id), namn: x.namn, poang: x.poang, banor: x.banor, snittKm: x.snitt_km, tid: Date.parse(x.skapad) || 0 })));
   }
   async function spara(rad) {
     if (iClaude) {
       const d = await db(); if (!d) throw new Error('ingen databas');
-      const ref = await vanta(d.collection('topplista').add({ namn: rad.namn, bana: rad.bana, poang: rad.poang, snittKm: rad.snittKm, tid: Date.now() }));
+      const ref = await vanta(d.collection('resor').add({ namn: rad.namn, poang: rad.poang, banor: rad.banor, snittKm: rad.snittKm, tid: Date.now() }));
       return ref.id;
     }
-    const r = await vanta(fetch(SB, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ namn: rad.namn, bana: rad.bana, poang: rad.poang, snitt_km: rad.snittKm }) }));
+    const r = await vanta(fetch(SB, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ namn: rad.namn, poang: rad.poang, banor: rad.banor, snitt_km: rad.snittKm }) }));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return String((await r.json())[0].id);
   }
   return { hamta, spara };
 })();
 
-const KORT_BANNAMN = { europa: 'Bana 1 · Europa', utvidgad: 'Bana 2 · Europa, Nordafrika och Västasien' };
 function ritaLista(ol, rader, { du = null, alla = false } = {}) {
   ol.textContent = '';
   if (!rader.length) { const li = document.createElement('li'); li.className = 'tom'; li.textContent = 'Ingen har sparat ett resultat här än. Bli först!'; ol.append(li); return; }
@@ -636,7 +646,7 @@ function ritaLista(ol, rader, { du = null, alla = false } = {}) {
     if (i === -1) { li.className = 'glapp'; li.textContent = '…'; ol.append(li); continue; }
     const r = rader[i];
     if (i === duIdx) li.className = 'du';
-    for (const [k, t] of [['nr', i + 1], ['vem', r.namn], ['p', fmtP(r.poang)], ['km', 'snitt ' + fmtKm(r.snittKm)]]) {
+    for (const [k, t] of [['nr', i + 1], ['vem', r.namn], ['p', fmtP(r.poang)], ['km', `${r.banor === 1 ? '1 bana' : r.banor + ' banor'}, snitt ${fmtKm(r.snittKm)}`]]) {
       const sp = document.createElement('span'); sp.className = k; sp.textContent = t; li.append(sp);
     }
     ol.append(li);
@@ -647,9 +657,9 @@ function listvy(ol, knapp, status) {
   const v = { rader: [], du: null, alla: false };
   v.rita = () => { ritaLista(ol, v.rader, v); knapp.hidden = v.rader.length <= 10; knapp.textContent = v.alla ? 'Visa bara topp 10' : `Visa hela topplistan (${v.rader.length})`; };
   knapp.onclick = () => { v.alla = !v.alla; v.rita(); };
-  v.ladda = async (bana, du = null) => {
+  v.ladda = async (du = null) => {
     v.du = du; status.textContent = 'Hämtar topplistan …'; ol.textContent = ''; knapp.hidden = true;
-    try { v.rader = await TL.hamta(bana); status.textContent = ''; v.rita(); }
+    try { v.rader = await TL.hamta(); status.textContent = ''; v.rita(); }
     catch (e) { status.textContent = 'Topplistan går inte att nå just nu. Försök igen om en stund.'; }
   };
   return v;
@@ -658,13 +668,12 @@ const slutLista = listvy($('tlLista'), $('tlAlla'), $('tlStatus'));
 const toppLista = listvy($('toppLista'), $('toppAlla'), $('toppStatus'));
 
 let attSpara = null;
-function oppnaSpara(p, snittKm) {
-  attSpara = { bana: S.bana, poang: p, snittKm };
-  $('tlBana').textContent = KORT_BANNAMN[S.bana];
-  $('tlForm').hidden = false; $('tlSpara').disabled = false;
+function oppnaSpara(p, snittKm, banor) {
+  attSpara = S.resa.sparad ? null : { poang: p, snittKm, banor };
+  $('tlForm').hidden = !attSpara; $('tlTips').hidden = !attSpara; $('tlSpara').disabled = false;
   try { $('tlNamn').value = localStorage.getItem('kartpilen_namn') || ''; } catch (e) {}
   slutLista.alla = false;
-  slutLista.ladda(S.bana);
+  slutLista.ladda();
 }
 $('tlForm').onsubmit = async e => {
   e.preventDefault();
@@ -675,10 +684,11 @@ $('tlForm').onsubmit = async e => {
   try {
     const rad = { ...attSpara, namn: namn.slice(0, 20) };
     const id = await TL.spara(rad);
-    attSpara = null;
+    attSpara = null; S.resa.sparad = true;
+    $('nastaBana').hidden = true; $('tlTips').hidden = true;
     try { localStorage.setItem('kartpilen_namn', rad.namn); } catch (e) {}
     $('tlForm').hidden = true;
-    await slutLista.ladda(rad.bana, id);
+    await slutLista.ladda(id);
     const plats = slutLista.rader.findIndex(r => r.id === id);
     $('tlStatus').textContent = plats >= 0 ? `Sparat! Du hamnade på plats ${plats + 1} av ${slutLista.rader.length}.` : 'Sparat!';
   } catch (err) {
@@ -687,12 +697,7 @@ $('tlForm').onsubmit = async e => {
   }
 };
 
-let toppBana = 'europa';
-function ritaFlikar() {
-  $('toppFlikar').innerHTML = BANOR.map((b, i) => `<button class="flik" role="tab" data-b="${b}" aria-selected="${b === toppBana}">Bana ${i + 1}</button>`).join('');
-}
-$('toppFlikar').onclick = e => { const b = e.target.closest('.flik'); if (!b) return; toppBana = b.dataset.b; ritaFlikar(); toppLista.alla = false; toppLista.ladda(toppBana); };
-$('visaTopp').onclick = () => { toppBana = S.bana; ritaFlikar(); $('start').classList.remove('on'); $('topp').classList.add('on'); toppLista.alla = false; toppLista.ladda(toppBana); };
+$('visaTopp').onclick = () => { $('start').classList.remove('on'); $('topp').classList.add('on'); toppLista.alla = false; toppLista.ladda(); };
 $('toppTillbaka').onclick = () => { $('topp').classList.remove('on'); $('start').classList.add('on'); };
 
 ritaStart();
