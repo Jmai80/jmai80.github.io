@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Statistik – No Cap Spel</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../ikoner/favicon-32.png">
+<style>
+:root{color-scheme:dark;--bg:#0e0f1f;--panel:#181a33;--panel2:#22254a;--line:#2e3263;--serie:#3987e5;--text:#f4f3ff;--muted:#a3a6d4;--gul:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:500 15px/1.45 system-ui,sans-serif;padding:24px 16px 60px}
+.vidd{max-width:1080px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+h1{font-size:24px;margin-right:auto}
+h2{font-size:16px;margin-bottom:12px}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--gul);outline-offset:2px}
+.val{display:flex;flex-wrap:wrap;gap:6px}
+.kort{background:var(--panel);border-radius:14px;padding:18px;min-width:0}
+#login{max-width:360px;margin:10vh auto 0}
+#login label{display:block;margin:12px 0 4px;color:var(--muted)}
+#login input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+#login button{width:100%;margin-top:18px;background:var(--text);color:var(--bg);font-weight:700}
+.fel{margin-top:12px;color:var(--gul)}
+.tal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.tal span{color:var(--muted);display:block}
+.tal b{font-size:32px;font-weight:650;line-height:1.2}
+.rutnat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.stapel{margin-bottom:10px}
+.stapel div{display:flex;justify-content:space-between;gap:12px}
+.stapel div span:first-child{overflow-wrap:anywhere}
+.stapel div span:last-child{font-variant-numeric:tabular-nums}
+.stapel i{display:block;height:8px;margin-top:4px;min-width:3px;background:var(--serie);border-radius:0 4px 4px 0}
+.tom,.not{color:var(--muted)}
+#diagram{position:relative}
+svg{display:block;width:100%;height:220px;overflow:visible}
+svg text{fill:var(--muted);font-size:12px}
+#tips{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap;top:0}
+details{margin-top:14px}summary{cursor:pointer;color:var(--muted)}
+.rulla{overflow-x:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+.egen{display:flex;gap:10px;align-items:center;margin-top:20px;color:var(--muted)}
+.egen input{width:18px;height:18px;flex:none}
+@media(max-width:520px){.tal{gap:8px}.tal .kort{padding:12px}.tal b{font-size:24px}.tal span{font-size:13px}}
+</style>
+</head>
+<body>
+<form id="login" class="kort" hidden>
+  <h1>Statistik</h1>
+  <label for="epost">E-post</label><input id="epost" type="email" autocomplete="username" required>
+  <label for="losen">Lösenord</label><input id="losen" type="password" autocomplete="current-password" required>
+  <button>Logga in</button>
+  <p class="fel" id="loginfel" role="alert"></p>
+</form>
+
+<div class="vidd" id="sida" hidden>
+  <header>
+    <h1>Statistik</h1>
+    <div class="val" id="val"><button data-d="7">7 dagar</button><button data-d="30">30 dagar</button><button data-d="90">90 dagar</button><button data-d="365">1 år</button></div>
+    <button id="ut">Logga ut</button>
+  </header>
+  <p class="fel" id="fel" role="alert"></p>
+  <div id="innehall" hidden>
+    <div class="tal">
+      <div class="kort"><span>Besök i dag</span><b id="tIdag"></b></div>
+      <div class="kort"><span>Besök i perioden</span><b id="tBesok"></b></div>
+      <div class="kort"><span>Öppnade spel</span><b id="tSpel"></b></div>
+    </div>
+    <section class="kort"><h2>Besök per dag</h2><div id="diagram"></div>
+      <details><summary>Visa som tabell</summary><div class="rulla"><table id="dagtabell"></table></div></details></section>
+    <div class="rutnat">
+      <section class="kort"><h2>Populäraste spelen</h2><div id="lSpel"></div></section>
+      <section class="kort"><h2>Land</h2><div id="lLand"></div></section>
+      <section class="kort"><h2>Enhet</h2><div id="lEnhet"></div></section>
+      <section class="kort"><h2>Operativsystem</h2><div id="lSystem"></div></section>
+      <section class="kort"><h2>Webbläsare</h2><div id="lWebb"></div></section>
+      <section class="kort"><h2>Kom från</h2><div id="lKalla"></div></section>
+    </div>
+    <section class="kort" style="margin-top:14px"><h2>Senaste händelserna</h2><div class="rulla"><table id="senaste"></table></div></section>
+  </div>
+  <label class="egen"><input type="checkbox" id="egen"> Räkna inte mina egna besök i den här webbläsaren</label>
+</div>
+
+<script>
+const BAS = 'https://jisleyrtpojsfjtlbplp.supabase.co';
+const NYCKEL = 'sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG'; // publik nyckel, datan skyddas av inloggningen
+const $ = id => document.getElementById(id);
+const lager = { las:k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  skriv:(k,v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch (e) {} } };
+let session = null, dagar = 30, nr = 0;
+try { session = JSON.parse(lager.las('statistik_session')); } catch (e) {}
+
+function spara(s){ session = s; lager.skriv('statistik_session', s && JSON.stringify(s)); }
+async function token(typ, data){
+  const r = await fetch(`${BAS}/auth/v1/token?grant_type=${typ}`, { method:'POST', headers:{ apikey:NYCKEL, 'Content-Type':'application/json' }, body:JSON.stringify(data) });
+  if (!r.ok) { const f = new Error('auth'); f.status = r.status; throw f; }
+  const s = await r.json();
+  spara({ a:s.access_token, r:s.refresh_token, till:Date.now() + s.expires_in * 1000 });
+}
+function visaLogin(text=''){ $('sida').hidden = true; $('innehall').hidden = true; $('login').hidden = false; $('loginfel').textContent = text; }
+
+async function hamta(){
+  const mitt = ++nr;
+  $('login').hidden = true; $('sida').hidden = false; $('fel').textContent = '';
+  document.querySelectorAll('#val button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === dagar));
+  try {
+    if (Date.now() > session.till - 60000) await token('refresh_token', { refresh_token:session.r });
+    const r = await fetch(BAS + '/rest/v1/rpc/besok_statistik', { method:'POST',
+      headers:{ apikey:NYCKEL, Authorization:'Bearer ' + session.a, 'Content-Type':'application/json' }, body:JSON.stringify({ p_dagar:dagar }) });
+    if (r.status === 401) { const f = new Error('auth'); f.status = 401; throw f; }
+    if (!r.ok) throw new Error('data');
+    const d = await r.json();
+    if (mitt === nr && session) rita(d);
+  } catch (e) {
+    if (e.message === 'auth' && e.status < 500 && e.status !== 429) { spara(null); visaLogin('Du har loggats ut. Logga in igen.'); }
+    else $('fel').textContent = 'Statistiken gick inte att hämta. Försök igen om en stund.';
+  }
+}
+
+const tal = n => n.toLocaleString('sv-SE');
+const landnamn = new Intl.DisplayNames(['sv'], { type:'region' });
+const land = k => { if (!k) return 'Okänt'; try { return landnamn.of(k); } catch (e) { return k; } };
+const datum = s => new Date(s + 'T12:00').toLocaleDateString('sv-SE', { weekday:'short', day:'numeric', month:'short' });
+function el(namn, text, klass){ const e = document.createElement(namn); if (text != null) e.textContent = text; if (klass) e.className = klass; return e; }
+
+function lista(id, rader, namn = x => x || 'Okänt', max = 10){
+  const ruta = $(id); ruta.replaceChildren();
+  if (!rader.length) { ruta.append(el('p', 'Inget än', 'tom')); return; }
+  const topp = rader[0].antal, summa = rader.reduce((s,r) => s + r.antal, 0);
+  const rad = r => {
+    const d = el('div', null, 'stapel'), t = el('div'), i = el('i');
+    t.append(el('span', namn(r.namn)), el('span', tal(r.antal)));
+    i.style.width = r.antal / topp * 100 + '%';
+    d.title = Math.round(r.antal / summa * 100) + ' %';
+    d.append(t, i); return d;
+  };
+  ruta.append(...rader.slice(0, max).map(rad));
+  if (rader.length > max) { const d = el('details'); d.append(el('summary', `Visa ${rader.length - max} till`), ...rader.slice(max).map(rad)); ruta.append(d); }
+}
+function tabell(id, rubriker, rader){
+  const t = $(id); t.replaceChildren();
+  const h = t.createTHead().insertRow(); rubriker.forEach(r => h.append(el('th', r)));
+  const b = t.createTBody(); rader.forEach(r => { const x = b.insertRow(); r.forEach(c => { x.insertCell().textContent = c; }); });
+}
+
+let senasteDagar = [];
+function diagram(){
+  const ruta = $('diagram'), d = senasteDagar; if (!d.length || !ruta.clientWidth) return;
+  const B = ruta.clientWidth, H = 220, v = 40, ned = 26, topp = 10, h = H - ned - topp;
+  const m = Math.max(...d.map(x => x.besok), 1);
+  const p = 10 ** Math.floor(Math.log10(m)), steg = Math.max(1, [.25,.5,1,2.5].map(x => x * p).find(s => s % 1 === 0 && m / s <= 4) || p * 2.5);
+  const max = Math.ceil(m / steg) * steg, band = (B - v) / d.length;
+  const bredd = Math.max(1, Math.min(24, band - 2)), y = n => topp + h - n / max * h;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${B} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Stapeldiagram över besök per dag');
+  const ny = (n, a, t) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; svg.append(e); return e; };
+  for (let n = 0; n <= max; n += steg) { ny('line', { x1:v, x2:B, y1:y(n), y2:y(n), stroke:'#2e3263' }); ny('text', { x:v - 8, y:y(n) + 4, 'text-anchor':'end' }, tal(n)); }
+  const var_ = Math.ceil(d.length / Math.max(2, Math.floor((B - v) / 90)));
+  const markor = ny('rect', { y:topp, height:h, width:band, fill:'#fff', opacity:0 });
+  d.forEach((x, i) => {
+    const cx = v + band * (i + .5), x0 = cx - bredd / 2, hh = x.besok / max * h, r = Math.min(4, bredd / 2, hh);
+    if (x.besok) ny('path', { fill:'#3987e5', d:`M${x0},${topp + h}v${-(hh - r)}q0,${-r} ${r},${-r}h${bredd - 2 * r}q${r},0 ${r},${r}v${hh - r}z` });
+    if ((d.length - 1 - i) % var_ === 0) {
+      const sist = i === d.length - 1 && band < 60;
+      ny('text', { x:sist ? B : cx, y:H - 6, 'text-anchor':sist ? 'end' : 'middle' }, new Date(x.dag + 'T12:00').toLocaleDateString('sv-SE', { day:'numeric', month:'short' }));
+    }
+  });
+  const tips = el('div'); tips.id = 'tips'; tips.hidden = true;
+  svg.onpointermove = e => {
+    const px = e.clientX - ruta.getBoundingClientRect().left, i = Math.min(d.length - 1, Math.max(0, Math.floor((px - v) / band))), x = d[i];
+    markor.setAttribute('x', v + band * i); markor.setAttribute('opacity', .07);
+    tips.replaceChildren(el('b', tal(x.besok) + ' besök'), el('div', `${tal(x.spel)} öppnade spel`, 'not'), el('div', datum(x.dag), 'not'));
+    tips.hidden = false;
+    const mitt = v + band * (i + .5);
+    tips.style.left = (mitt + 12 + tips.offsetWidth > B ? Math.max(0, mitt - 12 - tips.offsetWidth) : mitt + 12) + 'px';
+  };
+  svg.onpointerleave = () => { tips.hidden = true; markor.setAttribute('opacity', 0); };
+  ruta.replaceChildren(svg, tips);
+}
+
+function rita(d){
+  $('innehall').hidden = false;
+  $('tIdag').textContent = tal(d.idag); $('tBesok').textContent = tal(d.besok); $('tSpel').textContent = tal(d.spelstarter);
+  senasteDagar = d.dagar; diagram();
+  tabell('dagtabell', ['Dag','Besök','Öppnade spel'], [...d.dagar].reverse().map(x => [datum(x.dag), tal(x.besok), tal(x.spel)]));
+  lista('lSpel', d.spel); lista('lLand', d.land, land); lista('lEnhet', d.enhet); lista('lSystem', d.system); lista('lWebb', d.webblasare);
+  lista('lKalla', d.kalla, x => x || 'Direkt eller okänt');
+  tabell('senaste', ['Tid','Vad','Land','Enhet','System','Webbläsare'], d.senaste.map(x => [
+    new Date(x.tid).toLocaleString('sv-SE', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }),
+    x.typ === 'spel' ? 'Öppnade ' + x.spel : 'Besökte startsidan', land(x.land), x.enhet, x.system, x.webblasare]));
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('loginfel').textContent = '';
+  try { await token('password', { email:$('epost').value.trim(), password:$('losen').value }); $('losen').value = ''; hamta(); }
+  catch (f) { $('loginfel').textContent = f.status === 400 ? 'Fel e-post eller lösenord.' : 'Det gick inte att logga in just nu. Försök igen om en stund.'; }
+};
+$('ut').onclick = () => {
+  if (session) fetch(BAS + '/auth/v1/logout?scope=local', { method:'POST', headers:{ apikey:NYCKEL, Authorization:'Bearer ' + session.a } }).catch(() => {});
+  spara(null); visaLogin();
+};
+$('val').onclick = e => { const b = e.target.closest('button'); if (b) { dagar = +b.dataset.d; hamta(); } };
+$('egen').checked = !!lager.las('statistik_raknas_inte');
+$('egen').onchange = e => lager.skriv('statistik_raknas_inte', e.target.checked ? '1' : null);
+let vant; addEventListener('resize', () => { clearTimeout(vant); vant = setTimeout(diagram, 100); });
+session ? hamta() : visaLogin();
+</script>
+</body>
+</html>

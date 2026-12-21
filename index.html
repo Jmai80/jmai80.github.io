@@ -321,6 +321,7 @@ function tile(g, i=0){
   const a = document.createElement('a');
   a.className = g.img ? 'tile' : 'tile drawn';
   a.href = url(g);
+  a.dataset.spel = g.name;
   a.style.setProperty('--tilt', tilts[i % tilts.length]);
   a.style.setProperty('--hl', hls[(i*7 + g.name.length) % hls.length]);
   if (g.code) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -447,7 +448,9 @@ q.addEventListener('input', () => {
 
 document.getElementById('random').onclick = () => {
   const pool = GAMES.filter(g => !g.code);
-  location.href = url(pool[Math.floor(Math.random()*pool.length)]);
+  const g = pool[Math.floor(Math.random()*pool.length)];
+  if (window.raknaSpel) raknaSpel(g.name);
+  location.href = url(g);
 };
 document.getElementById('home').onclick = e => { e.preventDefault(); show('hem'); };
 
@@ -465,5 +468,6 @@ document.addEventListener('keydown', e => {
 q.placeholder = innerWidth < 520 ? 'Sök spel …' : `Sök bland ${GAMES.length} spel …`;
 show('hem');
 </script>
+<script src="statistik.js" defer></script>
 </body>
 </html>
