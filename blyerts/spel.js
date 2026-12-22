@@ -40,12 +40,24 @@ cv.addEventListener('pointermove', e => {
   if (lage !== 'spel') return; const mal = punkt(e); pekare = mal; if (e.pointerId !== finger || !aktiv) return;
   for (const h of e.getCoalescedEvents?.() ?? [e]) {
     const p = punkt(h.clientX === undefined ? e : h), [x, y] = aktiv.sist, d = Math.hypot(p[0] - x, p[1] - y); if (d < 8) continue;
+    if ((BANOR[nr].plast || []).length) { if (!draPlast(p)) return; continue; }
     const kvar = (BANOR[nr].cm - forbrukat()) * CM, k = Math.min(1, kvar / d), q = [x + (p[0] - x) * k, y + (p[1] - y) * k], ny = nyLinje([[x, y], q]); aktiv.seg.push(...ny.seg); aktiv.langd += d * k; aktiv.sist = q;
     if (Math.random() < .3) smul.push({ x: q[0], y: q[1], vx: (Math.random() - .5) * 60, vy: -Math.random() * 40, l: .4, f: GRAFIT });
     if (k < 1) { slutPenna(); slapp(); return; }
   }
   if (rasp) { rasp.g.gain.value = .05; clearTimeout(rasp.t); rasp.t = setTimeout(() => { if (rasp) rasp.g.gain.value = 0; }, 70); } penna_();
 });
+/** På blad med plastfickor dras strecket i små steg, och stegen över plasten hoppas över utan att kosta penna */
+function draPlast(p) {
+  const b = BANOR[nr], [x, y] = aktiv.sist, n = Math.ceil(Math.hypot(p[0] - x, p[1] - y) / 8);
+  for (let i = 1; i <= n; i++) {
+    const a = aktiv.sist, q = [x + (p[0] - x) * i / n, y + (p[1] - y) * i / n]; aktiv.sist = q; if (iPlast(b, ...a) || iPlast(b, ...q)) { halka(); continue; }
+    const d = Math.hypot(q[0] - a[0], q[1] - a[1]); if (d > (b.cm - forbrukat()) * CM) { slutPenna(); slapp(); return false; }
+    aktiv.seg.push(...nyLinje([a, q]).seg); aktiv.langd += d;
+  }
+  return true;
+}
+let halkT = -9; function halka() { if (T - halkT > .5) ton(900, 1500, .07, 'sine', .05); halkT = T; }
 function slapp() { finger = null; if (rasp) { try { rasp.s.stop(); } catch (e) {} rasp = null; } if (aktiv && aktiv.langd < 14) V.linjer = V.linjer.filter(l => l !== aktiv); aktiv = null; penna_(); }
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (e.pointerId === finger) slapp(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -94,13 +106,14 @@ function handelse(h) { const m = (n, f, k = 80) => { for (let i = 0; i < n; i++)
 function ritaBlad() {
   const b = BANOR[nr], c = ctx, f = fasta[lugn ? 0 : ruta]; if (f) c.drawImage(f, ox, oy, PB * S, PH * S); c.save(); c.translate(ox, oy); c.scale(S, S); c.beginPath(); c.rect(0, 0, PB, PH); c.clip();
   (b.hal || []).forEach(([x, y, x2, y2]) => { hal(c, x, y, false, T); hal(c, x2, y2, true, T); });
+  for (const f of b.flaktar || []) flakt(c, ...f, lugn ? 0 : T);
   dorr(c, ...b.dorr, { last: !V.nyckel, oppen: V.gubbar.some(g => g.inne) });
   for (const [x, y] of b.fjadrar || []) fjader(c, x, y, T - fjaderT < .12); (b.knappar || []).forEach(([x, y, i]) => knapp(c, x, y, V.grindar.has(i)));
   if (b.stjarna) stjarna(c, b.stjarna[0], b.stjarna[1] + Math.sin(T * 2.4) * 3, 21, V.stjarna); if (nr === 0 && !V.linjer.length && !V.gar) visaHur(c); if (b.nyckel && !V.nyckel) nyckel(c, b.nyckel[0], b.nyckel[1] + Math.sin(T * 2.4 + 1) * 3);
   for (const l of V.linjer) { let del = []; const ut = () => { if (del.length > 1) streck(c, del, { b: 5.4, fro: l.fro, darr: 1 }); del = []; }; for (const s of l.seg) { if (del.length && Math.hypot(del.at(-1)[0] - s.x1, del.at(-1)[1] - s.y1) > 2) ut(); if (!del.length) del.push([s.x1, s.y1]); del.push([s.x2, s.y2]); } ut(); }
   for (const m of V.monster) klotter(c, m, T); for (const k of V.kulor) kula(c, k);
   for (const g of V.gubbar) if (!g.inne) { const dx = pekare[0] - g.x, dy = pekare[1] - g.y + 50, L = Math.hypot(dx, dy) || 1; gubbe(c, g, { t: T + g.i * 2, stina: g.i === 1, blick: [dx / L, dy / L], lage: g.dog && V.dod !== 'ut' ? 'dog' : g.luft ? 'luft' : V.gar ? 'gar' : 'star', farg: g.dog && V.dod === 'black' ? BLA : GRAFIT }); }
-  for (const s of b.sudd || []) { const p = V.suddPos(s), q = V.suddPos.call({ t: V.t + .02 }, s); suddgummi(c, p.x, p.y, s.b, q.y > p.y); }
+  for (const s of b.sudd || []) { const p = V.suddPos(s), q = V.suddPos.call({ t: V.t + .02 }, s); suddgummi(c, p.x, p.y, s.b, Math.sign(q.x - p.x), Math.sign(q.y - p.y)); }
   for (const d of V.droppar) { const p = [[d.x, d.y - 13], [d.x + 5, d.y - 2], [d.x, d.y + 3], [d.x - 5, d.y - 2]]; fyll(c, p, BLA); }
   for (const p of smul) { c.globalAlpha = Math.min(1, p.l * 3); c.fillStyle = p.f; c.fillRect(p.x - 2, p.y - 2, 4.5, 4.5); } c.globalAlpha = 1; c.restore();
 }

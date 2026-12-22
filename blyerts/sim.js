@@ -66,12 +66,15 @@ class Varld {
     for (const g of this.gubbar) if (!g.inne) this.stegGubbe(g, dt);
     if (this.gubbar.every(g => g.inne)) { this.klar = true; this.sag('klar', b.dorr[0], b.dorr[1]); }
   }
-  suddPos(s) { const L = s.y2 - s.y1, u = (this.t * s.v + (s.fas || 0)) % (2 * L); return { x: s.x, y: s.y1 + (u < L ? u : 2 * L - u) }; }
+  /** Suddgummit går upp och ner (y1, y2) eller i sidled (x1, x2) */
+  suddPos(s) { const [a, b] = s.x1 === undefined ? [s.y1, s.y2] : [s.x1, s.x2], L = b - a, u = (this.t * s.v + (s.fas || 0)) % (2 * L), v = a + (u < L ? u : 2 * L - u); return s.x1 === undefined ? { x: s.x, y: v } : { x: v, y: s.y }; }
+  /** Fläkt [x1, x2, överkant, nederkant]: lyfter den som är i luften */
+  blas(x, y) { return (this.bana.flaktar || []).some(([a, b, o, n]) => x > a && x < b && y > o && y < n); }
 
   stegGubbe(g, dt) {
     g.fas += dt; g.vand += dt; if (g.hal > 0) g.hal -= dt;
     if (g.luft) {
-      g.vy = Math.min(g.vy + TYNGD * dt, 900); let nx = g.x + g.vx * dt; const ny = g.y + g.vy * dt;
+      if (this.blas(g.x, g.y - 20)) { g.vy = Math.max(-330, g.vy - 1900 * dt); g.topp = g.y; g.saker = undefined; } else g.vy = Math.min(g.vy + TYNGD * dt, 900); let nx = g.x + g.vx * dt; const ny = g.y + g.vy * dt;
       if (this.vagg(g.x, nx + Math.sign(g.vx) * 8, g.y)) { g.vx *= -.4; g.d *= -1; nx = g.x; }
       if (g.vy > 0) {
         const m = this.markVid(nx, g.y - 3, ny);
@@ -119,11 +122,13 @@ class Varld {
       }
     }
     const br = 1 - .12 * dt; k.vx *= br; k.rot += k.vx * dt / k.r;
-    for (const m of this.monster) if (!m.dod && Math.abs(m.x - k.x) < 38 && Math.abs(m.y - 22 - k.y) < 38) { m.dod = .01; this.sag('klet', m.x, m.y); k.vx *= .15; }
+    for (const m of this.monster) if (!m.dod && Math.abs(m.x - k.x) < 38 && Math.abs(m.y - 22 - k.y) < 38) { m.dod = .01; this.sag('klet', m.x, m.y); k.vx = Math.max(-70, Math.min(70, k.vx * .15)); }
     for (const [x, y, i] of this.bana.knappar || []) if (!this.grindar.has(i) && Math.abs(k.x - x) < 26 && Math.abs(k.y + k.r - y) < 16) this.oppna(i, x, y);
   }
 }
 /** Punkter till en linje som går att gå på */
 function nyLinje(p) { const seg = []; for (let i = 0; i + 1 < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[i + 1], n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 10)); for (let k = 0; k < n; k++) seg.push({ x1: x1 + (x2 - x1) * k / n, y1: y1 + (y2 - y1) * k / n, x2: x1 + (x2 - x1) * (k + 1) / n, y2: y1 + (y2 - y1) * (k + 1) / n }); } return { seg, langd: langd(p) }; }
 const langd = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
-if (typeof module !== 'undefined') module.exports = { Varld, nyLinje, langd, PB, PH, CM };
+/** Ligger punkten under en plastficka? Där fäster inte pennan. */
+const iPlast = (b, x, y) => (b.plast || []).some(([a, o, w, h]) => x > a && x < a + w && y > o && y < o + h);
+if (typeof module !== 'undefined') module.exports = { Varld, nyLinje, langd, iPlast, PB, PH, CM };

@@ -71,11 +71,11 @@ function klotter(c, m, t) {
   for (const k of [-1, 1]) { const x = k * 8 + m.d * 3; fyll(c, ring(x, -30, 6.5), '#fff'); streck(c, ring(x, -30, 6.5), { b: 2, dubbel: false, darr: .5 }); c.fillStyle = GRAFIT; c.beginPath(); c.arc(x + m.d * 2.4, -29, 2.3, 0, 7); c.fill(); streck(c, [[x - 7, -40 + (k > 0 ? 0 : -2)], [x + 7, -40 + (k > 0 ? -2 : 0)]].map(([a, y], i) => [a, y + (i === (k < 0 ? 1 : 0) ? 5 : 0)]), { b: 3, dubbel: false }); }
   streck(c, [[-9, -15], [-5, -18], [-1, -14], [3, -18], [7, -14], [11, -17]], { b: 2.4, dubbel: false, darr: .5 }); c.restore();
 }
-function suddgummi(c, x, y, b, ner) {
+function suddgummi(c, x, y, b, dx, dy) {
   const w = b / 2, h = 34, p = [[x - w + 6, y - h], [x + w - 6, y - h], [x + w, y - h + 8], [x + w, y + h - 6], [x + w - 8, y + h], [x - w + 8, y + h], [x - w, y + h - 6], [x - w, y - h + 8], [x - w + 6, y - h]]; fyll(c, p, '#fff');
   const m = x + w * .25; skraffera(c, [[x - w, y - h], [m, y - h], [m, y + h], [x - w, y + h]], { farg: ROSA, glest: 6, b: 3.4 }); skraffera(c, [[m, y - h], [x + w, y - h], [x + w, y + h], [m, y + h]], { farg: '#7a9bd8', glest: 6, b: 3.4, fro: 90 });
   streck(c, p, { b: 3.4, fro: 12 }); streck(c, [[m, y - h], [m, y + h]], { b: 3, fro: 13 });
-  const fx = x - w * .35; for (const k of [-1, 1]) { fyll(c, ring(fx + k * 11, y - 5, 7), '#fff'); streck(c, ring(fx + k * 11, y - 5, 7), { b: 2, dubbel: false, darr: .5 }); c.fillStyle = GRAFIT; c.beginPath(); c.arc(fx + k * 11, y - 5 + (ner ? 3 : -3), 2.6, 0, 7); c.fill(); }
+  const fx = x - w * .35; for (const k of [-1, 1]) { fyll(c, ring(fx + k * 11, y - 5, 7), '#fff'); streck(c, ring(fx + k * 11, y - 5, 7), { b: 2, dubbel: false, darr: .5 }); c.fillStyle = GRAFIT; c.beginPath(); c.arc(fx + k * 11 + dx * 3, y - 5 + dy * 3, 2.6, 0, 7); c.fill(); }
   streck(c, [[fx - 8, y + 13], [fx, y + 10], [fx + 8, y + 13]], { b: 2.6, dubbel: false });
 }
 
@@ -95,6 +95,20 @@ function kula(c, k) { const p = ring(k.x, k.y, k.r, k.r, k.rot); fyll(c, p, '#ff
 function knapp(c, x, y, nere) { const h = nere ? 4 : 12, p = [[x - 15, y - 2], [x - 13, y - h], [x + 13, y - h], [x + 15, y - 2]]; fyll(c, p, '#fff'); skraffera(c, p, { farg: ROD, glest: 5, b: 3 }); streck(c, p, { b: 3 }); }
 function hal(c, x, y, ut, t) { const p = ring(x, y, 29); if (ut) { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + t * .5; streck(c, [[x + Math.cos(a) * 29, y + Math.sin(a) * 29], [x + Math.cos(a + .4) * 29, y + Math.sin(a + .4) * 29]], { farg: BLA, b: 3, dubbel: false }); } } else { fyll(c, p, '#34353d'); streck(c, p, { b: 4 }); streck(c, Array.from({ length: 24 }, (_, i) => { const a = i * .55 - t * 3, r = 24 - i; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }), { farg: '#fff', b: 2, dubbel: false, alfa: .8 }); } }
 function penna(c, x, y) { streck(c, [[x - 9, y - 130], [x - 9, y - 34], [x, y - 8], [x + 9, y - 34], [x + 9, y - 130]], { farg: BLA, b: 3 }); streck(c, [[x - 9, y - 34], [x + 9, y - 34]], { farg: BLA, b: 2.4 }); streck(c, [[x, y - 34], [x, y - 124]], { farg: BLA, b: 5, alfa: .5 }); const p = ring(x, y - 4, 4); fyll(c, p, BLA); }
+/** Bordsfläkt med luftstrålar som stiger mot överkanten */
+function flakt(c, x1, x2, o, n, t) {
+  const m = (x1 + x2) / 2, w = Math.min(62, (x2 - x1) / 2 - 6), y = n + 18;
+  for (let i = 0; i < 7; i++) { const x = x1 + (x2 - x1) * (i + .5) / 7, L = n - o, u = (t * 260 + i * 397) % L, y0 = n - u, l = Math.min(70, y0 - o); if (l < 12) continue; const p = []; for (let k = 0; k <= 5; k++) p.push([x + Math.sin(k * 1.5 + i) * 5, y0 - l * k / 5]); streck(c, p, { farg: '#7f93d6', b: 2.6, dubbel: false, fro: i, alfa: .75 * Math.min(1, u / 60, (L - u) / 90 + .2) }); }
+  streck(c, [[m, y + 8], [m, y + 38]], { farg: BLA, b: 5 }); streck(c, [[m - 34, y + 40], [m + 34, y + 40]], { farg: BLA, b: 6 });
+  const r = ring(m, y, w, 15); fyll(c, r, '#fff'); for (let i = 0; i < 3; i++) { const a = t * 11 + i * 2.1, k = Math.cos(a); streck(c, [[m, y], [m + k * w * .8, y + Math.sin(a) * 9 - 3], [m + k * w * .8, y + Math.sin(a) * 9 + 4], [m, y]], { farg: BLA, b: 2.6, dubbel: false, fro: i }); }
+  streck(c, r, { farg: BLA, b: 3.6, fro: 33 });
+}
+/** Plastficka med hålrand och blänk. Pennan fäster inte på den. */
+function plastficka(c, x, y, w, h) {
+  const p = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]; fyll(c, p, 'rgba(196,222,240,.42)');
+  c.save(); c.beginPath(); c.rect(x + 24, y, w - 24, h); c.clip(); for (const [a, b] of [[.35, 9], [.47, 4], [.86, 6]]) streck(c, [[x + w * a + 50, y - 4], [x + w * a - 50, y + Math.min(h, 190)]], { farg: '#fff', b, dubbel: false, alfa: .9 }); c.restore();
+  streck(c, p, { farg: '#8fa9bf', b: 3, fro: 44 }); streck(c, [[x + 24, y], [x + 24, y + h]], { farg: '#8fa9bf', b: 2, dubbel: false }); for (let i = 0, n = Math.max(2, Math.round(h / 80)); i < n; i++) { const r = ring(x + 12, y + h * (i + .5) / n, 6); fyll(c, r, '#fff'); streck(c, r, { farg: '#8fa9bf', b: 2, dubbel: false }); }
+}
 function pil(c, x, y1, y2) { streck(c, [[x, y1], [x, y2]], { farg: SVAG, b: 3 }); for (const [y, k] of [[y1, 1], [y2, -1]]) { streck(c, [[x - 11, y + k * 14], [x, y], [x + 11, y + k * 14]], { farg: SVAG, b: 3 }); streck(c, [[x - 22, y], [x + 22, y]], { farg: SVAG, b: 3 }); } }
 
 /* ---------- småklotter i kanterna, som i ett skolblock ---------- */
@@ -112,6 +126,7 @@ function ritaFast(c, b, nr, varld) {
   streck(c, [[6, 6], [PB - 6, 6], [PB - 6, PH - 6], [6, PH - 6], [6, 6]], { farg: SVAG, b: 2.4, fro: 2, darr: 1.6 });
   for (const [typ, x, y] of b.kladd || []) KLADD[typ](c, x, y);
   text(c, PB / 2, 78, `${nr}. ${b.namn}`, 52, GRAFIT);
+  for (const p of b.plast || []) plastficka(c, ...p);
   for (const [x, y, t, s] of b.text || []) text(c, x, y, t, s * 1.16, '#5b5e6a');
   if (b.pil) pil(c, ...b.pil);
   for (const p of b.mark) { streck(c, p, { farg: BLA, b: 5, fro: p[0][0] });
