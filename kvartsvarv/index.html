@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kvartsvarv</title>
+<meta name="description" content="Vrid världen ett kvarts varv, klättra upp och tänd fyren.">
+<meta name="theme-color" content="#141c42">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://jmai80.github.io/hem.js" data-spel="Kvartsvarv" data-knapp="nej" defer></script>
+</head>
+<body>
+<canvas id="bak"></canvas><canvas id="torn"></canvas><canvas id="fram" aria-label="Spelet"></canvas>
+<main id="meny"><h1><span>Kvarts</span><span>varv</span></h1><p>Åtta fyrar har slocknat. Fånga eldflugorna, klättra upp och tänd dem före gryningen. Kommer du inte fram? Vrid världen.</p><button id="borja" class="stor">Börja</button><div id="fyrar"></div><a id="allaspel" href="https://jmai80.github.io/">Alla spel</a></main>
+<div id="hud" hidden>
+  <div id="uppe"><button id="hem">Karta</button><div id="mitt"><div id="namn"></div><div id="flugor" role="img"></div></div><button id="ljud"></button></div>
+  <p id="tips" role="status"></p>
+  <div id="knappar">
+    <div id="gang"><div id="bv" class="kn"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div id="bh" class="kn"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+    <button id="bu" class="kn" aria-label="Hoppa och klättra"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+    <button id="vv" class="kn" aria-label="Vrid åt vänster"><svg viewBox="0 0 24 24"><path d="M4 9c4 8 14 8 17 0M4 9l-1 6M4 9l6 1"/></svg></button><button id="vh" class="kn" aria-label="Vrid åt höger"><svg viewBox="0 0 24 24"><path d="M20 9C16 17 6 17 3 9M20 9l1 6M20 9l-6 1"/></svg></button>
+  </div>
+</div>
+<section id="slut" hidden><h2 id="slutnamn"></h2><button id="nastaK" class="stor">Nästa fyr</button><button id="allaK">Karta</button></section>
+<script src="sim.js"></script><script src="banor.js"></script><script src="rita.js"></script><script src="spel.js"></script>
+</body>
+</html>

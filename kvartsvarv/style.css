@@ -1,0 +1,22 @@
+:root{--natt:#141c42;--ljus:#ffe08a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--natt);color:#fff;font:600 18px/1.35 'Baloo 2','Trebuchet MS',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#fram{touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--ljus);outline-offset:3px}
+#meny{position:fixed;inset:0;background:linear-gradient(rgba(20,28,66,.55),rgba(20,28,66,.5) 48%,transparent 62%);overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(6vh + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(52px,16vw,104px);line-height:.86;font-weight:800;letter-spacing:-.03em;text-shadow:0 4px 0 rgba(20,28,66,.55)}h1 span{display:block}h1 span+span{transform:translateX(.28em);color:var(--ljus)}
+#meny p{max-width:23em;margin:18px 0 auto;text-wrap:balance;text-shadow:0 1px 8px var(--natt)}
+.stor{background:var(--ljus);color:var(--natt);font-size:26px;font-weight:800;padding:9px 38px;border-radius:12px;margin:24px 0 20px;box-shadow:0 5px 0 #b98a2c}.stor:active{transform:translateY(4px);box-shadow:0 1px 0 #b98a2c}
+#fyrar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,560px);background:rgba(20,28,66,.62);border-radius:14px;padding:12px 6px}
+#fyrar button{padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}#fyrar b{font-size:18px;line-height:1.1;font-weight:600}
+#fyrar i{width:16px;height:32px;background:#7f8cc4;clip-path:polygon(50% 0,85% 18%,85% 36%,70% 36%,90% 100%,10% 100%,30% 36%,15% 36%,15% 18%)}#fyrar .tand i{background:linear-gradient(#fff3c2 36%,#e8b84a 36%)}#fyrar .tand{color:var(--ljus)}#fyrar .nasta i{background:#fff}#fyrar button:disabled{opacity:.42;cursor:default}
+#allaspel{color:#fff;margin-top:10px;padding:6px 12px;text-underline-offset:4px}
+#uppe{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}#uppe button{pointer-events:auto;background:rgba(20,28,66,.6);border-radius:10px;padding:6px 13px;font-size:16px}
+#mitt{text-align:center;text-shadow:0 1px 6px var(--natt)}#flugor{display:flex;gap:6px;justify-content:center;margin-top:3px}#flugor i{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.65)}#flugor i.har{background:var(--ljus);border-color:var(--ljus);box-shadow:0 0 10px var(--ljus)}
+#tips{position:fixed;bottom:5vh;left:50%;translate:-50% 0;width:max-content;max-width:min(88%,430px);text-align:center;background:rgba(20,28,66,.82);border-radius:12px;padding:9px 16px;opacity:0;transition:opacity .35s;pointer-events:none;text-wrap:balance}#tips.pa{opacity:1}
+.pek #tips{bottom:calc(200px + env(safe-area-inset-bottom))}
+#knappar{display:none}.pek #knappar{display:block}#knappar>*{position:fixed;touch-action:none}
+#gang{left:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:6px}.kn{width:76px;height:76px;border-radius:18px;background:rgba(20,28,66,.5);border:2px solid rgba(255,255,255,.28);display:grid;place-items:center}.kn svg{width:38px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.kn.ned,.kn:active{background:rgba(255,224,138,.45)}
+#bu{right:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%}#vv,#vh{bottom:calc(128px + env(safe-area-inset-bottom));width:64px;height:58px}#vv{left:12px}#vh{right:14px}
+#slut{position:fixed;left:0;right:0;bottom:calc(6vh + env(safe-area-inset-bottom));text-align:center;text-shadow:0 2px 10px var(--natt)}#slut h2{font-size:clamp(34px,9vw,56px);line-height:1;font-weight:800}#slut .stor{text-shadow:none}#allaK{display:block;margin:0 auto;padding:6px 14px;text-decoration:underline;text-underline-offset:4px}
+@media(max-height:480px){#meny{padding-top:12px}h1{font-size:46px}h1 span{display:inline-block}.stor{margin:10px 0}#fyrar{grid-template-columns:repeat(8,1fr)}#vv,#vh{bottom:104px}}

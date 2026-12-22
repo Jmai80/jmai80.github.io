@@ -99,7 +99,7 @@ class Varld {
     for (const k of this.kulor) if (Math.hypot(k.x - g.x, k.y - cy) < 36 && Math.hypot(k.vx, k.vy) > 90) return this.do(g, 'kula');
     if (b.stjarna && !this.stjarna && Math.abs(g.x - b.stjarna[0]) < 26 && b.stjarna[1] > g.y - KROPP - 22 && b.stjarna[1] < g.y + 16) { this.stjarna = true; this.sag('stjarna', ...b.stjarna); }
     if (!this.nyckel && Math.abs(g.x - b.nyckel[0]) < 26 && b.nyckel[1] > g.y - KROPP - 22 && b.nyckel[1] < g.y + 16) { this.nyckel = true; this.sag('nyckel', ...b.nyckel); }
-    for (const [x, y, i] of b.knappar || []) if (!this.grindar.has(i) && Math.abs(g.x - x) < 22 && Math.abs(g.y - y) < 20) this.oppna(i, x, y);
+    for (const [x, y, i] of b.knappar || []) if (!this.grindar.has(i) && Math.abs(g.x - x) < 26 && g.y > y - 36 && g.y < y + 20) this.oppna(i, x, y);
     for (const [x, y, kraft] of b.fjadrar || []) if (Math.abs(g.x - x) < 24 && Math.abs(g.y - y) < 14 && g.vy >= 0) { g.luft = true; g.vy = -kraft; g.vx = g.d * 105; g.topp = g.saker = g.y; g.y -= 8; this.sag('fjader', x, y); return; }
     for (const [ax, ay, bx, by] of b.hal || []) if (g.hal <= 0 && Math.hypot(g.x - ax, cy - ay) < 42) { this.sag('hal', ax, ay, { bx, by }); g.x = bx; g.y = by + 24; g.luft = true; g.vy = 0; g.vx = g.d * 40; g.topp = g.y; g.saker = undefined; g.hal = 1; return; }
     if (this.nyckel && !g.luft && Math.abs(g.x - b.dorr[0]) < 12 && Math.abs(g.y - b.dorr[1]) < 24) { g.inne = true; this.sag('dorr', ...b.dorr); }
@@ -123,7 +123,7 @@ class Varld {
     }
     const br = 1 - .12 * dt; k.vx *= br; k.rot += k.vx * dt / k.r;
     for (const m of this.monster) if (!m.dod && Math.abs(m.x - k.x) < 38 && Math.abs(m.y - 22 - k.y) < 38) { m.dod = .01; this.sag('klet', m.x, m.y); k.vx = Math.max(-70, Math.min(70, k.vx * .15)); }
-    for (const [x, y, i] of this.bana.knappar || []) if (!this.grindar.has(i) && Math.abs(k.x - x) < 26 && Math.abs(k.y + k.r - y) < 16) this.oppna(i, x, y);
+    for (const [x, y, i] of this.bana.knappar || []) if (!this.grindar.has(i) && Math.abs(k.x - x) < 34 && k.y + k.r > y - 40 && k.y + k.r < y + 16) this.oppna(i, x, y);
   }
 }
 /** Punkter till en linje som går att gå på */
