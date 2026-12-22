@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blyerts</title>
+<meta name="description" content="Sture är en streckgubbe som går rakt fram, vad som än händer. Rita broar, backar och tak så att han kommer hem.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%232d2d33' stroke-width='2.6' stroke-linecap='round'%3E%3Crect width='32' height='32' fill='%23fff' stroke='none'/%3E%3Ccircle cx='16' cy='8' r='5'/%3E%3Cpath d='M16 13v9M16 22l-5 8M16 22l5 8M16 16l-7 4M16 16l7-5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://jmai80.github.io/hem.js" data-spel="Blyerts" data-knapp="nej" defer></script>
+</head>
+<body>
+<canvas id="c" aria-label="Pappret"></canvas>
+
+<main id="meny">
+  <h1 class="dold">Blyerts</h1>
+  <p id="ingress">Sture går rakt fram, vad som än händer. Rita vägen åt honom innan pennan tar slut.</p>
+  <ol id="blad"></ol>
+  <p class="fot"><span id="summa"></span> <a href="https://jmai80.github.io/">Alla spel</a></p>
+</main>
+
+<div id="spel" hidden>
+  <div id="uppe"><button id="hem">Blad</button><span id="ljudplats"><button id="ljud"></button></span></div>
+  <div id="nere">
+    <div id="penna" role="img"><i><b></b></i><span id="kvar"></span></div>
+    <div id="knappar"><button id="angra">Ångra</button><button id="sudda">Sudda allt</button><button id="fort" aria-pressed="false">Fortare</button><button id="ga">Gå!</button></div>
+  </div>
+  <p id="rott" role="status"></p>
+</div>
+
+<section id="klart" hidden tabindex="-1">
+  <h2 id="betyg"></h2>
+  <ul><li><i></i>Sture kom hem</li><li><i></i>Du tog stjärnan</li><li><i></i><span id="cmtext"></span></li></ul>
+  <button id="nasta">Nästa blad</button>
+  <button id="igen" class="lank">Rita om</button>
+  <button id="tillblad" class="lank">Alla blad</button>
+</section>
+<p id="vand">Vänd telefonen. Ett A4 är ju högre än det är brett.</p>
+<script src="sim.js"></script><script src="banor.js"></script><script src="rita.js"></script><script src="spel.js"></script>
+</body>
+</html>
