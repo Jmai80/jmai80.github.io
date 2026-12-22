@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Snöbollskriget</title>
+<meta name="description" content="Snöbollskrig på Västra Storgatan i Gnesta, i blå timmen två dagar före jul.">
+<meta name="theme-color" content="#0d1428">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://jmai80.github.io/hem.js" data-spel="Snöbollskriget" data-knapp="nej" defer></script>
+</head>
+<body>
+<canvas id="duk" aria-label="Spelet"></canvas>
+<div id="laddar"><p id="laddtext">Det snöar i Gnesta …</p><div id="spar"><div id="stapel"></div></div><button id="laddaom" hidden onclick="location.reload()">Ladda om</button></div>
+<main id="meny" hidden><h1>Snöbolls&shy;kriget</h1><p>Västra Storgatan, Gnesta. Du har en vall av snö, sex bollar åt gången och hela gatan emot dig.</p><button id="spela" class="stor">Spela</button><div class="rad"><span id="rekord"></span><button id="ljud">Ljud på</button><a href="https://jmai80.github.io/">Alla spel</a></div></main>
+<div id="hud" hidden>
+  <div id="uppe"><div><div id="poang">0</div><div id="komb"></div></div><div id="vagnr"></div><div><div id="varme" role="img"></div><button id="pausknapp" aria-label="Paus"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button></div></div>
+  <div id="ban" role="status"><b id="ban1"></b><span id="ban2"></span></div><p id="sag" role="status"></p>
+  <button id="ducka">Ducka</button><div id="ammo" aria-label="Snöbollar"></div>
+</div>
+<section id="pausad" hidden><h2>Paus</h2><button id="fortsatt" class="stor">Fortsätt</button><button id="avsluta">Avsluta</button></section>
+<section id="slut" hidden><h2>Genomfrusen</h2><div id="sPoang"></div><p id="sInfo"></p><button id="igen" class="stor">Spela igen</button><button id="tillmeny">Till början</button></section>
+<script src="spel.js"></script>
+</body>
+</html>
