@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Rasrisk</title>
+<meta name="description" content="Riv husen med så få laddningar som möjligt. Och rör inte Gunvors växthus.">
+<meta name="theme-color" content="#93cbc6">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Rasrisk" data-knapp="nej" defer></script>
+</head>
+<body data-lage="meny">
+<canvas id="duk" aria-label="Rivningsplatsen"></canvas>
+<p id="laddar">Rullar ut kablarna …</p>
+<main id="meny" hidden>
+  <div id="skylt"><h1>Rasrisk</h1><p>Riv husen med så få laddningar som möjligt. Rör inte Gunvors växthus.</p></div>
+  <button id="borja" class="kn">Börja riva</button>
+  <div id="husen"></div>
+  <div class="rad"><button id="ljud">Ljud på</button><a href="https://jmai80.github.io/">Alla spel</a></div>
+</main>
+<div id="hud" hidden>
+  <div id="uppe"><button id="kartan">Alla hus</button><b id="namn"></b><button id="omigen">Börja om</button></div>
+  <p id="sag" role="status"></p><p id="pip" role="status"></p>
+  <div id="nere"><div id="laddn" role="img"></div>
+    <button id="handtag" aria-label="Spräng"><svg viewBox="0 0 120 112"><g id="stang"><rect x="55" y="22" width="10" height="46" fill="#4a4652" stroke="#23212b" stroke-width="3"/><rect x="18" y="8" width="84" height="17" rx="8" fill="#d8322a" stroke="#23212b" stroke-width="3.5"/></g><path d="M14 58h92v46a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5z" fill="#ffcc1f" stroke="#23212b" stroke-width="3.5"/><path d="M14 58h92v9H14z" fill="#23212b"/><text x="60" y="95" text-anchor="middle" font-size="19" font-weight="900" fill="#23212b">SPRÄNG</text></svg></button>
+  </div>
+</div>
+<section id="dom" hidden><h2 id="rubrik"></h2><p id="varfor"></p><ul id="stj"></ul><button id="nasta" class="kn">Nästa hus</button><div class="rad"><button id="igen">Ändra och försök igen</button><button id="repris">Repris</button><button id="tillmeny">Alla hus</button></div></section>
+<script src="spel.js?1"></script>
+</body>
+</html>

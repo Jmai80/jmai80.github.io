@@ -1,0 +1,4 @@
+/* Varje hus ska stå av sig självt och gå att riva inom guldgränsen. npm test */
+import { start, Ras } from '../src/sim.js'; import { BANOR } from '../src/banor.js'; await start(); let fel = 0;
+const L = ['0a3', 't0v3', '0b1 1c0', 'a0v2 b0h0', '0a0 0b2', '0a2', '1a0 4a0 4b3 4c2', '3a3 3d0', '0b0 2b2', 's0v3', 'h1b0 v0a2', '0a2 0b0 0e1'];
+BANOR.forEach((b, i) => { const s = new Ras(b); for (let k = 0; k < 600; k++) s.steg(); const star = s.barning(false) < .95 && !s.skydd.some(q => !q.hel); s.bort(); const l = L[i].split(' ').map(q => ({ id: q.slice(0, -1), f: +q.at(-1) })), r = new Ras(b); for (let k = 0; k < 30; k++) r.steg(); r.spranger(l); while (!r.resultat) r.steg(); const u = r.resultat, ok = star && u.klar && l.length <= b.guld; if (!ok) fel = 1; console.log(ok ? 'ok ' : 'FEL', i + 1, b.namn, `${l.length} av högst ${b.guld}`, u.hog.toFixed(1), '<', b.linje, u.helt ? '' : 'SKADA', u.prydligt ? 'prydligt' : ''); r.bort(); }); process.exit(fel);

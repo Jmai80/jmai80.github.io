@@ -1,0 +1,1 @@
+{"name":"rasrisk","private":true,"type":"module","scripts":{"build":"esbuild src/spel.js --bundle --minify --format=iife --target=es2020 --outfile=spel.js","test":"node test/banor.js"},"dependencies":{"@dimforge/rapier2d-deterministic-compat":"^0.21.0","esbuild":"^0.28.2"}}
