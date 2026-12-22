@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14263a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Skatan</title>
+<meta name="description" content="Du är en skata. Sno allt som glänser innan någon tittar upp.">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Skatan" data-knapp="nej" defer></script>
+</head>
+<body>
+<canvas id="duk" aria-label="Staden"></canvas>
+<main id="meny"><h1>Skatan</h1><p>Sno allt som glänser innan någon tittar upp.</p><div id="dagar"></div><nav><button id="boknapp"></button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav></main>
+<header id="topp"><button id="hem">Meny</button><div id="titel"><small id="dag"></small><strong id="banan"></strong></div><div id="fjadrar" role="img"></div><button id="om">Börja om</button></header>
+<div id="lista" aria-hidden="true"></div>
+<button id="skran"><span>Skräna</span></button>
+<p id="sag" role="status"></p>
+<section id="klart" aria-live="polite"><article><h3>Stadsbladet</h3><h2 id="rubrik"></h2><p id="ingress"></p><ul id="omdome"></ul><button id="vidare"></button><nav><button id="igen">Spela om</button><button id="tillmeny">Meny</button></nav></article></section>
+<section id="bo"><div><header><h2>Boet</h2><button id="stang">Stäng</button></header><ul id="hylla"></ul></div></section>
+<script src="spel.js?1"></script>
+</body>
+</html>
