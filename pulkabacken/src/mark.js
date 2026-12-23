@@ -19,7 +19,7 @@ export function snomaterial(brusT, o = {}){
         vec3 q1=vW*70.;vec3 c=floor(q1);float p1=smoothstep(.45,.15,length(q1-c-.5));float hh=h3(c);vec3 gn=normalize(vec3(h3(c+3.1),h3(c+7.7),h3(c+1.3))-.5);vec3 vv=normalize(cameraPosition-vW),hv=normalize(vv+${vS});gGnist=p1*step(.86,hh)*pow(max(dot(gn,hv),0.),30.)*smoothstep(22.,3.,av)*(1.-vag);
         vec3 q2=vW*24.;vec3 c2=floor(q2);float p2=smoothstep(.42,.12,length(q2-c2-.5));vec3 gn2=normalize(vec3(h3(c2+3.1),h3(c2+7.7),h3(c2+1.3))-.5);gGnist+=p2*step(.93,h3(c2))*pow(max(dot(gn2,hv),0.),60.)*smoothstep(90.,18.,av)*smoothstep(4.,18.,av)*.5;}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        {float dl=dot(reflectedLight.directDiffuse,vec3(.333));reflectedLight.directSpecular*=.55;reflectedLight.directSpecular+=vec3(1.,.86,.66)*gGnist*min(dl*26.,14.);reflectedLight.indirectDiffuse*=vec3(.92,.98,1.10);}`);
+        {float dl=dot(reflectedLight.directDiffuse,vec3(.333));reflectedLight.directSpecular*=.55;reflectedLight.directSpecular+=vec3(1.,.98,.92)*gGnist*min(dl*26.,14.);reflectedLight.indirectDiffuse*=vec3(.96,1.,1.05);}`);
   }; return m;
 }
 const KOL = (() => { const k = []; for (let i = 0; i <= 64; i++){ const u = i / 64 * 2 - 1; k.push(Math.sign(u) * (Math.abs(u) * 15 + Math.pow(Math.abs(u), 3.2) * 19)); } return k; })();

@@ -1,11 +1,11 @@
 // Solen, diset och himlen. Diset räknas likadant i alla material, så att allt smälter ihop mot solen.
 import * as T from 'three';
-export const SOL = new T.Vector3(-.27, .168, 1).normalize();
+export const SOL = new T.Vector3(-.42, .46, 1).normalize();
 const v3 = v => `vec3(${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)})`;
 export const DIS = `
 const vec3 SOL=${v3(SOL)};
-vec3 disfarg(vec3 r){float m=max(dot(r,SOL),0.);vec3 c=mix(vec3(.235,.36,.62),vec3(1.12,.66,.36),pow(m,4.2)*.85);return c+vec3(1.3,.80,.42)*pow(m,14.)*.75+vec3(1.4,.95,.55)*pow(m,90.)*1.1;}
-float dismangd(float d){return 1.-exp(-pow(d*.00115,1.4));}`;
+vec3 disfarg(vec3 r){float m=max(dot(r,SOL),0.);vec3 c=mix(vec3(.38,.66,1.08),vec3(.80,.95,1.15),pow(m,3.)*.8);return c+vec3(.9,.88,.78)*pow(m,24.)*.5;}
+float dismangd(float d){return 1.-exp(-pow(d*.00078,1.3));}`;
 T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vDis;\n#endif';
 T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvDis=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 T.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\nvarying vec3 vDis;uniform vec3 fogColor;uniform float fogNear;uniform float fogFar;\n' + DIS + '\n#endif';
@@ -15,20 +15,20 @@ export function himmel(R, scen){
   const vs = 'varying vec3 r;void main(){r=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}';
   const moln = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
   float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<7;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
-  vec3 himmel(vec3 r){float y=max(r.y,0.),m=max(dot(r,SOL),0.);vec3 z=vec3(.055,.16,.46),c=mix(disfarg(normalize(vec3(r.x,.0,r.z))),z,1.-exp(-y*4.6));c+=vec3(1.2,.72,.36)*pow(m,7.)*.32*(1.-y);
-    if(r.y>.005){vec2 q=r.xz/(r.y+.10);q=q*vec2(.55,1.1)+vec2(4.,1.7);float w=fb(q*.55+1.8*fb(q*.4)),d=smoothstep(.53,.78,w),t=smoothstep(.5,.95,fb(q*1.5+w*2.)+w*.35);float sk=smoothstep(.0,.10,r.y);
-      vec3 kant=mix(vec3(.56,.60,.74),vec3(2.7,1.5,.72),pow(m,3.4)),skugga=mix(vec3(.22,.30,.50),vec3(.62,.36,.30),pow(m,2.6));c=mix(c,mix(kant,skugga,smoothstep(.25,1.,d*t*1.25)),d*.86*sk);
-      float cirr=pow(fb(vec2(q.x*.35+q.y*.1,q.y*2.6)),3.)*1.5;c=mix(c,mix(vec3(.62,.70,.86),vec3(2.2,1.35,.75),pow(m,3.)),clamp(cirr,0.,.55)*sk*(1.-d));}
+  vec3 himmel(vec3 r){float y=max(r.y,0.),m=max(dot(r,SOL),0.);vec3 z=vec3(.018,.12,.56),c=mix(disfarg(normalize(vec3(r.x,.0,r.z))),z,1.-exp(-y*3.4));c+=vec3(.9,.9,.8)*pow(m,9.)*.22;
+    if(r.y>.005){vec2 q=r.xz/(r.y+.10);q=q*vec2(1.0,1.15)+vec2(1.,6.7);float w=fb(q*.62+.45*fb(q*.9)),d=smoothstep(.625,.73,w),t=smoothstep(.5,.95,fb(q*1.5+w*2.)+w*.35);float sk=smoothstep(.0,.10,r.y);
+      vec3 kant=mix(vec3(1.9,1.95,2.0),vec3(3.,2.95,2.8),pow(m,3.)),skugga=mix(vec3(1.0,1.12,1.3),vec3(1.5,1.52,1.55),pow(m,2.6));c=mix(c,mix(kant,skugga,smoothstep(.25,1.,d*t*1.25)),d*.86*sk);
+      float cirr=pow(fb(vec2(q.x*.35+q.y*.1,q.y*2.6)),3.)*1.5;c=mix(c,mix(vec3(.95,1.0,1.08),vec3(1.7,1.65,1.5),pow(m,3.)),clamp(cirr*.5,0.,.3)*sk*(1.-d));}
     return c;}`;
   // Himlen räknas en gång till en bild, så att den är billig att rita sen
   const rt = new T.WebGLRenderTarget(2048, 1024, { type:T.HalfFloatType, depthBuffer:false, wrapS:T.RepeatWrapping });
   const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader:'varying vec2 u;' + DIS + moln + 'void main(){float a=u.x*6.2831853,e=(u.y-.5)*3.14159265;gl_FragColor=vec4(himmel(vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e))),1.);}', depthTest:false }));
   const s2 = new T.Scene(); s2.add(q); const k = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); R.setRenderTarget(rt); R.render(s2, k); R.setRenderTarget(null);
-  const fs = 'varying vec3 r;uniform sampler2D t;uniform float disk;' + DIS + 'void main(){vec3 d=normalize(r);vec2 u=vec2(atan(d.x,d.z)/6.2831853,asin(clamp(d.y,-1.,1.))/3.14159265+.5);u.x=fract(u.x);vec3 c=textureLod(t,u,0.).rgb;float m=dot(d,SOL);c+=disk*(vec3(46.,31.,17.)*smoothstep(.99988,.99994,m)+vec3(2.6,1.6,.8)*pow(max(m,0.),900.)+vec3(.8,.46,.2)*pow(max(m,0.),160.));gl_FragColor=vec4(c,1.);}';
+  const fs = 'varying vec3 r;uniform sampler2D t;uniform float disk;' + DIS + 'void main(){vec3 d=normalize(r);vec2 u=vec2(atan(d.x,d.z)/6.2831853,asin(clamp(d.y,-1.,1.))/3.14159265+.5);u.x=fract(u.x);vec3 c=textureLod(t,u,0.).rgb;float m=dot(d,SOL);c+=disk*(vec3(60.,56.,46.)*smoothstep(.99988,.99994,m)+vec3(3.2,3.0,2.5)*pow(max(m,0.),900.)+vec3(.7,.68,.55)*pow(max(m,0.),120.));gl_FragColor=vec4(c,1.);}';
   const mat = d => new T.ShaderMaterial({ vertexShader:vs, fragmentShader:fs, uniforms:{ t:{ value:rt.texture }, disk:{ value:d } }, side:T.BackSide, depthWrite:false });
   const klot = new T.Mesh(new T.SphereGeometry(10, 32, 20), mat(1)); klot.frustumCulled = false; klot.renderOrder = -10; scen.add(klot);
   // Omgivningsljus: himlen utan solskiva, med snö nedanför horisonten
-  const e = new T.Scene(), ek = new T.Mesh(new T.SphereGeometry(10, 32, 20), new T.ShaderMaterial({ side:T.BackSide, uniforms:{ t:{ value:rt.texture } }, vertexShader:'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader:'varying vec3 r;uniform sampler2D t;void main(){vec3 d=normalize(r);vec2 u=vec2(fract(atan(d.x,d.z)/6.2831853),asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=d.y>0.?min(textureLod(t,u,0.).rgb,vec3(3.)):vec3(.36,.42,.56);gl_FragColor=vec4(c,1.);}' })); e.add(ek);
+  const e = new T.Scene(), ek = new T.Mesh(new T.SphereGeometry(10, 32, 20), new T.ShaderMaterial({ side:T.BackSide, uniforms:{ t:{ value:rt.texture } }, vertexShader:'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader:'varying vec3 r;uniform sampler2D t;void main(){vec3 d=normalize(r);vec2 u=vec2(fract(atan(d.x,d.z)/6.2831853),asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=d.y>0.?min(textureLod(t,u,0.).rgb,vec3(3.)):vec3(.62,.72,.90);gl_FragColor=vec4(c,1.);}' })); e.add(ek);
   const pm = new T.PMREMGenerator(R); const env = pm.fromScene(e, .02).texture; return { env };
 }
 
@@ -52,13 +52,13 @@ export class Efter {
     this.slut = m(`uniform sampler2D b,g;uniform vec2 sol,mitt;uniform float synlig,fart,tid,asp,vit,morka;
       float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       vec3 agx(vec3 c){c=mat3(.842479,.0423282,.0423756,.0784336,.878468,.0784336,.0792237,.0791661,.879142)*c;c=clamp((log2(max(c,1e-6))+12.47393)/16.5,0.,1.);vec3 x2=c*c,x4=x2*x2;c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;
-        float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c*vec3(1.04,1.0,.985),0.),vec3(1.42));c=l+(c-l)*1.42;c=mat3(1.19687,-.0528968,-.0529716,-.0980208,1.1519,-.0980434,-.0990297,-.0989611,1.15107)*c;return pow(max(c,0.),vec3(2.2));}
-      void main(){vec2 v=(u-mitt)*vec2(asp,1.);float r=length(v),k=fart*smoothstep(.2,.95,r)*.045;vec2 ak=(u-vec2(.5,.30))*vec2(asp,1.);k*=smoothstep(.13,.30,length(ak*vec2(1.,.72)));vec3 c=vec3(0.);float j=hs(gl_FragCoord.xy+fract(tid)*61.);
+        float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c*vec3(.985,1.0,1.03),0.),vec3(1.20));c=l+(c-l)*1.52;c=mat3(1.19687,-.0528968,-.0529716,-.0980208,1.1519,-.0980434,-.0990297,-.0989611,1.15107)*c;return pow(max(c,0.),vec3(2.2));}
+      void main(){vec2 v=(u-mitt)*vec2(asp,1.);float r=length(v),k=fart*smoothstep(.3,1.0,r)*.034;vec2 ak=(u-vec2(.5,.30))*vec2(asp,1.);k*=smoothstep(.13,.30,length(ak*vec2(1.,.72)));vec3 c=vec3(0.);float j=hs(gl_FragCoord.xy+fract(tid)*61.);
         if(k>.0008){for(int i=0;i<9;i++){float f=(float(i)+j)/9.-.5;c+=min(texture2D(t,u-(u-mitt)*f*k*2.).rgb,vec3(30.));}c/=9.;}else c=texture2D(t,u).rgb;
-        c+=texture2D(b,u).rgb*.055;float sr=texture2D(g,u).r;c+=vec3(1.25,.74,.40)*sr*.36*synlig;
-        vec2 ds=(u-sol)*vec2(asp,1.);c+=vec3(1.,.55,.25)*synlig*.06*exp(-dot(ds,ds)*5.);
-        c*=1.-.42*pow(length((u-.5)*vec2(1.,.92))*1.25,2.6);c=mix(c,vec3(dot(c,vec3(.33))),morka*.6)*(1.-morka*.35);
-        c=agx(c*1.62);c=mix(c,vec3(1.),vit);c=pow(c,vec3(1./2.2));c+=(j-.5)*.022*(1.-c*.5);gl_FragColor=vec4(c,1.);}`, { b:{ value:null }, g:{ value:null }, sol:{ value:new T.Vector2() }, mitt:{ value:new T.Vector2(.5,.55) }, synlig:{ value:0 }, fart:{ value:0 }, tid:{ value:0 }, asp:{ value:1 }, vit:{ value:0 }, morka:{ value:0 } });
+        c+=texture2D(b,u).rgb*.055;float sr=texture2D(g,u).r;c+=vec3(.95,.95,.85)*sr*.16*synlig;
+        vec2 ds=(u-sol)*vec2(asp,1.);c+=vec3(1.,.95,.8)*synlig*.05*exp(-dot(ds,ds)*5.);
+        c*=1.-.24*pow(length((u-.5)*vec2(1.,.92))*1.25,2.6);c=mix(c,vec3(dot(c,vec3(.33))),morka*.6)*(1.-morka*.35);
+        c=agx(c*1.22);c=mix(c,vec3(1.),vit);c=pow(c,vec3(1./2.2));c+=(j-.5)*.022*(1.-c*.5);gl_FragColor=vec4(c,1.);}`, { b:{ value:null }, g:{ value:null }, sol:{ value:new T.Vector2() }, mitt:{ value:new T.Vector2(.5,.55) }, synlig:{ value:0 }, fart:{ value:0 }, tid:{ value:0 }, asp:{ value:1 }, vit:{ value:0 }, morka:{ value:0 } });
   }
   storlek(b, h){
     for (const r of this.alla || []) r.dispose(); const n = (b, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, b | 0), Math.max(1, h | 0), { type:T.HalfFloatType, depthBuffer:false, ...o });
