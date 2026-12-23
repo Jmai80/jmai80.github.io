@@ -129,7 +129,7 @@ function bild(dt, rita = true){
     L.fard({ v:lage === 'kor' || lage === 'mal' ? a.v : 0, mark:a.y <= 0 && !a.plurr, skar:a.skar, sno:a.sno, tunn:a.tunn || 0, broms:a.br || 0, dag:DAG.value }); }
   if (kropp.classList.contains('kor')) hud(dt); if (!rita) return; R.info.reset(); spegel.rita(R, S, kam, isen.U); efter.rita(S, kam, { tid, fart:lugn ? 0 : klamp((spelare.a.v-6)/10,0,.8)*(lage === 'kor' ? 1 : 0), morka, expo:lerp(2.35, 1.42, mjuk(.05,.8,DAG.value)) });
 }
-function storlek(){ const pr = Math.min(devicePixelRatio || 1, tum ? 1.5 : 1.75)*kval, b = Math.round(innerWidth*pr), h = Math.round(innerHeight*pr); R.setPixelRatio(1); R.setSize(b, h, false); efter.storlek(b, h); spegel.storlek(b*.42, h*.42); kam.aspect = b/h; kam.updateProjectionMatrix(); damP.material.uniforms.h.value = lampH.value = h; }
+function storlek(){ const pr = Math.min(devicePixelRatio || 1, tum ? 1.4 : 1.45)*kval, b = Math.round(innerWidth*pr), h = Math.round(innerHeight*pr); R.setPixelRatio(1); R.setSize(b, h, false); efter.storlek(b, h); spegel.storlek(b*.42, h*.42); kam.aspect = b/h; kam.updateProjectionMatrix(); damP.material.uniforms.h.value = lampH.value = h; }
 let forra = 0, snitt = .016, n0 = 0; function slinga(nu){ requestAnimationFrame(slinga); const d = (nu-forra)/1000; forra = nu; bild(klamp(d,.001,.05)); if (d < .2 && ++n0 > 60){ snitt = snitt*.96 + d*.04; if (snitt > .0225 && kval > .5){ kval = Math.max(.5, kval-.12); snitt = .016; n0 = 0; storlek(); } } }
 
 async function ladda(){
