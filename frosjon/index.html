@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071021">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Frösjön</title>
+<meta name="description" content="Långfärdsskridskor på svart is i gryningen. Ett varv runt Frösjön i Gnesta, medan solen går upp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Frösjön" data-knapp="nej" defer></script>
+</head>
+<body class="laddar">
+<canvas id="duk" aria-label="Frösjön i gryningen"></canvas>
+<div id="ladd"><b>Frösjön</b><i><u id="stapel"></u></i><span id="laddtxt">Isen lägger sig …</span></div>
+<main id="meny">
+  <h1>Frösjön</h1>
+  <section>
+    <p id="ing">Ett varv på svart is, från bryggorna och hem igen, medan solen går upp över Gnesta.</p>
+    <nav><button id="ak">Snör på</button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav>
+    <p id="styr"></p>
+  </section>
+  <p id="bast"></p>
+</main>
+<div id="hud">
+  <div id="tid"><b>0:00</b><span></span></div>
+  <div id="fart"><b>0</b><small>km/h</small></div>
+  <div id="poang"><i id="gg"></i><b>0</b></div>
+  <svg id="karta" viewBox="0 0 220 180" aria-hidden="true"><path class="sj"/><path class="k"/><path class="b"/><circle class="s" r="3.6"/><circle class="j" r="4.6"/></svg>
+  <div id="takt" aria-hidden="true"><svg class="v" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg><i><u></u></i><svg class="h" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></div>
+  <div id="pop"><b></b><span></span></div>
+  <p id="tips" role="status"></p>
+  <button id="paus" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="hoppa">Hoppa</button>
+</div>
+<section id="ruta" aria-live="polite"><h2></h2><p id="rtxt"></p><dl id="summa"></dl><nav><button id="ja"></button><button id="nej">Till början</button></nav><p id="vett"></p></section>
+<script src="spel.js?1"></script>
+</body>
+</html>
