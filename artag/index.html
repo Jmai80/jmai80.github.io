@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#2c5b78">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Årtag</title>
-<meta name="description" content="Kapprodd på Frösjön en ljus sommarnatt. Ro i takt med en tumme, plocka sju sorters blommor och hinn fram till dansen.">
+<meta name="description" content="Kapprodd på Frösjön en ljus sommarnatt. Välj roddare och båt, ro i takt med en tumme och hinn först till dansen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?4">
+<link rel="stylesheet" href="style.css?5">
 <script src="https://jmai80.github.io/hem.js" data-spel="Årtag" data-knapp="nej" defer></script>
 </head>
 <body class="laddar">
@@ -18,7 +18,7 @@
 <div id="ladd"><b>Årtag</b><i><u id="stapel"></u></i><span id="laddtxt">Öser ur ekan …</span></div>
 <main id="meny">
   <header><h1>Årtag</h1><p>Kapprodd till dansen, en ljus sommarnatt på Frösjön.</p></header>
-  <section><ol id="lar"></ol><nav><button id="ak">Ro iväg</button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav></section>
+  <section><div id="valj" role="radiogroup" aria-label="Välj roddare och båt"></div><p id="vem">Du ror <b id="bat"></b></p><ol id="lar"></ol><nav><button id="ak">Ro iväg</button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav></section>
   <p id="bast"></p>
 </main>
 <div id="hud">
@@ -33,6 +33,6 @@
   <div id="ring" aria-hidden="true"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="66"/><circle class="zon" cx="80" cy="80" r="66"/><circle class="fas" cx="80" cy="80" r="66"/><circle class="ork" cx="80" cy="80" r="50"/><path class="v" d="M8 66L-4 80l12 14"/><path class="h" d="M152 66l12 14-12 14"/></svg><b></b></div>
 </div>
 <section id="ruta" aria-live="polite"><h2></h2><p id="rtxt"></p><dl id="summa"></dl><nav><button id="ja"></button><button id="nej">Till bryggan</button></nav></section>
-<script src="spel.js?3"></script>
+<script src="spel.js?4"></script>
 </body>
 </html>
