@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Glitterormen</title>
+<meta name="description" content="En orm av julgranskulor ringlar uppför granen för att äta upp stjärnan. Snurra granen, kasta kulor och rädda julen!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sansita+Swashed:wght@700;800&family=Sansita:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Glitterormen" data-knapp="nej" defer></script>
+</head>
+<body class="meny">
+<canvas id="duk" aria-label="Granen"></canvas>
+
+<main id="meny">
+  <header><h1>Glitterormen</h1><p>En orm av kulor ringlar uppför granen för att äta upp stjärnan. Stoppa den!</p></header>
+  <div id="luckor"></div>
+  <nav><button id="ljud" class="lapp"></button><a class="lapp" href="https://jmai80.github.io/">Alla spel</a></nav>
+</main>
+
+<div id="hud">
+  <button id="paus" class="lapp" aria-label="Pausa">Paus</button>
+  <div id="stallning"><small id="lucka"></small><strong id="poang">0</strong></div>
+  <div id="matare" aria-hidden="true"><i id="fyll"></i><b class="orm"></b><b class="orm tva"></b><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.8 7.4.8-5.5 5 1.5 7.3L12 17.7l-6.5 3.7L7 14.1l-5.5-5 7.4-.8z"/></svg></div>
+  <button id="v" class="snurr" aria-label="Snurra åt vänster"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="h" class="snurr" aria-label="Snurra åt höger"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="byt" aria-label="Byt kula"><span>Byt</span></button>
+  <p id="tips" role="status"></p>
+</div>
+<div id="svavar" aria-hidden="true"></div>
+
+<section id="ruta" aria-live="polite"><article><div id="stj"></div><h2 id="rub"></h2><p id="txt"></p><button id="ja" class="stor"></button><nav><button id="om" class="lank">Börja om</button><button id="till" class="lank">Kalendern</button></nav></article></section>
+<script src="spel.js?1"></script>
+</body>
+</html>

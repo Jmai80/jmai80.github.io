@@ -230,6 +230,7 @@ const CATS = [
 
 // img: thumbnail in thumbs/, otherwise a drawn card (emo + c1/c2)
 const GAMES = [
+  {id:'glitterormen', name:'Glitterormen', desc:'En orm av julgranskulor ringlar uppför granen för att äta stjärnan. Snurra granen, kasta kulor och öppna alla 24 luckor!', cats:['action','ord','nytt'], img:1, b:['new','d3'], date:'2026-12-23'},
   {id:'skatan', name:'Skatan', desc:'Du är en skata i en småstad. Sno allt som glänser innan någon tittar upp.', cats:['action','nytt'], img:1, b:['new'], date:'2026-12-22'},
   {id:'rasrisk', name:'Rasrisk', desc:'Riv husen med så få laddningar som möjligt. Men rör inte Gunvors växthus!', cats:['action','nytt'], img:1, b:['new'], date:'2026-12-22'},
   {id:'snobollskriget', name:'Snöbollskriget', desc:'Snöbollskrig på Västra Storgatan i Gnesta. Kasta, ducka bakom vallen och se upp för Bjässen!', cats:['action','nytt'], img:1, b:['new','d3'], date:'2026-12-22'},
@@ -302,7 +303,7 @@ const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-
 // Spel som kräver flera spelare visas i en egen ram på startsidan, inte bland visningsspelen eller i raderna.
 const arFler = g => g.b.includes('mp');
 // Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
-const STORA = ['kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
+const STORA = ['glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
   'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','dawnrift','helicopter','office-space','planetarium'];
 const HERO = (() => {
   let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}

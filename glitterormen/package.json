@@ -1,0 +1,13 @@
+{
+  "name": "glitterormen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bygg": "esbuild src/spel.js --bundle --minify --format=iife --outfile=spel.js",
+    "test": "node test/provspela.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
+  }
+}
