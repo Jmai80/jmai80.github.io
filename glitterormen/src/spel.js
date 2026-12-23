@@ -29,12 +29,13 @@ function kalender(){
 function tillMeny(){ lage = 'meny'; sim = ov = null; slackHjalp(); kropp.className = 'meny'; $('ruta').classList.remove('syns'); L.musik(false); G.ny(null); G.tandLampor(130); kalender(); storlek(); }
 const forluster = {};     // den som har förlorat en lucka får en snällare orm nästa gång
 function borja(n, ova){
-  nr = n; sim = new Sim(bana(n, n === 1 && (ova || !sparat.ovad), (grov ? .5 : 0) + .15 * Math.min(3, forluster[n] || 0))); ov = sim.b.ovning ? { l:'', t:0 } : null; sim.halt = !!ov; lage = 'spelar'; kropp.className = 'spelar'; $('ruta').classList.remove('syns'); $('svavar').innerHTML = ''; tanke = ljus = lucT = hintT = 0; rord = false; par = [];
+  nr = n; sim = new Sim(bana(n, n === 1 && (ova || !sparat.ovad), (grov ? .5 : 0) + .15 * Math.min(3, forluster[n] || 0))); ov = sim.b.ovning ? { l:'', t:0 } : null; sim.halt = !!ov; lage = 'spelar'; $('hud').dataset.ov = ov ? 'kom' : ''; kropp.className = 'spelar'; $('ruta').classList.remove('syns'); $('svavar').innerHTML = ''; tanke = ljus = lucT = hintT = 0; rord = false; par = [];
   rot = -sim.ormar[0].stig.start - .5; rv = spinn = visad = zoom = sakta = 0; G.ny(sim); storlek(); siktat = null;
   $('lucka').textContent = `Lucka ${n}`; $('poang').textContent = 0; document.querySelector('.tva').hidden = !sim.b.dubbel; document.querySelector('.tva').style.display = sim.b.dubbel ? '' : 'none';
-  L.musik(true); $('hud').dataset.ov = ''; $('pek').className = ''; if (ov) ovSteg('kom'); else if (forluster[n] > 1) tips('Ormen är lite snällare den här gången.', 4); else tips(sim.b.tips || sim.b.namn, sim.b.tips ? 6 : 2);
+  L.musik(true); $('pek').className = ''; if (ov) ovSteg('kom'); else if (forluster[n] > 1) tips('Ormen är lite snällare den här gången.', 4); else tips(sim.b.tips || sim.b.namn, sim.b.tips ? 6 : 2);
 }
-let tipsT; function tips(t, s = 3){ $('tips').textContent = t; $('tips').className = 'syns'; clearTimeout(tipsT); tipsT = setTimeout(() => $('tips').classList.remove('syns'), s * 1000); }
+let tipsT; function lapp(t, k){ const e = $('tips'); clearTimeout(tipsT); e.style.transition = 'none'; e.textContent = t; e.className = ''; void e.offsetWidth; e.style.transition = ''; e.className = k; }
+function tips(t, s = 3){ lapp(t, 'syns'); tipsT = setTimeout(() => $('tips').classList.remove('syns'), s * 1000); }
 function svav(t, p, k){ const [x, y] = G.px(p), b = document.createElement('b'); b.textContent = t; if (k) b.className = 'k'; const m = Math.min(innerWidth / 2, 16 + t.length * (k ? 11 : 9)); b.style.left = Math.max(m, Math.min(innerWidth - m, x)) + 'px'; b.style.top = Math.max(80, y) + 'px'; $('svavar').append(b); setTimeout(() => b.remove(), 1100); }
 
 /* ---------- hjälpen: var kulan passar och åt vilket håll man ska snurra ---------- */
@@ -60,7 +61,7 @@ const SAG = {
   snurra:`De röda är bakom granen. ${grov ? 'Dra åt sidan!' : 'Dra åt sidan eller använd piltangenterna!'}`, kasta2:`Där är de! ${TRYCK} på dem.`, klart2:'Snyggt!',
   byt:'Den blå passar inte. Byt till den lilla gula!', kasta3:`Nu passar den! ${TRYCK} på de gula.`, klart3:'Nu kan du allt!',
 };
-function sag(t){ const e = $('tips'); clearTimeout(tipsT); e.textContent = t; e.className = ''; void e.offsetWidth; e.className = 'syns prat'; }
+const sag = t => lapp(t, 'syns prat');
 function ovSteg(l){ ov.l = l; ov.t = ov.fel = ov.kast = ov.bort = 0; $('hud').dataset.ov = l; sag(SAG[l]); }
 function ovSlut(){ if (!ov) return; ov = null; sparat.ovad = true; spara(); sim.halt = false; sim.given = []; tanke = 0; $('hud').dataset.ov = ''; $('pek').className = ''; tips('Nu kryper ormen. Smäll alla kulor innan den når stjärnan!', 5); }
 $('ova').onclick = () => { L.starta(); L.spela('lucka'); borja(1, true); };

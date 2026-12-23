@@ -45,10 +45,10 @@ h1,h2{font-family:"Sansita Swashed",Sansita,Georgia,serif;font-weight:800;line-h
 #v{left:max(16px,env(safe-area-inset-left))}#h{right:max(16px,env(safe-area-inset-right))}
 #byt{position:absolute;width:64px;height:78px;margin:-30px 0 0 -32px;touch-action:none}
 #byt span{position:absolute;left:0;right:0;bottom:0;font-weight:700;font-size:16px;text-shadow:0 1px 5px #000,0 0 3px #000}
-#tips{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(76px + env(safe-area-inset-top));transform:translateX(-12px);width:max-content;max-width:min(26vw,300px);padding:11px 18px;border-radius:8px;background:var(--creme);color:var(--brun);font-weight:700;opacity:0;transition:.3s}
+#tips{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(76px + env(safe-area-inset-top));transform:translateX(-12px);width:max-content;max-width:min(26vw,300px);padding:11px 18px;border-radius:8px;background:var(--creme);color:var(--brun);font-weight:700;opacity:0;transition:opacity .3s,transform .3s}
 #tips.syns{opacity:1;transform:none}
 
-#tips.prat{left:calc(50% - 14px);top:42%;transform:translate(-50%,-50%);width:max-content;max-width:min(calc(100vw - 104px),430px);padding:14px 20px;font-size:22px;line-height:1.22;text-align:center;border-radius:14px;box-shadow:0 5px 0 #c9ad7c,0 14px 34px rgba(0,0,0,.45)}
+#tips.prat{transition:none;left:calc(50% - 14px);top:42%;transform:translate(-50%,-50%);width:max-content;max-width:min(calc(100vw - 104px),430px);padding:14px 20px;font-size:22px;line-height:1.22;text-align:center;border-radius:14px;box-shadow:0 5px 0 #c9ad7c,0 14px 34px rgba(0,0,0,.45)}
 #tips.prat.syns{animation:prat .3s cubic-bezier(.2,1.4,.5,1)}@keyframes prat{from{transform:translate(-50%,-30%) scale(.9);opacity:0}}
 #hoppa{display:none;position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 84px);top:calc(14px + env(safe-area-inset-top));min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px #000}
 #hud[data-ov]:not([data-ov=""]) #hoppa{display:block}
