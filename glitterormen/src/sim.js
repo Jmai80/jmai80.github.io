@@ -29,13 +29,14 @@ export class Sim {
   constructor(bana, fro = Math.random() * 1e9){
     this.b = bana; this.r = slump(fro); this.tid = 0; this.poang = 0; this.id = 1; this.handelser = [];
     this.frys = 0; this.back = 0; this.slut = null; this.bastaKedja = 0; this.topp = 0;
-    this.kast = []; this.vila = 0;
+    this.kast = []; this.vila = 0; this.halt = false;
+    this.given = bana.ovning ? [...bana.ovning.hand] : [];                                     // bestämda kulor i övningen
     this.katt = { l:'borta', t:bana.katt ? 9 : Infinity, sida:1, x:9 };
     this.paket = null; this.paketTid = bana.paket ? 6 : Infinity;
     this.ormar = [];
     for (let k = 0; k < (bana.dubbel ? 2 : 1); k++){
       const stig = new Stig(bana.varv, k * Math.PI + .4);
-      this.ormar.push({ k, stig, kulor:[{ id:this.id++, s:.2, d:DH, huvud:1 }], ko:this.kulrad(bana.antal), kedja:0, broms:0, intro:1 });
+      this.ormar.push({ k, stig, kulor:[{ id:this.id++, s:.2, d:DH, huvud:1 }], ko:bana.ovning ? bana.ovning.rad.map(f => ({ f, is:0 })) : this.kulrad(bana.antal), kedja:0, broms:0, intro:1 });
     }
     this.nu = this.nyKula(); this.nasta = this.nyKula();
   }
@@ -48,8 +49,21 @@ export class Sim {
     return ut;
   }
   farger(){ const s = new Set(); for (const o of this.ormar){ for (const k of o.kulor) if (!k.huvud) s.add(k.f); if (s.size < 2) for (const k of o.ko.slice(0, 8)) s.add(k.f); } return [...s]; }
-  nyKula(){ const f = this.farger(); return { f:f.length ? f[this.r() * f.length | 0] : 0 }; }
+  nyKula(){
+    if (this.given.length) return { f:this.given.shift() };
+    // På telefon kommer oftare en kula som passar någonstans
+    if (this.b.snall && this.r() < this.b.snall * 1.4){ const F = [...new Set(this.ormar.flatMap(o => o.kulor.slice(2).filter((k, i) => { const q = o.kulor[i+1]; return !k.huvud && !q.huvud && k.f === q.f && !k.is && !q.is; }).map(k => k.f)))]; if (F.length) return { f:F[this.r() * F.length | 0] }; }
+    const f = this.farger(); return { f:f.length ? f[this.r() * f.length | 0] : 0 }; }
   byt(){ [this.nu, this.nasta] = [this.nasta, this.nu]; }
+  // Ställen där kulan passar: minst två lika i rad, utan lucka och utan is. Med minst = 1 räknas även ensamma kulor.
+  par(kula, minst = 2){
+    const ut = []; if (!kula || kula.sort === 'bomb') return ut;
+    for (const o of this.ormar){ if (o.besegrad) continue; const K = o.kulor, duger = k => !k.huvud && !k.is && !k.vax && k.s > .3;
+      for (let i = 1; i < K.length; i++){ if (!duger(K[i]) || kula.sort !== 'joker' && K[i].f !== kula.f) continue;
+        let e = i; while (e + 1 < K.length && duger(K[e+1]) && K[e+1].f === K[i].f && K[e].s - K[e+1].s - (K[e].d + K[e+1].d) / 2 < GLIPA * 2) e++;
+        if (e - i + 1 >= minst) ut.push({ orm:o, kulor:K.slice(i, e + 1) }); i = e; } }
+    return ut;
+  }
   ut(typ, d = {}){ this.handelser.push({ typ, ...d }); }
 
   // mal: {orm, id, fram} | {paket:1} | {katt:1} | {punkt:{...}}
@@ -67,7 +81,7 @@ export class Sim {
     this.stegKatt(dt); this.stegPaket(dt);
     // Färger som inte längre finns på ormen byts ut
     const f = this.farger();
-    if (f.length) for (const n of ['nu', 'nasta']) if (!this[n].sort && !f.includes(this[n].f)) this[n] = this.nyKula();
+    if (f.length && !this.halt) for (const n of ['nu', 'nasta']) if (!this[n].sort && !f.includes(this[n].f)) this[n] = this.nyKula();
     for (const o of this.ormar){
       const u = o.kulor[0].s / o.stig.L; this.topp = Math.max(this.topp, u);
       if (u >= 1){ this.slut = 'forlust'; this.ut('forlust', { orm:o }); return; }
@@ -87,6 +101,7 @@ export class Sim {
     let v = this.b.fart; const svans = K[K.length - 1];
     let fram = K.length - 1; while (fram > 0 && K[fram-1].s - K[fram].s - sp(K[fram-1], K[fram]) < GLIPA) fram--;   // främst i svansdelen
     if (o.intro) v = 6; else if (fram > 0 && K[fram].s < 5) v = 4.5; else if (K[0].s > L * .8 && fram === 0) v *= .62;
+    if (this.halt && !o.intro) v = fram > 0 ? 5 : 0;                                            // övningen: ormen väntar, men luckor går ihop
     if (o.broms > 0 || this.frys > 0) v = 0;
     if (this.back > 0){ if (K[0].s > 4) for (const k of K) k.s -= 2.4 * dt; }
     else if (!svans.huvud || o.ko.length) svans.s += v * dt;

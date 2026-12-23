@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "bygg": "esbuild src/spel.js --bundle --minify --format=iife --outfile=spel.js",
-    "test": "node test/provspela.js"
+    "test": "node test/provspela.js && node test/telefon.js"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

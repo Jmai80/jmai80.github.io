@@ -10,30 +10,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sansita+Swashed:wght@700;800&family=Sansita:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?1">
+<link rel="stylesheet" href="style.css?2">
 <script src="https://jmai80.github.io/hem.js" data-spel="Glitterormen" data-knapp="nej" defer></script>
 </head>
 <body class="meny">
 <canvas id="duk" aria-label="Granen"></canvas>
 
 <main id="meny">
-  <header><h1>Glitterormen</h1><p>En orm av kulor ringlar uppför granen för att äta upp stjärnan. Stoppa den!</p></header>
+  <header><h1>Glitterormen</h1><p>Ormen vill äta upp stjärnan i granen. Smäll alla kulorna innan den hinner dit!</p></header>
   <div id="luckor"></div>
-  <nav><button id="ljud" class="lapp"></button><a class="lapp" href="https://jmai80.github.io/">Alla spel</a></nav>
+  <nav><button id="ova" class="lapp">Öva</button><button id="ljud" class="lapp"></button><a class="lapp" href="https://jmai80.github.io/">Alla spel</a></nav>
 </main>
 
 <div id="hud">
   <button id="paus" class="lapp" aria-label="Pausa">Paus</button>
+  <button id="hoppa">Hoppa över</button>
   <div id="stallning"><small id="lucka"></small><strong id="poang">0</strong></div>
   <div id="matare" aria-hidden="true"><i id="fyll"></i><b class="orm"></b><b class="orm tva"></b><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.8 7.4.8-5.5 5 1.5 7.3L12 17.7l-6.5 3.7L7 14.1l-5.5-5 7.4-.8z"/></svg></div>
   <button id="v" class="snurr" aria-label="Snurra åt vänster"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="h" class="snurr" aria-label="Snurra åt höger"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <button id="byt" aria-label="Byt kula"><span>Byt</span></button>
   <p id="tips" role="status"></p>
+  <div id="pek" aria-hidden="true"><i></i><svg viewBox="0 0 64 84"><g class="k"><rect x="17" y="3" width="13" height="46" rx="6.5"/><rect x="28" y="27" width="11.5" height="26" rx="5.7"/><rect x="37.5" y="30" width="11" height="25" rx="5.5"/><rect x="46.5" y="34" width="10" height="23" rx="5"/><rect x="4" y="40" width="12" height="29" rx="6" transform="rotate(-34 10 54)"/><path d="M17 42h39.500v18c0 13-8 20-19.500 20-12 0-18-5-21-14z"/></g><g class="v"><rect x="17" y="3" width="13" height="46" rx="6.5"/><rect x="28" y="27" width="11.500" height="26" rx="5.7"/><rect x="37.500" y="30" width="11" height="25" rx="5.5"/><rect x="46.500" y="34" width="10" height="23" rx="5"/><rect x="4" y="40" width="12" height="29" rx="6" transform="rotate(-34 10 54)"/><path d="M17 42h39.500v18c0 13-8 20-19.500 20-12 0-18-5-21-14z"/></g><path class="s" d="M30 34v13M39 36v12M48 39v10"/></svg></div>
 </div>
 <div id="svavar" aria-hidden="true"></div>
 
 <section id="ruta" aria-live="polite"><article><div id="stj"></div><h2 id="rub"></h2><p id="txt"></p><button id="ja" class="stor"></button><nav><button id="om" class="lank">Börja om</button><button id="till" class="lank">Kalendern</button></nav></article></section>
-<script src="spel.js?1"></script>
+<script src="spel.js?2"></script>
 </body>
 </html>

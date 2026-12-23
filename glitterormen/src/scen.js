@@ -1,6 +1,6 @@
 // Allt man ser: rummet, granen, ormen, katten och kulorna.
 import * as T from 'three';
-import { D, radie, slump, Y0, Y1 } from './sim.js';
+import { D, radie, slump, Y0 } from './sim.js';
 
 export const FARG = ['#e3182d','#ffbe1a','#2476ff','#f7f3ea','#9a3cf0','#12d6b4'];
 const V = (x, y, z) => new T.Vector3(x, y, z), TAU = Math.PI * 2, MAX = 220;
@@ -172,7 +172,7 @@ export function skapaScen(duk){
     const antal = FARG.map(() => 0); let is = 0;
     sim.ormar.forEach((o, k) => {
       const H = huvuden[k], K = o.kulor;
-      for (let i = 1; i < K.length; i++){ const q = K[i]; if (q.s < 0 || antal[q.f] >= MAX) continue; bas(o.stig, q.s); q5.setFromAxisAngle(X, q.s / (D/2)); q4.multiply(q5); const r = q.d / 2 * Math.min(1, q.s / .5 + .2) * (1 + .03 * Math.sin(tid * 5 - q.s * 1.5)); skala.setScalar(r); m4.compose(a3, q4, skala); kulI[q.f].setMatrixAt(antal[q.f]++, m4); if (q.is){ skala.setScalar(r * 1.2); m4.compose(a3, q4, skala); isI.setMatrixAt(is++, m4); } }
+      for (let i = 1; i < K.length; i++){ const q = K[i]; if (q.s < 0 || antal[q.f] >= MAX) continue; bas(o.stig, q.s); q5.setFromAxisAngle(X, q.s / (D/2)); q4.multiply(q5); const r = q.d / 2 * Math.min(1, q.s / .5 + .2) * (1 + .03 * Math.sin(tid * 5 - q.s * 1.5) + (lyser.get(q.id) || 0) * (.05 + .06 * Math.sin(tid * 6.5))); skala.setScalar(r); m4.compose(a3, q4, skala); kulI[q.f].setMatrixAt(antal[q.f]++, m4); if (q.is){ skala.setScalar(r * 1.2); m4.compose(a3, q4, skala); isI.setMatrixAt(is++, m4); } }
       if (!o.besegrad){
         H.visible = true; const p = bas(o.stig, K[0].s); H.position.copy(a3).addScaledVector(n3, .12); H.quaternion.copy(q4); H.scale.setScalar(1.12 * (1 + .04 * Math.sin(tid * 5)));
         const ensam = !K[1] || K[0].s - K[1].s > 1.1, u = H.userData, nara = K[0].s / o.stig.L; u.og.forEach((e, i) => { const v = ensam ? tid * 7 * (i ? 1 : -1) : 0; e.pu.position.set(ensam ? Math.cos(v)*.07 : Math.sin(tid*.9)*.05, .13, ensam ? Math.sin(v)*.07 : .08); e.lock.rotation.x = (tid + k) % 3.1 < .13 ? .55 : ensam ? -1.3 : nara > .7 ? -.45 : -.95; });
@@ -196,10 +196,10 @@ export function skapaScen(duk){
   const kattP = V();
   function ritaKatt(k, tid){
     katt.visible = kSkugga.visible = k.l !== 'borta'; varn.visible = k.l === 'laddar' && tid * 5 % 1 < .7; if (!katt.visible) return;
-    let y = 0, z = 4.3, v = -k.sida * Math.PI / 2, gang = 0, hopp = 0, vick = 0, x = k.x;
+    let y = 0, z = 4.3, v = -k.sida * Math.PI / 2, gang = 0, hopp = 0, vick = 0, x = k.x; const inat = Math.max(0, 3.75 - halv);
     if (k.l === 'smyger') gang = 7; if (k.l === 'laddar'){ v = -k.sida * 2.35; vick = 1; } if (k.l === 'hoppar'){ const u = 1 - k.t / .5; v = -k.sida * 2.35; hopp = 1; x = 3 - u * 1.4; y = 1.6 * u + Math.sin(u * Math.PI) * 1.3; z = 4.3 - u * 1; }
     if (k.l === 'springer' || k.l === 'leker'){ v = k.sida * Math.PI / 2; gang = 18; if (k.l === 'leker' && k.t > 1.4){ gang = 0; vick = 1.5; } }
-    katt.position.set(k.sida * x, y, z); katt.rotation.y = v; katt.scale.setScalar(.95); kp.position.y = gang ? Math.abs(Math.sin(tid * gang)) * .08 : vick ? -.14 : 0; kp.rotation.x = hopp ? -.6 : vick ? .1 : 0;
+    x -= inat; katt.position.set(k.sida * x, y, z); katt.rotation.y = v; katt.scale.setScalar(.95); kp.position.y = gang ? Math.abs(Math.sin(tid * gang)) * .08 : vick ? -.14 : 0; kp.rotation.x = hopp ? -.6 : vick ? .1 : 0;
     ben.forEach((b, i) => b.rotation.x = gang ? Math.sin(tid * gang + (i % 3 ? Math.PI : 0)) * .7 : hopp ? (i < 2 ? -1.2 : 1) : 0); kropp.rotation.z = vick * Math.sin(tid * 22) * .08; kSvans.forEach((s, i) => { s.rotation.x = i ? .16 : -.7; s.rotation.z = Math.sin(tid * (vick ? 10 : 3) - i * .6) * .2; });
     kSkugga.position.set(k.sida * x, .06, z - .2); kattP.set(k.sida * x, y + 1.1, z); varn.position.set(k.sida * x, 3, z);
   }
@@ -212,6 +212,17 @@ export function skapaScen(duk){
   const hand = mesh(kulG, kulM[0]), nasta = mesh(kulG, kulM[0]); const flyg = [];
   const kapsel = (m) => { const c = mesh(ror(.24,.26,.24,12), mat('#ffd15a', { metalness:.8, roughness:.25 }), 0,1.05,0,m); const o = mesh(new T.TorusGeometry(.14,.035,8,14), c.material, 0,1.27,0,m); return o; }; kapsel(hand); kapsel(nasta);
   const ring = mesh(new T.TorusGeometry(.46,.05,10,32), new T.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:.95, depthTest:false }), 0,0,0,gran); ring.visible = false; ring.renderOrder = 9;
+
+  /* ---------- glöd runt ställen där kulan passar ---------- */
+  const glansTex = rita(128, 128, (c) => { const g = c.createRadialGradient(64,64,0,64,64,64); g.addColorStop(.53,'rgba(255,255,255,0)'); g.addColorStop(.60,'rgba(255,255,255,1)'); g.addColorStop(.67,'rgba(255,255,255,1)'); g.addColorStop(.74,'rgba(255,255,255,.34)'); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0,0,128,128); });
+  const glans = Array.from({ length:30 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map:glansTex, color:'#ffe9a0', blending:T.AdditiveBlending, depthTest:false, depthWrite:false, transparent:true, opacity:0 })); s.renderOrder = 8; s.visible = false; S.add(s); return s; }), lyser = new Map();
+  // 1 = rakt fram, 0 = i kanten, negativt = bakom granen
+  const gv = V(), gn = V(), synlig = (o, s) => { const p = o.stig.punkt(s); gran.localToWorld(gv.set(p.x, p.y, p.z)); gn.set(Math.sin(p.v + gran.rotation.y), .33, Math.cos(p.v + gran.rotation.y)); return gn.dot(w2.copy(kam.position).sub(gv).normalize()) / 1.053; };
+  const vinkel = (o, s) => { const v = o.stig.punkt(s).v + gran.rotation.y; return Math.atan2(Math.sin(v), Math.cos(v)); };
+  function visaPar(par, styrka, tid){
+    let i = 0; lyser.clear(); if (styrka > .01) for (const g of par) for (const k of g.kulor){ const f = synlig(g.orm, k.s); if (f < .12 || i >= glans.length) continue; const s = glans[i++], l = styrka * Math.min(1, (f - .12) / .25); lyser.set(k.id, l); s.position.copy(gv).addScaledVector(w2, .35); s.scale.setScalar(1.24 + .10 * Math.sin(tid * 6.5)); s.material.opacity = l * (.80 + .20 * Math.sin(tid * 6.5)); s.visible = true; }
+    for (; i < glans.length; i++) glans[i].visible = false;
+  }
 
   /* ---------- skärvor och gnistor ---------- */
   const N = 500, bitar = Array.from({ length:N }, () => ({ l:0 })); let bi = 0;
@@ -227,23 +238,34 @@ export function skapaScen(duk){
   }
 
   /* ---------- kamera ---------- */
-  let B = 1, H = 1, skak = 0, kd = 30, ph = 1;
+  let B = 1, H = 1, skak = 0, kd = 30, ph = 1, nara = 0, dNu = 30, halv = 4.5, nD = 0, nY = 5.35; const mjuk = u => (u = Math.max(0, Math.min(1, u)), u * u * (3 - 2 * u));
   function storlek(meny){
     B = innerWidth; H = innerHeight; ph = Math.min(devicePixelRatio || 1, 2) * kvalitet; R.setPixelRatio(ph); R.setSize(B, H, false); kam.aspect = B / H;
     const hv = Math.tan(kam.fov * Math.PI / 360); kd = Math.max(7.75 / hv, 4.55 / (hv * kam.aspect)) + 1.5;
     // I menyn flyttas granen åt höger så att den syns bredvid kalendern
     if (meny && B > H) kam.setViewOffset(B, H, -B * .25, 0, B, H); else kam.clearViewOffset(); kam.updateProjectionMatrix();
   }
+  // Närbild för telefoner: så nära att kulorna går att träffa, men så att hela ormen får plats mellan rubriken och handen
+  const liten = () => matchMedia('(pointer:coarse)').matches || Math.min(B, H) < 520;
+  const nc = V(), nf = V(), nu_ = V(), np = V();
+  function narbild(sim){
+    let lo = 99, hi = 0; for (const o of sim.ormar){ if (o.besegrad) continue; const K = o.kulor, u = K[0].s / o.stig.L, h = o.stig.punkt(K[0].s).y; hi = Math.max(hi, h + 1.1 + (12.9 - h - 1.1) * mjuk((u - .6) / .22)); let s = 0; for (let i = K.length - 1; i >= 0; i--) if (K[i].s > .15){ s = K[i].s; break; } lo = Math.min(lo, o.ko.length ? Y0 : o.stig.punkt(s).y); }
+    if (lo > 90) return null; lo -= .7; if (['smyger','laddar'].includes(sim.katt.l)) lo = Math.min(lo, .1); hi = Math.max(hi, lo + 5.4);
+    const f = H / (2 * Math.tan(kam.fov * Math.PI / 360)), ovan = B > H ? 16 : 74, under = H * .20, k0 = f / (kd - 3.3), k = Math.max(k0, Math.min((H - ovan - under) / (hi - lo), B / 5.6, 76)), t = Math.max(0, Math.min(1, (k - k0) / (k0 * .15))), d = f / k + 3.3; let y = (lo + hi) / 2;
+    for (let i = 0; i < 5; i++){ nc.set(0, y + 1.5, d); nf.set(0, y, 0).sub(nc).normalize(); nu_.set(0, 1, 0).addScaledVector(nf, -nf.y).normalize(); np.set(0, lo, radie(Math.max(.9, lo)) + .14).sub(nc); y -= (H / 2 - f * np.dot(nu_) / np.dot(nf) - (H - under)) / k; }
+    return { d:kd + (d - kd) * t, y:5.35 + (y - 5.35) * t };
+  }
   let kvalitet = 1; const satKvalitet = (q, meny) => { kvalitet = q; storlek(meny); };
   const mitt = V(0, 5.7, 0);
-  function kamera(tid, dt, zoom = 0){
-    skak = Math.max(0, skak - dt * 1.6); const s = skak * skak * .5, d = kd * (1 - zoom * .45), y = 5.35 + zoom * 5.4;
+  function kamera(tid, dt, zoom = 0, mal = null){
+    if (nara < .01){ nD = kd; nY = 5.35; } nara += ((mal ? 1 : 0) - nara) * (1 - Math.exp(-dt * 3)); if (mal){ const q = 1 - Math.exp(-dt * 1.9); nD += (mal.d - nD) * q; nY += (mal.y - nY) * q; } const n = mjuk(nara * 1.02);
+    skak = Math.max(0, skak - dt * 1.6); const s = skak * skak * .5, d = (kd + (nD - kd) * n) * (1 - zoom * .45), y = 5.35 + (nY - 5.35) * n + zoom * 5.4; dNu = d; halv = (d - 4.3) * Math.tan(kam.fov * Math.PI / 360) * kam.aspect;
     kam.position.set(Math.sin(tid * .17) * .25 + (Math.random()-.5)*s, y + 1.5 + (Math.random()-.5)*s, d); kam.lookAt(0, y, 0); kam.updateMatrixWorld();
   }
   const ndc = V(); function plats(x, y, d, ut){ ndc.set(x, y, .5).unproject(kam).sub(kam.position).normalize(); return ut.copy(kam.position).addScaledVector(ndc, d); }
   const handP = V(); let handLyft = 0;
-  function ritaHand(sim, tid, dt, syns){
-    hand.visible = nasta.visible = syns; if (!syns) return; handLyft = Math.max(0, handLyft - dt * 5); const d = kd * .5, m = Math.tan(kam.fov * Math.PI / 360) * d;
+  function ritaHand(sim, tid, dt, syns, utanNasta){
+    hand.visible = syns; nasta.visible = syns && !utanNasta; if (!syns) return; handLyft = Math.max(0, handLyft - dt * 5); const d = dNu * .5, m = Math.tan(kam.fov * Math.PI / 360) * d;
     plats(0, -.79 - handLyft * .25, d, handP); hand.position.copy(handP); hand.scale.setScalar(m * .092 * (1 - handLyft * .6)); hand.material = kulmat(sim.nu); hand.rotation.set(.25, tid * .8, Math.sin(tid * 2) * .08);
     plats(.15 / Math.max(.75, kam.aspect) * 1.25, -.87, d, nasta.position); nasta.scale.setScalar(m * .05); nasta.material = kulmat(sim.nasta); nasta.rotation.set(.25, tid * .8, 0);
   }
@@ -262,34 +284,36 @@ export function skapaScen(duk){
   // Letar upp det på ormen, katten eller paketet som ligger närmast fingret
   const w = V(), nv = V(), w2 = V();
   const px = p => { ndc.copy(p).project(kam); return [(ndc.x + 1) / 2 * B, (1 - ndc.y) / 2 * H]; };
-  function sikta(sim, x, y, tum){
-    const skal = H / (2 * Math.tan(kam.fov * Math.PI / 360) * kd);  // bildpunkter per meter
+  function sikta(sim, x, y, tum, par){
+    const skal = H / (2 * Math.tan(kam.fov * Math.PI / 360) * (dNu - 2));  // bildpunkter per meter
     if (sim.paket){ const [a, b] = px(w.copy(fall.position).setY(fall.position.y + .9)); if (Math.hypot(a - x, (b - y) * .8) < skal * 1.25 + (tum ? 8 : 0)) return { paket:1, id:sim.paket.id }; }
     if (['smyger','laddar'].includes(sim.katt.l)){ const [a, b] = px(kattP); if (Math.hypot(a - x, b - y) < skal * 1.35 + (tum ? 8 : 0)) return { katt:1 }; }
-    let b = null, bd = Math.max(skal * .95, tum ? 38 : 26);
+    // Fingret skymmer, så kastet söker sig till närmaste grupp som passar
+    if (tum && par){ let g = null, gd = Math.max(skal * 1.15, 58); for (const q of par) for (const k of q.kulor){ if (synlig(q.orm, k.s) < .1) continue; const [a, c] = px(gv), d = Math.hypot(a - x, c - y); if (d < gd){ gd = d; g = { orm:q.orm, id:k.id, s:k.s, fram:false, passar:1 }; } } if (g) return g; }
+    let b = null, bd = Math.max(skal * .95, tum ? 52 : 26);
     for (const o of sim.ormar) if (!o.besegrad) for (const k of o.kulor){ if (k.s < .15) continue; const p = o.stig.punkt(k.s); gran.localToWorld(w.set(p.x, p.y, p.z)); nv.set(Math.sin(p.v + gran.rotation.y), .33, Math.cos(p.v + gran.rotation.y)); if (nv.dot(w2.copy(kam.position).sub(w).normalize()) < .12) continue;
       const [a, c] = px(w), d = Math.hypot(a - x, c - y); if (d < bd){ bd = d; const f = o.stig.punkt(k.s + .2); gran.localToWorld(w.set(f.x, f.y, f.z)); const [e, g] = px(w); b = { orm:o, id:k.id, s:k.s, fram:!k.huvud && (x - a) * (e - a) + (y - c) * (g - c) > 0 }; } }
     if (b) return b;
     ndc.set(x / B * 2 - 1, 1 - y / H * 2, .5).unproject(kam).sub(kam.position).normalize(); const t = (2.2 - kam.position.z) / ndc.z; return { punkt:kam.position.clone().addScaledVector(ndc, t) };
   }
-  function visaRing(sim, m, tid){ ring.visible = !!(m && m.orm); if (!ring.visible) return; const q = m.orm.kulor.find(k => k.id === m.id); if (!q){ ring.visible = false; return; } bas(m.orm.stig, q.s + (m.fram ? 1 : -1) * q.d / 2); ring.position.copy(a3).addScaledVector(n3, .1); ring.quaternion.copy(q4); ring.scale.setScalar(1 + .06 * Math.sin(tid * 9)); }
+  function visaRing(sim, m, tid){ ring.visible = !!(m && m.orm); if (!ring.visible) return; const q = m.orm.kulor.find(k => k.id === m.id); if (!q){ ring.visible = false; return; } bas(m.orm.stig, q.s + (m.fram ? 1 : -1) * q.d / 2); ring.position.copy(a3).addScaledVector(n3, .1); ring.quaternion.copy(q4); ring.scale.setScalar((m.tum ? 1.55 : 1) + .06 * Math.sin(tid * 9)); }
 
   function tandLampor(n){ const s = lampor.filter(l => !l.mal); for (let i = 0; i < n && s.length; i++) s.splice(rnd() * s.length | 0, 1)[0].mal = 1; }
   let snot = 0;
   return {
-    R, S, kam, gran, stjarna, huvuden, storlek, satKvalitet, sikta, kasta, visaRing, smack, blixt, tandLampor, FARG,
+    R, S, kam, gran, stjarna, huvuden, storlek, satKvalitet, sikta, kasta, visaRing, visaPar, synlig, vinkel, get perMeter(){ return H / (2 * Math.tan(kam.fov * Math.PI / 360) * (dNu - 3.3)); }, get lage(){ return { d:dNu, y:nY, nara, kd, halv }; }, smack, blixt, tandLampor, FARG,
     skaka:v => skak = Math.min(1.1, skak + v), px,
     varld:(o, s) => { const p = o.stig.punkt(s); return gran.localToWorld(V(p.x, p.y, p.z)); },
     lokal:p => gran.localToWorld(V(p.x, p.y, p.z)), fall, kattP, hand,
     studsa(k){ const f = flyg.find(f => f.k === k); if (f) f.studs = 1; },
-    ny(sim){ for (const f of flyg.splice(0)) S.remove(f.m); lampor.forEach(l => { l.mal = 0; }); huvuden.forEach(h => { h.visible = false; h.userData.fall = null; }); stjarna.visible = true; stjarna.scale.setScalar(1);
+    ny(sim){ nara = 0; lyser.clear(); glans.forEach(s => { s.visible = false; }); for (const f of flyg.splice(0)) S.remove(f.m); lampor.forEach(l => { l.mal = 0; }); huvuden.forEach(h => { h.visible = false; h.userData.fall = null; }); stjarna.visible = true; stjarna.scale.setScalar(1);
       bon.forEach((b, k) => { const o = sim && sim.ormar[k]; b.visible = !!o; if (o){ const p = o.stig.punkt(0); b.position.set(p.x * 1.03, 0, p.z * 1.03); b.rotation.y = p.v; b.scale.set(1, 1.15, 1); } }); },
     fallHuvud(k){ const h = huvuden[k]; h.userData.fall = V((rnd()-.5)*2, 5, 0); },
     rita(sim, tid, dt, o = {}){
-      if (sim){ ritaOrmar(sim, tid); ritaKatt(sim.katt, tid); fall.visible = !!sim.paket && !sim.slut; if (sim.paket){ fall.position.set(sim.paket.x + Math.sin(tid * 1.4) * .5, sim.paket.y, 4.4); fall.rotation.set(0, tid * .5, Math.sin(tid * 1.4) * .16); fGlod.material.opacity = .4 + .2 * Math.sin(tid * 6); } }
+      if (sim){ ritaOrmar(sim, tid); ritaKatt(sim.katt, tid); fall.visible = !!sim.paket && !sim.slut; if (sim.paket){ { const g = Math.max(.6, halv - .95); fall.position.set(Math.max(-g, Math.min(g, sim.paket.x + Math.sin(tid * 1.4) * .5)), sim.paket.y, 4.4); } fall.rotation.set(0, tid * .5, Math.sin(tid * 1.4) * .16); fGlod.material.opacity = .4 + .2 * Math.sin(tid * 6); } }
       else { kulI.forEach(I => I.count = 0); isI.count = 0; katt.visible = kSkugga.visible = varn.visible = fall.visible = ring.visible = false; svansar.forEach(s => s.visible = false); }
       for (const h of huvuden) if (h.userData.fall){ const v = h.userData.fall; v.y -= 12 * dt; h.position.addScaledVector(v, dt); const r = 3 * dt; h.position.x *= 1 + r * .25; h.position.z *= 1 + r * .25; h.rotateX(5 * dt); if (h.position.y < .5){ h.position.y = .5; v.y = Math.abs(v.y) * .5; } }
-      kamera(tid, dt, o.zoom); if (sim) { ritaKast(sim, dt); } ritaHand(sim || { nu:{ f:0 }, nasta:{ f:0 } }, tid, dt, !!o.hand); rorBitar(dt);
+      kamera(tid, dt, o.zoom, o.nara && sim && liten() ? narbild(sim) : null); if (sim) { ritaKast(sim, dt); } ritaHand(sim || { nu:{ f:0 }, nasta:{ f:0 } }, tid, dt, !!o.hand, o.utanNasta); rorBitar(dt);
       const radd = o.fara || 0; stjarna.rotation.y = Math.sin(tid * (1 + radd * 14)) * (radd > .5 ? .12 : .25); stjarna.position.x = radd > .6 ? (Math.random() - .5) * .07 * radd : 0; smun.rotation.z = radd > .45 ? 0 : Math.PI; smun.position.y = radd > .45 ? -.2 : -.12; sOgon.forEach(e => e.scale.y = tid % 4 < .12 ? .2 : 1.3 + radd * .35); sGlod.material.opacity = .6 + .12 * Math.sin(tid * 2);
       const cf = lampG.attributes.color; lampor.forEach((l, i) => { l.pa += (l.mal - l.pa) * Math.min(1, dt * 5); const b = l.pa * (.75 + .25 * Math.sin(tid * 2.2 + i * 1.7)), c = LF[l.f]; cf.setXYZ(i, c.r*b, c.g*b, c.b*b); tc.set('#31463a').lerp(c, l.pa); if (l.pa > .5) tc.lerp(vitC, .12); lampM.setColorAt(i, tc); }); cf.needsUpdate = true; lampM.instanceColor.needsUpdate = true;
       const fl = .85 + .15 * Math.sin(tid * 11) * Math.sin(tid * 7.3); brasljus.intensity = 60 * fl; eldglod.material.opacity = .6 * fl; eldar.forEach((e, i) => { e.scale.set(1, .75 + .35 * Math.sin(tid * (8 + i) + i * 2), 1); e.rotation.z = Math.sin(tid * 5 + i) * .12; }); lagor.forEach((l, i) => l.material.opacity = .7 + .12 * Math.sin(tid * 9 + i * 2));
