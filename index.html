@@ -272,7 +272,6 @@ const GAMES = [
   {id:'cityguess', name:'CityGuess', desc:'Gissa staden bakom det berömda landmärket.', cats:['geo'], emo:'🗼', c1:'#13a89e', c2:'#4f7cff', b:[], date:'2026-03-29'},
   {id:'planetarium', name:'Planetarium', desc:'Klicka på planeterna och lär dig vad de heter.', cats:['kreativ','barn'], img:1, b:[], date:'2026-04-04'},
   {id:'particles', name:'Particles', desc:'Rita partikelströmmar med fingret eller musen.', cats:['kreativ'], img:1, b:[], date:'2026-03-30'},
-  {id:'dawnrift', name:'Dawnrift', desc:'Äventyr i 3D med svärd, pilbåge, uppdrag och en by att utforska.', cats:['action'], img:1, b:['d3'], date:'2026-06-17'},
   {id:'helicopter', name:'Helikoptern', desc:'Flyg räddningshelikopter! Sex uppdrag med fjällräddning, skogsbrand och nattflygning.', cats:['action','nytt'], img:1, b:['new','d3'], date:'2026-12-21'},
   {id:'office-space', name:'Office Space', desc:'Gå runt och utforska en kontorsvåning i 3D.', cats:['kreativ'], img:1, b:['d3'], date:'2026-07-26'},
 ];
@@ -306,7 +305,7 @@ const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-
 const arFler = g => g.b.includes('mp');
 // Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
 const STORA = ['frosjon','pulkabacken','glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
-  'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','dawnrift','helicopter','office-space','planetarium'];
+  'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','helicopter','office-space','planetarium'];
 const HERO = (() => {
   let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}
   const val = STORA.filter(id => id !== senast && GAMES.some(g => g.id === id && g.img && !arFler(g)));
