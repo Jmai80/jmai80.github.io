@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141c2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pulkabacken</title>
+<meta name="description" content="Åk pulka eller kälke från Tallgatan ner till Torggatan i Gnesta, i låg decembersol. Hinn ner före Sixten!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Pulkabacken" data-knapp="nej" defer></script>
+</head>
+<body class="laddar">
+<canvas id="duk" aria-label="Pulkabacken i Gnesta"></canvas>
+<div id="ladd"><b>Pulkabacken</b><i><u id="stapel"></u></i><span id="laddtxt">Det snöar över Gnesta …</span></div>
+
+<main id="meny">
+  <header><h1>Pulkabacken</h1><p>Från Tallgatan till Torggatan. Hinn ner före Sixten!</p></header>
+  <section>
+    <div id="don" role="radiogroup" aria-label="Välj åkdon"></div>
+    <p id="dontxt"></p>
+    <nav><button id="ak">Åk!</button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav>
+    <p id="styr"></p>
+  </section>
+  <p id="bast"></p>
+</main>
+
+<div id="hud">
+  <div id="tid"><b>0,0</b><span></span></div>
+  <div id="fart"><b>0</b><small>km/h</small></div>
+  <div id="poang"><i id="gg"></i><b>0</b></div>
+  <svg id="karta" viewBox="0 0 100 300" aria-hidden="true"><path class="k"/><path class="b"/><circle class="s" r="5"/><circle class="j" r="6.5"/></svg>
+  <div id="pop"><b></b><span></span></div>
+  <button id="paus" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="sladd">Sladda</button>
+</div>
+<section id="ruta" aria-live="polite"><h2></h2><p id="rtxt"></p><dl id="summa"></dl><nav><button id="ja"></button><button id="nej">Byt åkdon</button></nav></section>
+<script src="spel.js?1"></script>
+</body>
+</html>
