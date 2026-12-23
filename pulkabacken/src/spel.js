@@ -17,15 +17,15 @@ const tal = t => t.toFixed(1).replace('.', ',');
 let R; try { R = new T.WebGLRenderer({ canvas:$('duk'), antialias:false, powerPreference:'high-performance', stencil:false }); } catch (e) { $('laddtxt').textContent = 'Spelet behöver 3D-grafik (WebGL), och den verkar vara avstängd här.'; throw e; }
 R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.info.autoReset = false;
 const S = new T.Scene(), kam = new T.PerspectiveCamera(60, 1, .15, 4000); S.fog = new T.Fog(0xffffff, 1, 2);
-const efter = new Efter(R, 4); let kval = 1;
-const sol = new T.DirectionalLight(new T.Color(1, .66, .36), 8.4); S.add(sol, sol.target); sol.castShadow = true; sol.shadow.mapSize.set(tum ? 2048 : 4096, tum ? 1024 : 2048); Object.assign(sol.shadow.camera, { left:-66, right:66, top:30, bottom:-20, near:1, far:420 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .035; sol.shadow.radius = 1.1;
+const efter = new Efter(R, 2); let kval = 1;
+const sol = new T.DirectionalLight(new T.Color(1, .66, .36), 8.4); S.add(sol, sol.target); sol.castShadow = true; sol.shadow.mapSize.set(tum ? 1536 : 3072, tum ? 1024 : 1536); Object.assign(sol.shadow.camera, { left:-66, right:66, top:30, bottom:-20, near:1, far:420 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .035; sol.shadow.radius = 1.1;
 const V3 = T.Vector3, UPP = new V3(0, 1, 0), v1 = new V3(), v2 = new V3(), v3 = new V3(), m4 = new T.Matrix4(), q4 = new T.Quaternion(), q5 = new T.Quaternion();
 let P, trad, saker, FG, FL, spelare, rival, lage = 'laddar', tid = 0, loppTid = 0, poang = 0, visP = 0, ggr = 1, ggrT = 0, nedr = 0, ackum = 0, slutT = 0, sladdP = 0, morka = 0, toppfart = 0, lopp = 0, epaD = 0, epaOfs = 0, epaKlar = 0, vagpunkt = -1, malTid = 0;
 
 const vila = () => new Promise(r => setTimeout(r, 0)), stapel = f => { $('stapel').style.width = f * 100 + '%'; };
 /* ---------- ekipage: åkdon + figur ---------- */
 class Ekipage {
-  constructor(klad, don, farg, skala){ this.g = new T.Group(); S.add(this.g); this.fig = new Figur(FG, FL, KLADER[klad]); this.fig.fig = 1; S.add(this.fig.rot); this.skala = skala; this.fig.rot.scale.setScalar(skala); for (const m of this.fig.m) m.castShadow = m.receiveShadow = true; this.farg = farg; this.byt(don); this.vit = 0; this.luta = 0; this.fl = new V3(); this.fp = new V3(); this.spar = new Spar(); this.fas = Math.random() * 6; }
+  constructor(klad, don, farg, skala){ this.g = new T.Group(); S.add(this.g); this.fig = new Figur(FG, FL, KLADER[klad]); this.fig.fig = 1; S.add(this.fig.rot); this.skala = skala; this.fig.rot.scale.setScalar(skala); for (const m of this.fig.m) m.castShadow = m.receiveShadow = true; this.fig.m[0].castShadow = false; this.skugg = new T.SkinnedMesh(FL, new T.MeshBasicMaterial({ colorWrite:false, depthWrite:false })); this.skugg.bind(this.fig.m[0].skeleton, new T.Matrix4()); this.skugg.castShadow = true; this.skugg.frustumCulled = false; this.fig.rot.add(this.skugg); this.farg = farg; this.byt(don); this.vit = 0; this.luta = 0; this.fl = new V3(); this.fp = new V3(); this.spar = new Spar(); this.fas = Math.random() * 6; }
   byt(don){ if (this.don) this.g.remove(this.don); this.typ = don; this.don = akdon(don, this.farg); this.g.add(this.don); }
   bas(a){ v1.set(...a.n); v2.set(Math.sin(a.gir), 0, Math.cos(a.gir)); v2.addScaledVector(v1, -v2.dot(v1)).normalize(); v3.crossVectors(v1, v2); m4.makeBasis(v3, v1, v2); q4.setFromRotationMatrix(m4); }
   rita(a, dt, huk, jubel){
@@ -64,7 +64,7 @@ class Barn { constructor(b, i){ Object.assign(this, b); this.fig = new Figur(FG,
     const a = spelare.a, v = a.fart; if (this.gar && !this.radd && v > 6 && !a.vurpa && this.s > a.s && this.s - a.s < v*.62 + 1.5 && Math.abs(this.d - a.d) < 1.9){ this.radd = 1; this.hopp = .55; this.hd = (this.d >= a.d ? 1 : -1) * 2.7; givet('Oj! Se upp!', 40); }
     if (this.hopp > 0){ this.hopp -= dt; this.d += this.hd * dt / .55; } const p = varld(this.s, this.d), y = hojd(p.x, p.z, this.s, this.d), F = this.fig, h = this.hopp > 0 ? Math.sin((1 - this.hopp/.55)*Math.PI)*.7 : 0, g = Math.atan2(p.m.tx, p.m.tz); F.rot.position.set(p.x, y + h, p.z);
     if (this.gar){ F.mot(this.hopp > 0 ? POSE.jubel(tid) : { ...POSE.spring(tid*4.4 + this.fas, .35), ah:[.75, 0, .2], fh:.15 }, Math.min(1, dt*12)); F.rot.rotation.set(0, g + Math.PI, 0); const s2 = this.s + 1.75*this.sk, q = varld(s2, this.d - .1), y2 = hojd(q.x, q.z, s2, this.d - .1); this.pulka.position.set(q.x, y2 + .02, q.z); this.pulka.rotation.set(Math.atan2(y - y2, 1.7)*-1, g + Math.PI, 0, 'YXZ'); }
-    else { const na = a.s > this.s - 45; F.mot(na ? (this.fas % 2 < 1 ? POSE.jubel(tid + this.fas) : POSE.vink(tid + this.fas)) : POSE.star(tid + this.fas), Math.min(1, dt*8)); F.rot.rotation.set(0, Math.atan2(a.x - p.x, a.z - p.z), 0); } F.klar(A < 14 ? 6 : 30); } }
+    else { const na = a.s > this.s - 45; F.mot(na ? (this.fas % 2 < 1 ? POSE.jubel(tid + this.fas) : POSE.vink(tid + this.fas)) : POSE.star(tid + this.fas), Math.min(1, dt*8)); F.rot.rotation.set(0, Math.atan2(a.x - p.x, a.z - p.z), 0); } F.klar(A < 7 ? 6 : 30); const nara = A < 45; for (const m of F.m) m.castShadow = nara; } }
 let barn = [];
 
 /* ---------- poäng ---------- */
