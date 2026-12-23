@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2c5b78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Årtag</title>
+<meta name="description" content="Kapprodd på Frösjön en ljus sommarnatt. Ro i takt med en tumme, plocka sju sorters blommor och hinn fram till dansen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Årtag" data-knapp="nej" defer></script>
+</head>
+<body class="laddar">
+<canvas id="duk" aria-label="Frösjön en sommarnatt"></canvas>
+<div id="ladd"><b>Årtag</b><i><u id="stapel"></u></i><span id="laddtxt">Öser ur ekan …</span></div>
+<main id="meny">
+  <header><h1>Årtag</h1><p>Kapprodd till dansen, en ljus sommarnatt på Frösjön.</p></header>
+  <section><ol id="lar"></ol><nav><button id="ak">Ro iväg</button><button id="ljud"></button><a href="https://jmai80.github.io/">Alla spel</a></nav></section>
+  <p id="bast"></p>
+</main>
+<div id="hud">
+  <div id="plats"><b>1</b><span></span></div>
+  <ul id="blom" aria-label="Plockade blommor"></ul>
+  <svg id="karta" aria-hidden="true"><path class="k"/><path class="b"/><g></g></svg>
+  <div id="fart"><b>0</b> km/h</div>
+  <div id="takt"></div>
+  <div id="pop"><b></b><span></span></div>
+  <p id="tips" role="status"></p>
+  <button id="paus" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="ring" aria-hidden="true"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="66"/><circle class="zon" cx="80" cy="80" r="66"/><circle class="fas" cx="80" cy="80" r="66"/><circle class="ork" cx="80" cy="80" r="50"/><path class="v" d="M8 66L-4 80l12 14"/><path class="h" d="M152 66l12 14-12 14"/></svg><b></b></div>
+</div>
+<section id="ruta" aria-live="polite"><h2></h2><p id="rtxt"></p><dl id="summa"></dl><nav><button id="ja"></button><button id="nej">Till bryggan</button></nav></section>
+<script src="spel.js?1"></script>
+</body>
+</html>
