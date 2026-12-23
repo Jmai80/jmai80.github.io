@@ -27,9 +27,9 @@ export async function byggIs(R, scen, brusT, vila){
       .replace('#include <opaque_fragment>', `{
         vec3 v=vW-cameraPosition;float dist=length(v);vec3 V=-v/dist;float nv=max(V.y,.012);vec2 wob=(b2.rg-.5)*.035+(b1.rg-.5)*.02;vec3 rf=refract(-V,normalize(vec3(wob.x,1.,wob.y)),.763);vec2 of=rf.xz/max(-rf.y,.2);
         float nara=smoothstep(130.,12.,dist),tu=K.g*inne,ku=0.,ku2=0.,bu=0.;
-        for(int i=0;i<14;i++){float d=float(i)*.034;vec2 q=vW.xz+of*d+(texture2D(brusT,vW.xz*.05+d*.8).rg-.5)*.018*float(i);ku+=texture2D(sp,q*.0235).r*exp(-d*4.2)*(i==0?3.4:.85);}
-        for(int i=0;i<5;i++){float d=.02+float(i)*.035;ku2+=texture2D(sp,(vW.xz+of*d)*.031+.3).g*exp(-d*7.)*(i==0?1.6:1.);}
-        for(int i=0;i<4;i++){float d=.05+float(i)*.085;vec4 q=texture2D(sp,(vW.xz+of*d)*.115+float(i)*.27);bu+=q.a*exp(-d*3.4)*(.5+.5*tu);}
+        vec2 dr=(texture2D(brusT,vW.xz*.05).rg-.5)*.030;for(int i=0;i<9;i++){float d=(float(i)+(i>0?b3.a*.8-.4:0.))*.054;vec2 q=vW.xz+of*d+dr*float(i);ku+=texture2D(sp,q*.0235).r*exp(-d*4.2)*(i==0?3.4:1.30);}
+        for(int i=0;i<3;i++){float d=.02+float(i)*.055;ku2+=texture2D(sp,(vW.xz+of*d)*.031+.3).g*exp(-d*7.)*(i==0?2.:1.45);}
+        for(int i=0;i<3;i++){float d=.05+float(i)*.11;vec4 q=texture2D(sp,(vW.xz+of*d)*.115+float(i)*.27);bu+=q.a*exp(-d*3.4)*(.5+.5*tu);}
         float rep=texture2D(sp,vW.xz*.09).b*.5+texture2D(sp,vW.zx*.21+.4).b*.35;float rim=smoothstep(.46,.74,b1.b*.62+b2.b*.42)*(1.-tu);
         float up=smoothstep(.42,.74,dag);vec3 S=solr(dag);vec3 am=mix(vec3(.030,.052,.115),vec3(.21,.28,.40),dag),sk=vec3(1.,.50,.22)*up*(.35+1.3*pow(max(dot(-V,S),0.),5.))+vec3(.34,.10,.06)*smoothstep(.1,.5,dag)*(1.-up)*(.3+pow(max(dot(-V,S),0.),3.));
         vec3 l=vW-lp;float ld=length(l);float lam=ls*smoothstep(.80,.97,dot(l/ld,lr))*14./(6.+ld*ld*.62);vec3 lj=am+sk+vec3(1.,.90,.72)*lam*1.5;
