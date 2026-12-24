@@ -6,7 +6,7 @@ import { malaMark, malaRor } from './mark.js';
 import { malaDekor, bakgrund } from './scen.js';
 import { ART } from './fiender.js';
 import { angaPa } from './sim.js';
-import { text } from './typsnitt.js';
+import { text, textbredd } from './typsnitt.js';
 
 /* ---------- figurer i alla färger ---------- */
 const KLADSEL = {
@@ -298,8 +298,11 @@ export function ritaVarld(g, W, part, f, doris) {
   if (R.stig) { const y = Math.round(R.stig - ky); if (y < VH) for (let cx = Math.floor(kx / 16); cx <= Math.floor((kx + VB) / 16); cx++) { grotruta(g, cx * 16 - kx, y - 4, cx * 16, true, f); g.fillStyle = '#d9c59c'; g.fillRect(cx * 16 - kx, y + 10, 16, VH); } }
   part.rita(g, kx, ky, false);
   vader(g, W, d, kx, ky, f);
-  // skyltar
-  if (p.lage === 'spel') for (const s of d.skyltar) if (Math.abs(p.x + 6 - s.x * 16 - 8) < 34 && Math.abs(p.y + p.h - s.y * 16) < 60 && W.skylttext) { const t = W.skylttext(s.text), x = Math.max(60, Math.min(VB - 60, s.x * 16 + 8 - kx)), y = s.y * 16 - 50 - ky; let b = 0; for (const r of t) b = Math.max(b, r.length); const w = Math.max(...t.map(r => r.length * 5)) + 18, h = t.length * 11 + 9; g.fillStyle = PAL.k; g.fillRect(x - w / 2 - 1, y - h, w + 2, h + 2); g.fillStyle = '#fff6dc'; g.fillRect(x - w / 2, y - h + 1, w, h); g.fillStyle = PAL.k; g.fillRect(x - 3, y + 2, 7, 1); g.fillStyle = '#fff6dc'; g.fillRect(x - 3, y + 1, 7, 1); g.fillRect(x - 2, y + 2, 5, 2); g.fillRect(x - 1, y + 4, 3, 2); t.forEach((r, i) => text(g, r, x, y - h + 7 + i * 11, PAL.k, { kant: '', lage: 'm' })); }
+  // skyltarnas text visas högt upp, så att den aldrig skymmer Morris
+  if (p.lage === 'spel') for (const q of d.skyltar) if (Math.abs(p.x + 6 - q.x * 16 - 8) < 38 && Math.abs(p.y + p.h - q.y * 16) < 90 && W.skylttext) {
+    const t = W.skylttext(q.text), w = Math.max(...t.map(r => textbredd(r))) + 18, h = t.length * 12 + 8, x = Math.max(w / 2 + 8, Math.min(VB - w / 2 - 8, q.x * 16 + 8 - kx)), y = 36;
+    g.fillStyle = PAL.k; g.fillRect(Math.round(x - w / 2) - 1, y - 1, w + 2, h + 2); g.fillStyle = '#fff6dc'; g.fillRect(Math.round(x - w / 2), y, w, h); t.forEach((r, i) => text(g, r, x, y + 7 + i * 12, PAL.k, { kant: '', lage: 'm' }));
+  }
 }
 function ritaBand(g, R, kx, ky, f) { const x0 = Math.max(0, Math.floor(kx / 16)), x1 = Math.min(R.b - 1, Math.floor((kx + VB) / 16)); for (let cy = Math.max(0, Math.floor(ky / 16)); cy <= Math.min(R.h - 1, Math.floor((ky + VH) / 16)); cy++) for (let cx = x0; cx <= x1; cx++) { const t = R.rutor[cy * R.b + cx]; if (t === T.BAND_H || t === T.BAND_V) { const x = cx * 16 - kx, y = cy * 16 - ky, o = Math.floor(f * .75) % 8, r = t === T.BAND_H ? 1 : -1; g.fillStyle = PAL.k; g.fillRect(x, y, 16, 9); g.fillStyle = '#5a6679'; g.fillRect(x, y + 1, 16, 3); g.fillStyle = '#8f9cab'; g.fillRect(x, y + 1, 16, 1); g.fillStyle = PAL.y; for (let k = -8; k < 24; k += 8) { const a = x + k + (r > 0 ? o : 8 - o); for (let j = 0; j < 3; j++) { const b = a + (r > 0 ? j : -j); if (b >= x && b < x + 15) g.fillRect(b, y + 1 + j, 2, 1); } } g.fillStyle = '#5a6679'; g.fillRect(x + 1, y + 5, 6, 3); g.fillRect(x + 9, y + 5, 6, 3); g.fillStyle = PAL.k; const q = (f >> 3) & 1; g.fillRect(x + 3 + q, y + 6, 1, 1); g.fillRect(x + 11 + q, y + 6, 1, 1); } } }
 
