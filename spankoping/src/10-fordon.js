@@ -1,0 +1,118 @@
+/* ---------- Fordon ---------- */
+const fordon=[];
+const hjul=(r,w,c='#c23b2c')=>{const b=new Bygg();b.push(-w/2,0,0,0,0,-PI/2);b.svarv(0,0,0,[[0,.02],[r*.52,.02],[r*.56,0],[r*.94,0],[r,w*.18],[r,w*.82],[r*.94,w],[r*.56,w],[r*.52,w-.02],[0,w-.02]],[c,c,'#2b2b2e','#2b2b2e','#2b2b2e','#2b2b2e','#2b2b2e',c,c],{seg:18,p:0});b.svarv(0,-.015,0,[[0,0],[r*.16,0],[r*.16,w+.03],[0,w+.03]],'#d9b27c',{seg:10,p:3});b.pop();return b.geo()};
+const triangel=(b,x,y,z,ry,s=.42)=>{b.push(x,y,z,ry);const T=(k,d,c)=>{const P=[[-k,-k*.58],[k,-k*.58],[0,k*1.15]];b.yta(P.map(([a,h])=>[a,h,d]),c,10)};T(s,0,'#c8102e');T(s*.66,.012,'#ff8a1f');b.pop()};
+const ratt=(b,x,y,z,r=.2)=>{b.push(x,y,z,0,-.95);b.svarv(0,0,0,[[r-.03,0],[r,0],[r,.035],[r-.03,.035],[r-.03,0]],MÖRK,{seg:14,p:10});b.cyl(0,-.35,0,.025,.36,MÖRK,{seg:6,f:0,p:10});b.pop()};
+const EPAFÄRG=['#c23b2c','#2f7fb5','#e8b84c','#3f7d5a','#22201f','#df8fa4','#f3eee2','#7a4fa0'];
+// L längd, B bredd, v toppfart, sits, hjul [x,z,radie,bredd,styr], klossar för kollision [z,halvlängd,halvbredd,höjd]
+const FT={
+  epa:{namn:'EPA-traktorn',L:4.4,B:1.95,m:600,v:17.5,acc:8.5,back:6,sv:1.75,grepp:7,sits:[-.36,.78,-.05],kam:10.4,motor:[52,1],hj:[[.92,1.38,.42,.3,1],[-.92,1.38,.42,.3,1],[.95,-1.3,.5,.36,0],[-.95,-1.3,.5,.36,0]],kl:[[0,2.25,.98,1.05],[.05,.62,.95,2.02]],
+    rita(b,c){b.box(0,.48,0,1.5,.26,4.2,MÖRK,{f:.04,p:10});b.box(0,.62,1.5,1.62,.62,1.35,c,{f:.14});b.box(0,.7,2.17,1.34,.36,.1,'#c9cfd1',{f:.03,p:10});for(let i=-3;i<=3;i++)b.box(i*.17,.74,2.22,.05,.28,.04,MÖRK,{f:0,p:10});for(const s of[-1,1]){b.push(s*.64,.98,2.12,0,PI/2);b.cyl(0,0,0,.17,.14,'#fff3cf',{seg:12,p:13});b.pop();b.box(s*.88,.86,1.38,.24,.2,1.12,c,{f:.08});b.box(s*.9,.9,-1.3,.3,.2,1.25,c,{f:.08})}
+      b.box(0,.62,.05,1.74,.5,1.35,c,{f:.08});b.box(0,1.1,-.62,1.7,.9,.09,c,{f:.03});for(const s of[-1,1]){b.box(s*.8,1.1,.66,.09,.88,.09,c,{f:0});b.box(s*.8,1.1,-.58,.09,.88,.09,c,{f:0})}b.box(0,1.96,.03,1.82,.12,1.5,c,{f:.05});b.push(0,1.12,.7,0,-.12);b.box(0,0,0,1.5,.78,.03,'#a9d4e6',{p:7,f:0});b.pop();b.box(0,1.08,-.4,1.4,.16,.5,'#7a4a2c',{p:0});b.box(0,1.16,-.56,1.4,.55,.13,'#7a4a2c');ratt(b,-.36,1.36,.42);
+      b.box(0,.78,-1.42,1.72,.1,1.62,'#d3a873',{p:4});for(const s of[-1,1])b.box(s*.84,.86,-1.42,.07,.32,1.62,c,{f:.02});b.box(0,.86,-2.22,1.74,.32,.07,c,{f:.02});b.box(0,.86,-.66,1.72,.42,.07,c,{f:.02});triangel(b,0,.93,-2.27,PI,.34);b.push(.7,2.08,-.2);b.cyl(0,0,0,.02,1.1,MÖRK,{seg:5,f:0,p:10});b.boll(0,1.15,0,.09,'#e8b84c',{seg:7,ring:5});b.pop();
+      b.push(-.72,.5,-2.1,0,-PI/2+.15);b.cyl(0,0,0,.07,.5,'#c9cfd1',{seg:8,p:10});b.pop();b.box(0,.4,2.28,1.8,.16,.16,'#c9cfd1',{f:.04,p:10});for(const s of[-1,1])b.box(s*.7,.66,-2.27,.22,.13,.05,'#c8261c',{f:0,p:13})}},
+  flak:{namn:'Flakmoppen',L:2.7,B:1.25,m:180,v:13,acc:7,back:4,sv:2.35,grepp:7,sits:[0,.62,-.62],grepp2:1,kam:8.4,motor:[88,.7],hj:[[.52,.82,.3,.14,1],[-.52,.82,.3,.14,1],[0,-.98,.32,.15,0]],kl:[[0,1.35,.62,.9]],
+    rita(b){b.box(0,.42,.82,1.22,.1,1.2,'#d3a873',{p:4});for(const s of[-1,1])b.box(s*.58,.5,.82,.06,.3,1.2,'#3f7d5a',{f:.02});b.box(0,.5,1.4,1.22,.3,.06,'#3f7d5a',{f:.02});b.box(0,.5,.24,1.22,.36,.06,'#3f7d5a',{f:.02});b.box(0,.36,-.3,.14,.12,1.5,'#3f7d5a',{f:.02});b.box(0,.42,-.5,.36,.34,.62,'#3f7d5a',{f:.09});b.box(0,.74,-.66,.32,.12,.6,'#4a3428',{f:.05});b.box(0,.42,.12,.08,.78,.08,MÖRK,{f:0,p:10});b.box(0,1.17,.1,.82,.06,.06,MÖRK,{f:0,p:10});for(const s of[-1,1])b.box(s*.38,1.15,.06,.16,.09,.09,'#c23b2c',{f:.02});b.push(0,1.0,.26,0,PI/2);b.cyl(0,-.05,0,.13,.14,'#fff3cf',{seg:12,p:13});b.pop();b.box(0,.6,-1.25,.4,.05,.4,'#3f7d5a',{f:.02});triangel(b,0,.82,-1.42,PI,.22)}},
+  klippare:{namn:'Åkgräsklipparen',L:2.4,B:1.5,m:220,v:7.8,acc:9,back:4.5,sv:4.4,grepp:12,sits:[0,.72,-.52],kam:8.6,motor:[70,.8],hj:[[.52,.72,.25,.2,1],[-.52,.72,.25,.2,1],[.6,-.62,.34,.26,0],[-.6,-.62,.34,.26,0]],kl:[[0,1.2,.7,.85]],
+    rita(b){b.box(0,.24,.05,2.1,.16,1.15,'#e8b84c',{f:.06});b.box(0,.36,0,.8,.18,1.9,MÖRK,{f:.04,p:10});b.box(0,.48,.72,.78,.48,.85,'#c23b2c',{f:.14});b.box(0,.62,1.16,.6,.22,.06,'#fff3cf',{f:.02,p:13});b.box(0,.5,-.62,.7,.16,.6,'#c23b2c',{f:.05});b.box(0,.64,-.56,.5,.12,.46,'#22201f',{f:.05});b.box(0,.7,-.82,.5,.42,.11,'#22201f',{f:.04});ratt(b,0,1.02,.02,.17);b.box(0,.35,-1.05,1,.6,.42,'#3f7d5a',{f:.08})}},
+  traktor:{namn:'Traktorn',L:3.9,B:2.1,m:900,v:11,acc:5.5,back:5,sv:1.7,grepp:10,sits:[0,1.12,-.72],kam:10.6,motor:[36,1.2],hj:[[.72,1.25,.46,.28,1],[-.72,1.25,.46,.28,1],[.95,-.82,.95,.46,0],[-.95,-.82,.95,.46,0]],kl:[[0,1.95,.95,1.35]],
+    rita(b){b.box(0,.55,.2,.7,.4,3.2,MÖRK,{f:.05,p:10});b.box(0,.85,.95,.95,.72,1.75,'#3f7d5a',{f:.14});b.box(0,.92,1.84,.8,.52,.06,'#e8b84c',{f:.02});for(const s of[-1,1]){b.push(s*.3,1.28,1.86,0,PI/2);b.cyl(0,0,0,.13,.08,'#fff3cf',{seg:10,p:13});b.pop();b.box(s*.92,1.72,-.82,.5,.1,1.3,'#3f7d5a',{f:.04})}b.cyl(.28,1.5,.95,.065,.95,MÖRK,{seg:8,p:10});b.box(0,.95,-.6,.95,.16,1.05,'#3f7d5a',{f:.04});b.box(0,1.08,-.78,.6,.12,.5,'#e8b84c',{f:.04});b.box(0,1.16,-1.04,.6,.42,.1,'#e8b84c',{f:.04});ratt(b,0,1.5,-.2,.22);triangel(b,0,1.1,-1.2,PI,.3);b.box(0,.5,-1.45,.16,.14,.5,MÖRK,{f:0,p:10})}},
+  eka:{namn:'Ekan',båt:true,L:3.6,B:1.5,m:200,v:6.8,acc:4,back:3,sv:1.35,grepp:1.6,sits:[0,.1,-.15],kam:9.5,motor:null,hj:[],kl:[[0,1.75,.72,.28]],
+    rita(b,c='#2f7fb5'){const S=[[-1.75,.52,.42],[-1.1,.68,.36],[0,.74,.34],[1,.6,.38],[1.55,.32,.48],[1.95,.03,.6]];for(let i=0;i<S.length-1;i++){const[z0,w0,h0]=S[i],[z1,w1,h1]=S[i+1],k=.62,y=-.34;for(const s of[-1,1]){const A=[s*w0,h0,z0],B2=[s*w1,h1,z1],C=[s*w1*k,y+i*.02,z1],D2=[s*w0*k,y+i*.02,z0];const Q=s>0?[D2,C,B2,A]:[A,B2,C,D2];b.yta(Q.slice().reverse(),i%2?c:c,4);b.yta(Q,'#d9b27c',4);b.push(s*(w0+w1)/2,(h0+h1)/2,(z0+z1)/2,atan2((w1-w0)*s,z1-z0),-atan2(h1-h0,z1-z0));b.box(0,-.04,0,.09,.1,hypot(z1-z0,w1-w0,h1-h0)+.03,VIT,{f:.02});b.pop()}b.yta([[-w0*k,y+.04,z0],[-w1*k,y+.05,z1],[w1*k,y+.05,z1],[w0*k,y+.04,z0]],'#c98f55',4);b.yta([[w0*k,y,z0],[w1*k,y,z1],[-w1*k,y,z1],[-w0*k,y,z0]],c,4)}
+      b.yta([[-.52,.42,-1.75],[-.32,-.34,-1.75],[.32,-.34,-1.75],[.52,.42,-1.75]],c,4);b.yta([[.52,.42,-1.74],[.32,-.34,-1.74],[-.32,-.34,-1.74],[-.52,.42,-1.74]],'#d9b27c',4);b.yta([[-.36,.0,-1.74],[.36,.0,-1.74],[.5,.0,-1.1],[.55,.0,0],[.45,.0,1],[.24,.02,1.55],[.02,.04,1.9],[-.02,.04,1.9],[-.24,.02,1.55],[-.45,.0,1],[-.55,.0,0],[-.5,.0,-1.1]].reverse(),'#c98f55',4);for(const z of[-1.2,-.2,.9])b.box(0,.12,z,1.22-abs(z)*.12,.07,.3,'#d9b27c',{p:3,f:.02})}},
+};
+class Fordon{
+  constructor(scen,typ,x,z,r,o={}){this.typ=typ;const T=this.T=FT[typ];Object.assign(this,{x,z,r,y:0,vx:0,vz:0,vy:0,vf:0,nick:0,roll:0,styr:0,mark:true,klättra:0,hem:[x,z,r],vf0:0,gas:0,luftT:0,fjä:0,fjv:0,rl:0,rlv:0,ro:0,färg:o.färg||EPAFÄRG[0],förare:null},o);
+    this.g=new THREE.Group();this.g.rotation.order='YXZ';this.kaross=null;this.måla(this.färg);this.hj=T.hj.map(([hx,hz,hr,hw,s])=>{const p=new THREE.Group(),m=new THREE.Mesh(hjul(hr,hw,typ==='traktor'?'#e8b84c':typ==='epa'?'#f3eee2':'#c23b2c'),trä);m.castShadow=true;p.add(m);p.position.set(hx,hr,hz);p.rotation.order='YXZ';this.g.add(p);return{p,m,r:hr,s}});
+    if(T.båt)this.åror=[-1,1].map(s=>{const b=new Bygg();b.push(0,0,0,0,0,PI/2*s*-1);b.cyl(0,-.5,0,.035,2.1,'#d9b27c',{seg:7,p:3});b.box(0,1.5,0,.05,.6,.24,'#c23b2c',{f:.01});b.pop();const m=new THREE.Mesh(b.geo(),trä);m.castShadow=true;m.position.set(s*.68,.42,.2);m.rotation.order='YZX';this.g.add(m);return m});
+    scen.add(this.g);this.kl=T.kl.map(([kz,hd,hw,h])=>{const k={x:0,z:0,rot:0,c:1,s:0,hw,hd,y0:0,y1:0,kz,h,fart:true,vx:0,vz:0,vy:0,w:0,px:0,pz:0,prot:0,fordon:this};rörliga.push(k);return k});
+    this.y=T.båt?0:golv(x,z,60,0);this.klossar();for(const k of this.kl){k.px=k.x;k.pz=k.z;k.prot=k.rot}this.visa(0)}
+  måla(c){this.färg=c;const b=new Bygg();this.T.rita(b,c);if(this.kaross){this.g.remove(this.kaross);this.kaross.geometry.dispose()}this.kaross=new THREE.Mesh(b.geo(),trä);this.kaross.castShadow=true;this.kaross.receiveShadow=true;this.g.add(this.kaross)}
+  klossar(){const s=sin(this.r),c=cos(this.r);for(const k of this.kl){k.px=k.x;k.pz=k.z;k.prot=k.rot;k.x=this.x+s*k.kz;k.z=this.z+c*k.kz;k.rot=this.r;k.c=c;k.s=s;k.y0=this.y+.12;k.y1=this.y+k.h;k.vx=this.vx;k.vz=this.vz;k.vy=0;k.w=this.w||0}}
+  steg(dt,gas,sty,broms){
+    const T=this.T,egen=this.kl[0];let s=sin(this.r),c=cos(this.r);this.gas=gas;
+    if(!this.förare&&abs(this.vx)+abs(this.vz)+abs(this.vy)<.03&&this.mark){this.vf=0;this.w=0;this.vx=this.vz=0;if(T.båt)this.guppa(dt);this.klossar();return}
+    let vf=this.vx*s+this.vz*c,vs=this.vx*c-this.vz*s;this.styr=damp(this.styr,sty,9,dt);
+    const grepp=broms?1.3:T.grepp;
+    if(this.mark){const max_=gas>=0?T.v*(inp.spring&&this.förare===jag&&this.typ==='epa'?1.3:1):T.back;
+      if(gas){const m=gas*vf<-.5?2.6:1;vf+=gas*T.acc*m*dt*(gas*vf>0?max(0,1-abs(vf)/max_*.92):1)}else vf*=1-min(1,(T.båt?.45:.9)*dt);
+      if(broms)vf*=1-min(1,1.5*dt);if(!T.båt)vf+=sin(this.nick)*9*dt*(abs(vf)>.4||gas?1:.15);if(!this.förare)vf*=1-min(1,1.6*dt);
+      vs*=exp(-grepp*dt);const k=clamp(vf/5.5,-1,1),w=this.styr*T.sv*k*(1-.42*min(1,abs(vf)/T.v))*(broms?1.45:1);this.w=damp(this.w||0,-w,12,dt)}
+    else this.w=damp(this.w||0,-this.styr*.5,1.5,dt);
+    this.r=wrap(this.r+this.w*dt);s=sin(this.r);c=cos(this.r);this.vx=s*vf+c*vs;this.vz=c*vf-s*vs;this.vf=vf;this.vs=vs;
+    this.x+=this.vx*dt;this.z+=this.vz*dt;
+    // väggar: tre cirklar längs fordonet
+    const rad=T.B*.5;let smäll=0;const fart=hypot(this.vx,this.vz);
+    if(fart>3.6&&!T.båt)for(const o of iCell(this.x,this.z)){if(!o.loss||o.av||o.y1<this.y+.3||o.y0>this.y+2)continue;const lx=o.x-this.x,lz=o.z-this.z,fr=lx*s+lz*c,si=lx*c-lz*s,m=o.rund?0:abs(sin(this.r-o.rot))*o.hw+abs(cos(this.r-o.rot))*o.hd,n=o.rund?0:abs(cos(this.r-o.rot))*o.hw+abs(sin(this.r-o.rot))*o.hd;if(abs(fr)<T.L*.5+m+fart*dt*1.5&&abs(si)<rad+n){lossa(o.loss,this.vx*1.12,2.4+fart*.16,this.vz*1.12);const q=T.m>400?.95:.8;this.vx*=q;this.vz*=q;this.fjv+=1.2;if(this.förare===jag)skaka(.22)}}for(const o of[T.L*.5-rad,0,-T.L*.5+rad]){const p={x:this.x+s*o,z:this.z+c*o},q0=p.x,q1=p.z;egen.av=true;if(this.kl[1])this.kl[1].av=true;const h=skjut(p,rad,this.y+.1,this.y+1.3,.62);egen.av=false;if(this.kl[1])this.kl[1].av=false;
+      if(h){const dx=p.x-q0,dz=p.z-q1;this.x+=dx;this.z+=dz;this.r=wrap(this.r+clamp((dx*c-dz*s)*sign(o||1)*(o?.32:0),-.12,.12));const ok=Nk.k,rvx=this.vx-(ok.fart?ok.vx:0),rvz=this.vz-(ok.fart?ok.vz:0),vn=rvx*Nk.x+rvz*Nk.z;if(vn<0){smäll=max(smäll,-vn);this.vx-=Nk.x*vn*1.32;this.vz-=Nk.z*vn*1.32;if(ok.fordon){ok.fordon.vx+=Nk.x*vn*.7;ok.fordon.vz+=Nk.z*vn*.7;ok.fordon.mark=true}if(ok.träd!==undefined)smällTräd(ok.träd,-Nk.x,-Nk.z,-vn*.32)}}}
+    if(smäll>2.4){ljud('krock',this.x,this.y,this.z,clamp(smäll/14,.25,1));this.fjv+=smäll*.25;this.nickS=(this.nickS||0)+smäll*.02;if(this.förare===jag){skaka(smäll*.055);jag.fjädra(-this.vx*30,-this.vz*30,.05);spruta(this.x+s*T.L*.5,this.y+.6,this.z+c*T.L*.5,4+floor(smäll),{fart:3,upp:4,st:.12,c:['#e2b877',this.färg]});if(smäll>12.5&&!T.båt){const vx=this.vx,vz=this.vz;klivUr(true);jag.y=this.y+1.6;fallOmkull(s*smäll*.55,6.5,c*smäll*.55,7);ljud('duns',jag.x,jag.y,jag.z,1);statistik.luftfärder++}}}
+    if(T.båt){this.guppa(dt);const p=[1.7,-1.5];for(const o of p){const mx=this.x+s*o,mz=this.z+c*o;if(markH(mx,mz)>-.28){const n=markN(mx,mz),l=hypot(n[0],n[2])||1;const vn=(this.vx*n[0]+this.vz*n[2])/l;if(vn<0){this.vx-=n[0]/l*vn*1.3;this.vz-=n[2]/l*vn*1.3}this.x+=n[0]/l*dt*1.6;this.z+=n[2]/l*dt*1.6}}if(this.x<-W+3)this.x=-W+3;this.klossar();return}
+    // hjulen känner efter var marken är
+    const H=[];let gy=0;for(const[hx,hz]of T.hj){const wx=this.x+c*hx+s*hz,wz=this.z-s*hx+c*hz;egen.av=true;if(this.kl[1])this.kl[1].av=true;const g=golv(wx,wz,this.y+.1,.75);egen.av=false;if(this.kl[1])this.kl[1].av=false;H.push(g)}
+    const f=T.hj.map((h,i)=>[h,H[i]]),snitt=a=>a.reduce((q,[,g])=>q+g,0)/a.length,fram=snitt(f.filter(([h])=>h[1]>0)),bak=snitt(f.filter(([h])=>h[1]<0)),hö=f.filter(([h])=>h[0]>.1),vä=f.filter(([h])=>h[0]<-.1);const hb=T.hj[0][1]-T.hj[T.hj.length-1][1];
+    const nickM=-atan2(fram-bak,hb),rollM=atan2(snitt(hö)-snitt(vä),2*T.hj[0][0]);gy=max((fram*-T.hj[T.hj.length-1][1]+bak*T.hj[0][1])/hb,golv(this.x,this.z,this.y+.1,.7,egen)-.25);
+    const y0=this.y;this.vy-=21*dt;this.y+=this.vy*dt;
+    if(this.y<=gy){const kl=clamp((gy-y0)/dt,-14,13);if(!this.mark){const v=-this.vy;if(this.luftT>.55&&this.förare===jag)hoppPoäng(this.luftT);if(v>4){this.fjv-=v*.42;ljud('krock',this.x,this.y,this.z,clamp(v/26,.1,.6));spruta(this.x,gy+.1,this.z,7,{fart:3.5,upp:2,st:.12,liv:.6,c:'#e6cfa5'})}if(this.förare===jag)jag.trv-=min(8,v*.4)}this.y=gy;this.vy=lerp(max(this.vy,kl),kl,.6);this.mark=true;this.luftT=0}
+    else if(this.mark&&this.y-gy<.03+abs(vf)*dt*.5&&this.vy<2.4){this.y=gy;this.vy=min(0,(gy-y0)/dt)}
+    else{this.mark=this.y-gy<.06;if(!this.mark)this.luftT+=dt}
+    if(this.mark){this.nick=damp(this.nick,nickM,14,dt);this.roll=damp(this.roll,rollM,14,dt)}else this.nick=damp(this.nick,clamp(-this.vy*.028,-.5,.6),2,dt);
+    // sjön är djup för bilar: trä flyter, men motorn gör det inte
+    if(under(this.x,this.z)&&this.y<-.4&&Gv.k===null&&markH(this.x,this.z)<-.75){this.y=max(this.y,-1.05);if(!this.blöt){this.blöt=1;plask(this.x,this.z,1.6);if(this.förare===jag){klivUr(true);jag.y=.4;sp.vy=5;säg('Motorn gillar inte att bada. Fordonet kommer tillbaka om en stund.')}}this.vx*=.94;this.vz*=.94;this.vy=0}
+    if(this.blöt){this.blöt+=dt;if(this.blöt>5)this.hemåt()}
+    if((this.y<-8||abs(this.x)>W+150||abs(this.z)>D+130)&&this.förare!==jag)this.hemåt();
+    const ax=(vf-this.vf0)/dt;this.vf0=vf;this.fjv+=(-this.fjä*160-this.fjv*11)*dt;this.fjä=clamp(this.fjä+this.fjv*dt,-.28,.2);this.rlv+=(-this.rl*90-this.rlv*7+this.w*vf*(T.hj.length===3?-1.1:-.62)+(gas?R(-1,1)*4:0))*dt;this.rl=clamp(this.rl+this.rlv*dt,-.32,.32);this.nickS=damp((this.nickS||0)-clamp(ax,-14,14)*.0009,0,6,dt);
+    this.klossar();
+    if(this.mark&&(abs(this.vs)>3.2||broms&&abs(vf)>4)&&Math.random()<dt*24){const w=T.hj[T.hj.length-1];spruta(this.x-s*1.4,this.y+.1,this.z-c*1.4,1,{fart:1.2,upp:1.6,st:.16,liv:.7,c:'#e6cfa5',luft:2});if(Math.random()<.16)ljud('sladd',this.x,this.y,this.z,.5)}
+    const v=hypot(this.vx,this.vz);if(v>.5){väckVid(this.x,this.y,this.z,T.L);const K=T.m>400?1e6:9000;for(const o of[T.L*.4,0,-T.L*.4])kin.push({x:this.x+s*o,y:this.y+.62,z:this.z+c*o,r:T.B*.58,vx:this.vx*1.04,vy:v*.12,vz:this.vz*1.04,tak:K})}
+  }
+  guppa(dt){this.y=sin(tid*1.3+this.x)*.05+.12;this.nick=sin(tid*1.1+this.z)*.03-clamp(this.vf*.008,-.06,.06);this.rl=sin(tid*.9)*.03;this.roll=0;this.mark=true;if(this.förare&&this.gas){const a=this.ro;this.ro+=dt*4.2;if(floor(a/TAU)!==floor(this.ro/TAU)){ljud('plask',this.x,0,this.z,.35);for(const u of[-1,1])spruta(this.x+cos(this.r)*u*1.8,.05,this.z-sin(this.r)*u*1.8,3,{fart:.8,upp:2,st:.1,c:'#dff1f6'})}}}
+  hemåt(){const[x,z,r]=this.hem;Object.assign(this,{x,z,r,vx:0,vz:0,vy:0,vf:0,blöt:0,w:0,nick:0,roll:0,rl:0,fjä:0,mark:true});this.y=this.T.båt?0:golv(x,z,60,0,this.kl[0]);this.klossar();this.visa(0)}
+  visa(dt){const g=this.g;g.position.set(this.x,this.y+(this.T.båt?0:0),this.z);g.rotation.set(this.nick,this.r,this.roll);const b=this.kaross;b.position.y=this.fjä;b.rotation.set(this.nickS||0,0,this.rl);if(this.gas&&this.T.motor)b.position.y+=sin(tid*58)*.008;
+    for(const h of this.hj){h.m.rotation.x+=this.vf/h.r*dt;h.p.rotation.y=h.s?-this.styr*.5:0}
+    if(this.åror)this.åror.forEach((m,i)=>{const u=i?1:-1,a=this.förare?this.ro:0,k=this.förare?1:0;m.rotation.set(0,u*(-.1+cos(a)*.55*k),u*(-.16+sin(a)*.2*k)*-1+(k?0:u*.22))})}
+}
+const väckVid=(x,y,z,r)=>{for(const b of kroppar)if(b.sover&&!b.av&&abs(b.x-x)<r+b.R&&abs(b.z-z)<r+b.R&&abs(b.y-y)<3+b.R)b.väck()};
+function klivI(F){if(sp.bär)släppSak(0);åker=F;F.förare=jag;läge='fordon';jag.sitter=true;jag.gång=0;jag.ligg=0;sp.bas=null;kam.hand=9;ljud('dörr',F.x,F.y,F.z);if(!sett['f_'+F.typ]){sett['f_'+F.typ]=1;säg(F.T.båt?(touchLäge?'Ro med vänster tumme.':'Ro med W A S D. E för att kliva ur.'):F.typ==='epa'?(touchLäge?'Skylten där bak säger 30. Dra spaken längst ut om du inte har läst skylten.':'Skylten där bak säger 30. Håll in Skift om du inte har läst skylten.'):(touchLäge?'Vänster tumme gasar och styr.':'W gasar. Mellanslag är handbroms och H tutar.'))}}
+function klivUr(tvång){const F=åker;if(!F)return;åker=null;F.förare=null;F.gas=0;läge='gå';jag.sitter=false;jag.grepp=0;jag.basx=jag.basz=0;sp.vx=F.vx*.6;sp.vz=F.vz*.6;sp.vy=0;const s=sin(F.r),c=cos(F.r);
+  for(const[a,b]of[[F.T.B*.5+.6,0],[-F.T.B*.5-.6,0],[0,-F.T.L*.5-.7],[0,F.T.L*.5+.7]]){const x=F.x+c*a+s*b,z=F.z-s*a+c*b,p={x,z},g=golv(x,z,F.y+.7,.7);if(!tvång&&under(x,z)&&!Gv.k)continue;const y=max(g,F.T.båt?-.4:-99);if(skjut(p,.3,y,y+1.4)&&dist(p.x,p.z,x,z)>.4)continue;jag.x=p.x;jag.z=p.z;jag.y=y;break}
+  if(F.T.båt&&!tvång){let bäst=null;for(let i=0;i<24;i++){const a=i/24*TAU;for(const q of[1.4,2.2,3,3.8]){const x=F.x+sin(a)*q,z=F.z+cos(a)*q,g=golv(x,z,1.6,.4);if(g>.05&&(!bäst||q<bäst[3]))bäst=[x,g,z,q]}}if(bäst){jag.x=bäst[0];jag.y=bäst[1];jag.z=bäst[2];sp.vx=sp.vz=0}}
+  sp.mark=true;sp.fall=jag.y;sp.simmar=false;ljud('dörr',F.x,F.y,F.z)}
+function styrFordon(dt){const F=åker,lås=meny||pausad,T=F.T;if(just('E')&&!lås&&!F.låst){klivUr();nytt.delete('E');return}
+  if(just('H')||just('F')||inp.kast)tuta(F);if(just('R')&&!lås){F.vx=F.vz=0;const n=spår.nära(F.x,F.z);F.y+=1.2;F.nick=F.roll=0}
+  F.steg(dt,lås?0:inp.my,lås?0:inp.mx,inp.hoppH&&!lås&&!T.båt);if(åker!==F)return;
+  const s=sin(F.r),c=cos(F.r),[sx,sy,sz]=T.sits,f=jag;f.x=F.x+c*sx+s*sz;f.z=F.z-s*sx+c*sz;f.y=F.y+sy+F.fjä-sz*sin(F.nick);f.basx=s*sin(F.nick)+c*-sin(F.roll);f.basz=c*sin(F.nick)-s*-sin(F.roll);f.rikt=F.r;f.gång=0;f.upp=0;f.grepp=damp(f.grepp,1,10,dt);const v=F.vf;f.fjädra(-(F.vx-(F.ovx||0))/dt*.55-c*F.w*v*1.1*-1,-(F.vz-(F.ovz||0))/dt*.55+s*F.w*v*1.1*-1,dt,130,8);F.ovx=F.vx;F.ovz=F.vz;sp.vx=F.vx;sp.vz=F.vz;sp.sista=[F.x-s*4,F.z-c*4,F.r];
+  if(F.y<-6&&!sp.påBänk){sp.påBänk=true;säg('Rakt över kanten! Tumstocken är vägen upp igen.',6);statistik.ramlat++}else if(F.y>-1)sp.påBänk=false;if((abs(F.x)>W+140||abs(F.z)>D+120)&&!sp.ut){const G=F;tillbaka('Oj, där tog bänken nästan slut.');}}
+function tuta(F){ljud('tut_'+F.typ,F.x,F.y,F.z);statistik.tut++;for(const n of invånare)if(!n.f.rull&&dist(n.f.x,n.f.z,F.x,F.z)<13&&n.läge==='gå'){n.f.tr=.75;n.f.armv=9;if(Math.random()<.4)bubbla(n.f,pick(['Hallå där!','Tuta inte!','Jag hör dig!','Oj!','Fin tuta.']),2)}if(älg&&dist(älg.x,älg.z,F.x,F.z)<24)älg.rädd=2.2}
+
+/* ---------- Tåget ---------- */
+const VL=12.6,TÅGL=VL*4;
+const tåg={s:0,v:0,läge:'kör',vänta:0,öppen:0,håll:false,vagnar:[],stopp:[],nästa:0};
+const TG=RY+RT;                   // golvhöjd för hjulen
+function byggTåg(scen){
+  tåg.stopp=[{n:'Stationen',s:spår.nära(-15,-30).s,sida:1},{n:'Kyrkan',s:spår.nära(60,-165).s,sida:-1},{n:'Slottet',s:spår.nära(-100,-165).s,sida:-1}];tåg.s=tåg.stopp[0].s+TÅGL/2-VL/2;tåg.läge='står';tåg.vänta=14;
+  const bas=(b,L)=>{b.box(0,.42,0,2.3,.3,L,MÖRK,{p:10});for(const z of[-L*.34,L*.34])for(const s of[-1,1])for(const d of[-.62,.62]){b.push(s*.78,.4,z+d,0,0,PI/2);b.svarv(0,-.13,0,[[0,0],[.36,0],[.4,.04],[.4,.22],[.36,.26],[0,.26]],['#d9b27c','#d9b27c','#4a4038','#d9b27c','#d9b27c'],{seg:14,p:3});b.pop()}for(const s of[-1,1]){b.box(0,.5,s*(L/2+.16),.3,.18,.4,'#c9cfd1',{p:10,f:.03})}};
+  const V='#e9e4d8',BL='#2b62a5';
+  const vagn=(front)=>{const b=new Bygg(),L=12;bas(b,11.6);b.box(0,.72,0,2.8,2.72,L,BL,{f:.2});b.box(0,1.62,0,2.86,.92,L-.7,'#27394a',{p:7,f:.02});for(let i=0;i<8;i++){const z=-L/2+1.2+i*1.37;b.box(0,1.6,z,2.92,.98,.3,BL,{f:.02})}b.box(0,1.14,0,2.9,.14,L-.4,V,{f:.02});b.box(0,3.36,0,2.5,.22,L-.5,'#c9cfd1',{f:.09});b.box(0,3.5,1,1.4,.24,3,'#9fa8ab',{f:.05});
+    for(const z of[-3,3])for(const s of[-1,1]){b.push(s*1.44,.75,z,s*PI/2);b.box(0,0,0,2.1,2.3,.06,'#17222c',{f:0,p:10});b.pop()}
+    if(front){b.box(0,1.6,L/2-.02,2.3,1.08,.1,'#27394a',{p:7,f:.02});b.box(0,.8,L/2+.02,2.1,.32,.1,'#e8b84c',{f:.03});for(const s of[-1,1]){b.push(s*.95,1.3,L/2+.02,0,PI/2);b.cyl(0,0,0,.15,.1,'#fff3cf',{seg:12,p:13});b.pop()}b.box(0,2.82,L/2,1.5,.36,.08,'#22201f',{f:0,p:10})}return b.geo()};
+  const flak=()=>{const b=new Bygg();bas(b,11.6);b.box(0,.72,0,2.8,.3,12,'#d3a873',{p:4});for(const s of[-1,1])b.box(s*1.34,1,0,.12,.34,12,'#9c3626',{f:.02});b.box(0,1,5.94,2.8,.34,.12,'#9c3626',{f:.02});b.box(0,1,-5.94,2.8,.34,.12,'#9c3626',{f:.02});return b.geo()};
+  const G=[vagn(true),vagn(false),vagn(false),flak()];
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(G[i],trä);m.castShadow=true;m.receiveShadow=true;m.rotation.order='YXZ';scen.add(m);const k={x:0,z:0,rot:0,c:1,s:0,hw:1.42,hd:6.05,y0:TG+.3,y1:i<3?TG+3.6:TG+1.02,fart:true,vx:0,vz:0,vy:0,w:0,px:0,pz:0,prot:0,tåg:i};rörliga.push(k);const v={m,k,i,dörrar:[]};
+    if(i<3)for(const z of[-3,3])for(const s of[-1,1])for(const u of[-1,1]){const b=new Bygg();b.box(0,0,0,.07,2.26,1.04,BL,{f:.02});b.box(s*.03,.95,0,.05,.9,.7,'#27394a',{p:7,f:0});const d=new THREE.Mesh(b.geo(),trä);d.position.set(s*1.49,.77,z+u*.52);m.add(d);v.dörrar.push({d,s,z:z+u*.52,u})}
+    tåg.vagnar.push(v)}
+  // skylt i fronten
+  for(const[x,z]of[[62,-30],[-70,-30],[-154.6,-32],[154.2,-32]]){const n=spår.nära(x,z);bommar.push({x,z,s:n.s,v:0,a:0,m:[]})}
+  const b=new Bygg();b.box(0,-.3,0,.5,1.5,.5,'#c9cfd1',{p:10});const st=b.geo();const a=new Bygg();a.box(0,-.09,3.1,.12,.18,6.2,'#f0c53a',{f:.02});for(let i=0;i<4;i++)a.box(0,-.1,.8+i*1.5,.135,.2,.72,'#c8102e',{f:0});a.box(0,-.2,-.5,.3,.4,.7,'#c9cfd1',{p:10});a.boll(0,0,6.2,.1,'#ff5a3a',{seg:8,ring:5,p:13});const ag=a.geo();
+  for(const B2 of bommar){const lod=abs(B2.x)>100;for(const u of[-1,1]){const g=new THREE.Group(),x=B2.x+u*4.1*(1),z=B2.z+u*3.6;const y=markH(x,z);g.position.set(x,y,z);const s=new THREE.Mesh(st,trä),arm=new THREE.Mesh(ag,trä);s.castShadow=arm.castShadow=true;arm.position.y=1.05;arm.rotation.order='YXZ';arm.rotation.y=u>0?-PI/2:PI/2;g.add(s,arm);scen.add(g);B2.m.push(arm);stolpe(x,z,.35,y-1,y+1.2,{tunn:true})}}
+}
+const bommar=[],_o1={},_o2={};
+function uppdateraTåg(dt){
+  const T=tåg,L=spår.L,st=T.stopp[T.nästa],mål=((st.s+TÅGL/2-VL/2-T.s)%L+L)%L;
+  if(T.läge==='står'){T.v=0;T.öppen=damp(T.öppen,1,5,dt);if(!T.håll){T.vänta-=dt;if(T.vänta<=0){T.läge='stänger';T.vänta=1.4;ljud('dörrpip',T.vagnar[1].k.x,2,T.vagnar[1].k.z)}}}
+  else if(T.läge==='stänger'){T.vänta-=dt;T.öppen=max(0,T.öppen-dt*1.2);if(T.vänta<=0){T.läge='kör';T.nästa=(T.nästa+1)%T.stopp.length;ljud('vissla',T.vagnar[0].k.x,3,T.vagnar[0].k.z)}}
+  else{const vm=min(15.5,sqrt(2*3.4*max(0,mål-.02))+.12);T.v=T.v<vm?min(vm,T.v+3*dt):vm;if(mål<.12||mål>L-.4){T.läge='står';T.v=0;T.vänta=T.nästa===0?15:9;ljud('pys',T.vagnar[1].k.x,1.5,T.vagnar[1].k.z)}}
+  T.s=(T.s+T.v*dt)%L;
+  for(const v of T.vagnar){const s=T.s-v.i*VL,k=v.k;spår.at(s+3.9,_o1);spår.at(s-3.9,_o2);k.px=k.x;k.pz=k.z;k.prot=k.rot;k.x=(_o1.x+_o2.x)/2;k.z=(_o1.z+_o2.z)/2;k.rot=atan2(_o1.x-_o2.x,_o1.z-_o2.z);k.c=cos(k.rot);k.s=sin(k.rot);k.vx=(k.x-k.px)/max(dt,.001);k.vz=(k.z-k.pz)/max(dt,.001);if(hypot(k.vx,k.vz)>40)k.vx=k.vz=0;k.w=wrap(k.rot-k.prot)/max(dt,.001);if(abs(k.w)>3)k.w=0;
+    v.m.position.set(k.x,TG,k.z);v.m.rotation.set(0,k.rot,T.v>1?sin(tid*7+v.i)*.007:0);const öpp=T.stopp[T.nästa].sida;for(const d of v.dörrar)d.d.position.z=d.z+d.u*(d.s===-öpp?T.öppen*.98:0);
+    if(T.v>2){väckVid(k.x,2,k.z,7);for(const o of[5,1.7,-1.7,-5])kin.push({x:k.x+k.s*o,y:TG+1.5,z:k.z+k.c*o,r:1.55,vx:k.vx,vy:1,vz:k.vz,tak:1e7})}}
+  for(const b of bommar){const fram=((b.s-T.s)%L+L)%L,bak=((T.s-b.s)%L+L)%L,på=T.v>.3&&fram<95||bak<TÅGL+4;if(på&&!b.på)ljud('bom',b.x,2,b.z);b.på=på;b.a=damp(b.a,på?1:0,3.2,dt);if(på){b.v+=dt;if(b.v>.62){b.v=0;ljud('bom',b.x,2,b.z)}}for(const m of b.m)m.rotation.x=-(1-b.a)*1.42}}
