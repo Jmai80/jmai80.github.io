@@ -1,0 +1,41 @@
+:root{--hel:100vh;--topp:max(58px,calc(env(safe-area-inset-top) + 52px),calc((var(--hel) - 290px - 56vw) * .4));--natt:#1a1220;--kant:#4a3440;--gul:#f9cb3c;--gradde:#fff6dc;color-scheme:dark}
+@supports (height:1dvh){:root{--hel:100dvh}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--natt);color:var(--gradde);font:700 15px/1.3 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:0;display:grid;place-items:center}
+#duk{display:block;background:var(--natt)}
+#laddar{position:absolute}
+#sag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--gul);outline-offset:2px}
+#uppe{position:fixed;z-index:3;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .2s}
+#uppe a,#uppe button{min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:rgba(26,18,32,.82);border:1px solid var(--kant)}
+#uppe a:hover,#uppe button:hover{border-color:var(--gul)}
+body:not([data-scen=titel]):not([data-scen=paus]):not([data-scen=slut]) #uppe{opacity:0;pointer-events:none;visibility:hidden}
+#paus{display:none;position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:14px;background:rgba(26,18,32,.55)}
+#paus svg{width:24px;height:24px;margin:auto;display:block;stroke:var(--gradde);stroke-width:3;stroke-linecap:round}
+.pek[data-scen=spel] #paus{display:block}
+/* pekknappar */
+#pad{display:none;position:fixed;z-index:2;inset:auto 0 0 0;height:100%;pointer-events:none;touch-action:none}
+.pek[data-scen=spel] #pad{display:block}
+#pad i{pointer-events:auto;font-style:normal;display:grid;place-items:center;background:rgba(255,246,220,.17);border:2px solid rgba(255,246,220,.42);color:var(--gradde);text-shadow:0 1px 3px #000;touch-action:none}
+#pad i.nere{background:rgba(249,203,60,.6);border-color:var(--gul)}
+#pad svg{width:46%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.kors{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:74px 74px;grid-template-rows:74px 52px;gap:8px}
+.kors [data-k=v]{grid-area:1/1;border-radius:22px 12px 12px 12px}.kors [data-k=h]{grid-area:1/2;border-radius:12px 22px 12px 12px}.kors [data-k=ner]{grid-area:2/1/3/3;border-radius:12px 12px 22px 22px}.kors [data-k=ner] svg{width:26px}
+.knappar{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:178px;height:150px}
+.knappar i{position:absolute;border-radius:50%}
+.knappar [data-k=hopp]{width:100px;height:100px;right:0;bottom:34px;font-size:18px}
+.knappar [data-k=spring]{width:74px;height:74px;left:0;bottom:0;font-size:15px}
+/* mobil på höjden: spelet överst och knapparna under */
+.pek.hojd main{align-items:start;padding-top:var(--topp)}
+#meny{display:none}
+.pek.hojd:not([data-scen=spel]) #meny{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;z-index:3;left:20px;right:20px;top:calc(var(--topp) + 56vw + 18px)}
+#meny>div{display:flex;gap:8px;width:min(100%,320px)}
+#meny button{flex:1;min-height:46px;border-radius:14px;background:#2f2238;border:2px solid var(--kant);font-size:17px}
+#meny button.vald{border-color:var(--gul);color:#fff0a0}
+#meny button.pil{flex:0 0 54px;font-size:22px}
+#meny p{color:#b9a9bd;font-size:14px;font-weight:600;margin-top:6px}
+.nyss #uppe,.nyss #meny{pointer-events:none}
+.pek.hojd .kors{grid-template-columns:86px 86px;grid-template-rows:86px 58px;bottom:max(26px,env(safe-area-inset-bottom))}
+.pek.hojd .knappar{width:184px;bottom:max(34px,env(safe-area-inset-bottom))}
