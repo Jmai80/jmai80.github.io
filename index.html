@@ -230,6 +230,7 @@ const CATS = [
 
 // img: thumbnail in thumbs/, otherwise a drawn card (emo + c1/c2)
 const GAMES = [
+  {id:'glimmergalopp', name:'Glimmergalopp', desc:'Galoppera på regnbågsvägen med enhörningarna från Glimmerskolan! Samla stjärnor, hoppa över svampar, flyg med vingar och spring på tårttågets tak.', cats:['action','barn','nytt'], img:1, b:['new','d3'], date:'2026-12-25'},
   {id:'glimmerskolan', name:'Glimmerskolan', desc:'Välj en magisk enhörning och hjälp till i sexton världar. Åttio banor med labyrinter, bokstäver, matte, pussel och klurigheter för barn runt sex år.', cats:['barn','ord','matte','nytt'], img:1, b:['new'], date:'2026-12-25'},
   {id:'morris-bear-soup', name:'Morris Bear Soup', desc:'Greve Gröt har snott soppgrytan! Hjälp björnen Morris genom fyra världar med rör, stjärnanis, hemliga rum och bossar. En eller två spelare.', cats:['action','barn','nytt'], img:1, b:['new'], date:'2026-12-24'},
   {id:'spankoping', name:'Spånköping', desc:'En hel stad av trä på en snickarbänk, och du har svårt att hålla balansen. Kör EPA, åk linbana, fös hem älgen och res midsommarstången!', cats:['action','barn','nytt'], img:1, b:['new','d3'], date:'2026-12-24'},
@@ -307,7 +308,7 @@ const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-
 // Spel som kräver flera spelare visas i en egen ram på startsidan, inte bland visningsspelen eller i raderna.
 const arFler = g => g.b.includes('mp');
 // Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
-const STORA = ['glimmerskolan','morris-bear-soup','spankoping','artag','frosjon','pulkabacken','glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
+const STORA = ['glimmergalopp','glimmerskolan','morris-bear-soup','spankoping','artag','frosjon','pulkabacken','glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
   'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','helicopter','office-space','planetarium'];
 const HERO = (() => {
   let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}
