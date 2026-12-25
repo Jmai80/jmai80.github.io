@@ -52,6 +52,13 @@ h1{font-size:clamp(46px,12vmin,104px);line-height:.95;font-weight:800;color:#fff
 @keyframes pop{from{transform:scale(.4)}}
 .kort h2{font-size:38px;font-weight:800;line-height:1.05}.kort .st{display:flex;align-items:center;gap:10px;font-size:62px;font-weight:800;line-height:1}.kort .st svg{width:62px;height:62px}
 .kort p{font-weight:700}.ny{display:flex;align-items:center;gap:12px;background:#ffe9f5;border-radius:22px;padding:8px 18px;font-weight:800}.ny svg{width:58px;height:58px}
+.sc{overflow-y:auto;touch-action:pan-y}#slut,#topp{justify-content:safe center}.kort{flex:none}
+#topp{background:#8a45b8b8;z-index:9}
+.spara{display:flex;gap:8px;width:100%}.spara input{flex:1;height:54px;border:3px solid #d9b3ea;border-radius:27px;padding:0 18px;font:700 20px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff8fd;user-select:text;-webkit-user-select:text}
+.spara input:focus{outline:0;border-color:var(--het)}.spara button{height:54px;padding:0 20px;border-radius:27px;background:#ffce3a;font-weight:800;font-size:20px;box-shadow:0 5px 0 #d99a14}.spara button:disabled{opacity:.5}
+.lista{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:5px;text-align:left}#topp .lista{max-height:52vh;overflow-y:auto;touch-action:pan-y}
+.lista li{display:flex;align-items:center;gap:10px;background:#f8eafc;border-radius:18px;padding:5px 14px;font-weight:700;font-size:19px}.lista li.jag{background:#ffe27a}
+.lista b{width:1.6em;color:var(--het)}.lista span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}#pop.go{animation:pp 1.9s steps(1)!important}}
 @media (max-height:560px){.val button{width:48px}#start{padding-block:8px}h1{font-size:44px}}
 </style>
@@ -60,9 +67,10 @@ h1{font-size:clamp(46px,12vmin,104px);line-height:.95;font-weight:800;color:#fff
 <canvas id="c" tabindex="-1" aria-label="Spelplan"></canvas>
 <div id="hud" hidden><div class="pill" id="hj" aria-label="Hjärtan"></div><div class="pill" id="stj"></div><span class="sp"></span><button class="round" id="pa" aria-label="Paus"></button></div>
 <div id="pw"></div><div id="pop" role="status"></div><div id="tips" hidden></div>
-<section class="sc" id="start"><div class="upp"><h1>Glimmergalopp</h1><div class="pill" id="tot"></div></div><div class="ner"><div class="val" id="vu" role="group" aria-label="Välj enhörning"></div><div class="val" id="vh" role="group" aria-label="Välj pynt"></div><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="big" id="play" disabled>Laddar</button><button class="round snd" aria-label="Ljud"></button></div></div></section>
+<section class="sc" id="start"><div class="upp"><h1>Glimmergalopp</h1><div class="rad"><div class="pill" id="tot"></div><button class="pill" id="visa">Topplista</button></div></div><div class="ner"><div class="val" id="vu" role="group" aria-label="Välj enhörning"></div><div class="val" id="vh" role="group" aria-label="Välj pynt"></div><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="big" id="play" disabled>Laddar</button><button class="round snd" aria-label="Ljud"></button></div></div></section>
 <section class="sc" id="paus" hidden><div class="kort"><h2>Paus</h2><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="round snd" aria-label="Ljud"></button></div><button class="big" id="fort">Fortsätt</button><button class="big two" id="hem2">Till början</button></div></section>
-<section class="sc" id="slut" hidden><div class="kort"><h2>Bra galopperat!</h2><div class="st"></div><p id="rek"></p><div class="ny" hidden></div><button class="big" id="igen">Spela igen</button><button class="big two" id="hem">Till början</button></div></section>
+<section class="sc" id="slut" hidden><div class="kort"><h2>Bra galopperat!</h2><div class="st"></div><p id="rek"></p><div class="ny" hidden></div><form class="spara" id="spara"><input id="namn" maxlength="16" placeholder="Ditt smeknamn" aria-label="Ditt smeknamn till topplistan" autocomplete="off"><button>Spara</button></form><p id="lbm" role="status"></p><ol class="lista" id="lb5" hidden></ol><button class="big" id="igen">Spela igen</button><button class="big two" id="hem">Till början</button></div></section>
+<section class="sc" id="topp" hidden><div class="kort"><h2>Topplista</h2><p id="lbt" role="status"></p><ol class="lista" id="lb20"></ol><button class="big" id="stang">Stäng</button></div></section>
 <script>
 /* Figurer från Glimmerskolan */
 const COATS=[['#ffffff','#ecd9f7'],['#ffd3e8','#f7aed2'],['#e2d0ff','#c5a8f2'],['#d3ecff','#a9d0f3'],['#fff0c9','#f6d592'],['#d5f7e6','#a4e2c5']];
@@ -386,7 +394,7 @@ function home(){st='menu';$('#slut').hidden=$('#paus').hidden=$('#hud').hidden=$
 function pause(){if(st==='play'){st='paus';$('#paus').hidden=false;$('#fort').focus({preventScroll:true})}else if(st==='paus'){st='play';$('#paus').hidden=true;last=performance.now()}}
 function end(){st='slut';const a=S.tot,rec=got>S.rek;S.tot+=got;if(rec)S.rek=got;save();$('#tips').hidden=true;$('.kort .st').innerHTML=sym('stjarna')+got;$('#rek').textContent=rec?'Nytt rekord!':`Ditt rekord är ${S.rek}`;
  const n=HATS.filter(h=>h[1]>a&&h[1]<=S.tot).pop(),e=$('.ny');e.hidden=!n;if(n){e.innerHTML=`<svg viewBox="${BOX[n[0]]}">${W[n[0]]}</svg><span>Du fick: ${n[2]}!</span>`;S.h=n[0];save();newUni()}
- $('#slut').hidden=false;$('#hud').hidden=true;$('#pw').innerHTML='';buff={};SF.win();speak(`Bra galopperat! Du fick ${got} stjärnor.`+(n?` Och en present: ${n[2]}!`:''));$('#igen').focus({preventScroll:true})}
+ lbRun(got,el);$('#slut').hidden=false;$('#hud').hidden=true;$('#pw').innerHTML='';buff={};SF.win();speak(`Bra galopperat! Du fick ${got} stjärnor.`+(n?` Och en present: ${n[2]}!`:''));$('#igen').focus({preventScroll:true})}
 function move(a){if(st!=='play'||over)return;if(a==='L'&&P.l>0){P.p=P.l--;slide(420,620,.09,.05)}else if(a==='R'&&P.l<2){P.p=P.l++;slide(420,620,.09,.05)}else if(a==='U'&&!P.air&&!fly){P.vy=14.6;P.air=true;P.sl=0;SF.hop();burst(P.x,P.y+.1,.3,5,['#fff','#ffd1ea'],2)}else if(a==='D'&&!fly){if(P.air)P.vy=-24;P.sl=.8;slide(520,200,.09,.3)}}
 function hurt(o){if(pow.bubbla>0){pow.bubbla=0;inv=1.4;SF.pop();burst(P.x,P.y+1,0,40,['#aee6ff','#fff','#c9a5f5'],6);if(o.k!=='tag'){o.hit=true;poof(o)}else up(o);return}
  hp--;inv=2.2;shake=.45;streak=0;slide(300,110,.13,.35,'triangle');play(0,.1,.1);if(o.k==='tag')up(o);else{o.hit=true;poof(o)}burst(P.x,P.y+1,-.4,26);hudUp(true);if(hp<=0){over=1.5;pop('Oj då!')}}
@@ -431,6 +439,20 @@ function step(dt){T+=dt;if(st==='play')stepPlay(dt);if(st==='paus')return;const 
  /* svansens regnbåge följer efter */
  TH.unshift([P.x,P.y]);TH.pop();const a=TG.attributes.position.array;trail.visible=st==='play'&&!over;if(trail.visible){for(let b=0,q=0;b<5;b++)for(let i=0;i<TN;i++){const h=TH[i],w=.13*(1-i/TN*.55),o=(b-2)*w*(pow.dubbel>0?2.2:1.35);for(const s of[-.5,.5]){a[q++]=h[0]+o+s*w*(pow.dubbel>0?2.2:1.35);a[q++]=h[1]+.16+Math.sin(i*.5-T*14)*.05*Math.min(1,i/6);a[q++]=.75+i*sp*dt}}TG.attributes.position.needsUpdate=true}
  camera(dt)}
+/* ---------- Topplista (Supabase, projekt cityguess) ---------- */
+const LB='https://jisleyrtpojsfjtlbplp.supabase.co/rest/v1/glimmergalopp_highscores',LK='sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG'; // publik nyckel
+let run=null;
+async function lb(q,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(LB+q,{...o,signal:c.signal,headers:{apikey:LK,Authorization:'Bearer '+LK,...o.headers}});if(!r.ok)throw Error(r.status);return r}finally{clearTimeout(t)}}
+const lbTop=async n=>(await lb('?select=id,name,score&order=score.desc,created_at.asc&limit='+n)).json();
+const lbShow=(e,rows,id)=>{e.replaceChildren(...rows.map((r,i)=>{const l=document.createElement('li');if(r.id===id)l.className='jag';for(const [t,v] of[['b',i+1],['span',r.name],['em',r.score]]){const x=document.createElement(t);x.textContent=v;l.append(x)}return l}));e.hidden=!rows.length};
+function lbRun(score,sec){run={score,seconds:Math.max(1,Math.ceil(sec))};$('#spara').hidden=score<1;$('#spara button').disabled=false;$('#lbm').textContent='';$('#lb5').hidden=true;try{$('#namn').value=localStorage.getItem('glimmergalopp-namn')||''}catch(e){}}
+$('#spara').onsubmit=async e=>{e.preventDefault();const m=$('#lbm'),b=$('#spara button'),me=run,name=$('#namn').value.replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!me||b.disabled)return;if(!name){m.textContent='Skriv ett smeknamn först.';$('#namn').focus();return}
+ try{localStorage.setItem('glimmergalopp-namn',name)}catch(e){}b.disabled=true;m.textContent='Sparar …';$('#namn').blur();
+ let row;try{row=(await(await lb('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name,...me})})).json())[0]}catch(e){if(run===me){b.disabled=false;m.textContent='Det gick inte att spara. Kolla nätet och försök igen.'}return}
+ if(run!==me)return;$('#spara').hidden=true;m.textContent='Sparat!';SF.full(2);
+ try{const [q,top]=await Promise.all([lb('?select=id&score=gt.'+me.score+'&limit=1',{headers:{Prefer:'count=exact'}}),lbTop(5)]);if(run!==me)return;const n=+(q.headers.get('content-range')||'').split('/')[1];if(n>=0){m.textContent=`Sparat! Du är på plats ${n+1}.`;speak(m.textContent)}lbShow($('#lb5'),top,row.id)}catch(e){}};
+$('#visa').onclick=async()=>{audio();SF.tap();$('#topp').hidden=false;$('#lb20').hidden=true;const m=$('#lbt');m.textContent='Hämtar …';$('#stang').focus({preventScroll:true});try{const r=await lbTop(20);m.textContent=r.length?'':'Ingen har sparat än. Bli först!';lbShow($('#lb20'),r)}catch(e){m.textContent='Topplistan gick inte att hämta. Kolla nätet.'}};
+$('#stang').onclick=()=>{SF.tap();$('#topp').hidden=true};
 /* ---------- Meny och knappar ---------- */
 function menu(){$('#vu').innerHTML=UNIS.map((u,i)=>`<button aria-label="${u.n}" aria-pressed="${i===S.u}">${uni(u,{huvud:'krans'})}</button>`).join('');$$('#vu button').forEach((b,i)=>b.onclick=()=>{audio();S.u=i;save();newUni();play(i+2,.13);burst(0,1.2,.6,40);speak(UNIS[i].n);menu()});
  $('#vh').innerHTML=HATS.map(([k,c,n])=>{const o=S.tot>=c;return`<button class="${o?'':'las'}" aria-label="${o?n:n+', låst. Kräver '+c+' stjärnor'}" aria-pressed="${k===S.h}"><svg class="s" viewBox="${BOX[k]}">${W[k]}</svg>${o?'':`<small>${c}</small>`}</button>`}).join('');
