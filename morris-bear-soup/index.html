@@ -6,19 +6,27 @@
 <title>Morris Bear Soup</title>
 <meta name="description" content="Björnen Morris ska koka bärsoppa, men Greve Gröt har tagit grytan. Plattformsspel med fyra världar, sexton banor och fyra bossar.">
 <meta name="theme-color" content="#1a1220">
-<link rel="stylesheet" href="style.css?2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Morris">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" href="ikon-192.png">
+<link rel="stylesheet" href="style.css?3">
 <script src="https://jmai80.github.io/hem.js" data-spel="Morris Bear Soup" data-knapp="nej" defer></script>
 </head>
 <body data-scen="titel">
 <main><canvas id="duk" width="400" height="224" role="img" aria-label="Morris Bear Soup, ett plattformsspel. Styr med piltangenter, Z och X."></canvas><p id="laddar">Morris letar efter sleven …</p></main>
-<div id="uppe"><a href="https://jmai80.github.io/">Alla spel</a><button id="ljud" aria-pressed="true">Ljud på</button></div>
+<div id="uppe"><a href="https://jmai80.github.io/">Alla spel</a><button id="hel" hidden>Helskärm</button><button id="ljud" aria-pressed="true">Ljud på</button></div>
 <button id="paus" aria-label="Paus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/></svg></button>
 <div id="pad" aria-hidden="true">
   <div class="kors"><i data-k="v"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><i data-k="ner"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></i><i data-k="h"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></div>
   <div class="knappar"><i data-k="spring" id="bulle">Spring</i><i data-k="hopp">Hopp</i></div>
 </div>
 <nav id="meny" aria-label="Meny"></nav>
+<div id="svep" hidden><canvas id="svepbild" width="400" height="224" role="img" aria-label="Svep uppåt så försvinner webbläsarens menyer och spelet får hela skärmen."></canvas><button id="svepnej">Spela ändå</button></div>
 <p id="sag" role="status"></p>
-<script src="spel.js?2"></script>
+<script src="spel.js?3"></script>
 </body>
 </html>

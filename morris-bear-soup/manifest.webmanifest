@@ -1,0 +1,18 @@
+{
+  "name": "Morris Bear Soup",
+  "short_name": "Morris",
+  "description": "Plattformsspel med björnen Morris: fyra världar, sexton banor och fyra bossar.",
+  "lang": "sv",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a1220",
+  "theme_color": "#1a1220",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

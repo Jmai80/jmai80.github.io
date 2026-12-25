@@ -6,7 +6,8 @@ import { laddaSprajtar, ritaVarld, ritaHud, forbered } from './rita.js';
 import { Partiklar } from './partiklar.js';
 import { Ljud } from './ljud.js';
 import { Styr } from './styr.js';
-import { ritaTitel, ritaSaga, SAGA, ritaKort, ritaSlutkort, ritaPaus, ritaFynd, ritaFinal, ritaHjalp } from './scener.js';
+import { Skarm } from './skarm.js';
+import { ritaTitel, ritaSaga, SAGA, ritaKort, ritaSlutkort, ritaPaus, ritaFynd, ritaFinal, ritaHjalp, ritaSvep } from './scener.js';
 import { PAL, duk as nyDuk } from './pixlar.js';
 
 const $ = id => document.getElementById(id), skarm = $('duk'), ut = skarm.getContext('2d', { alpha: false }), buf = nyDuk(VB, VH), g = buf.getContext('2d', { alpha: false }); g.imageSmoothingEnabled = false;
@@ -24,6 +25,7 @@ let scen = 'titel', f = 0, W = null, S = null, hit = [], vald = 0, valdBana = Ma
 const styr = new Styr({ pad: $('pad'), vakna: () => ljud.start(), tryck });
 const sag = t => { $('sag').textContent = t; };
 const spelare = () => S.l[S.tur];
+const skarmen = new Skarm({ andrad: () => storlek(), upp: () => { kortf = 0; pausa(); ritaKortet(); sag('Svep uppåt så försvinner webbläsarens menyer.'); }, ner: () => { sist = 0; storlek(); }, fri: () => scen !== 'spel' }); let kortf = 0;
 let nyssTid; // knappar som just dykt upp ska inte råka ta emot samma tryck
 function byt(s) { scen = s; f = 0; vald = 0; hit = []; document.body.dataset.scen = s; document.body.classList.add('nyss'); clearTimeout(nyssTid); nyssTid = setTimeout(() => document.body.classList.remove('nyss'), 380); }
 let menyNu = '';
@@ -72,7 +74,7 @@ function dog() {
 
 /* ---------- knapptryck i menyer ---------- */
 function valj(v, dx) {
-  ljud.fx_('valj'); if (v === 'en') nySpelomgang(1, '1-1'); else if (v === 'tva') nySpelomgang(2, '1-1'); else if (v === 'bana') nySpelomgang(1, ORDNING[valdBana]); else if (v === 'hjalp') byt('hjalp'); else if (v === 'ljud') vaxlaLjud(); else if (v === 'stark') stark = !stark;
+  ljud.fx_('valj'); if (['en', 'tva', 'bana', 'igen'].includes(v)) skarmen.vidStart(); if (v === 'en') nySpelomgang(1, '1-1'); else if (v === 'tva') nySpelomgang(2, '1-1'); else if (v === 'bana') nySpelomgang(1, ORDNING[valdBana]); else if (v === 'hjalp') byt('hjalp'); else if (v === 'ljud') vaxlaLjud(); else if (v === 'stark') stark = !stark;
   else if (v === 'fortsatt') { fortsatt(); } else if (v === 'omigen') { hamta(spelare()); spelare().kontroll = null; W.kontroll = null; ljud.mus && (ljud.mus.gain.value = .5); if (spelare().liv > 1) { dog(); } else kort(); } else if (v === 'avsluta') { hamta(spelare()); nyttRekord(spelare().poang); ljud.mus && (ljud.mus.gain.value = .5); hem(); }
   else if (v === 'igen') { const p = spelare(); if (S.antal > 1) { Object.assign(p, { liv: 5, poang: 0, bar: 0, over: false }); kort(); } else nySpelomgang1(S.slutbana); } else if (v === 'meny') { if (S.antal > 1 && !S.l[1 - S.tur].over) { S.tur = 1 - S.tur; kort(); } else hem(); }
 }
@@ -83,6 +85,7 @@ function knapptext() { $('ljud').textContent = spar.ljud ? 'Ljud på' : 'Ljud av
 function pausa() { if (scen !== 'spel' || W.p.lage === 'dod') return; byt('paus'); ljud.fx_('paus'); if (ljud.mus) ljud.mus.gain.value = .14; sag('Kaffepaus'); }
 function fortsatt() { byt('spel'); if (ljud.mus) ljud.mus.gain.value = .5; sist = 0; }
 function tryck(k) {
+  if (skarmen.synligt) { if (['ok', 'hopp', 'paus'].includes(k)) $('svepnej').click(); return; }
   if (k === 'ljud') return vaxlaLjud(); if (k === 'helskarm') return helskarm();
   const M = menyn(), ok = k === 'ok' || k === 'hopp';
   if (scen === 'spel') { if (k === 'paus' || k === 'ok') pausa(); return; }
@@ -96,10 +99,14 @@ function tryck(k) {
   if (!(ok || k === 'paus' || k === 'spring')) return;
   if (scen === 'saga' && f > 12) { kort(); } else if (scen === 'kort' && f > 24) borja(); else if (scen === 'hjalp') { byt('titel'); f = 100; } else if (scen === 'fynd' && f > 70) kort(); else if (scen === 'final' && f > 470) hem(); else if (scen === 'final' && f < 420) f = 420;
 }
-skarm.addEventListener('pointerdown', e => {
-  ljud.start(); const r = skarm.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VB, y = (e.clientY - r.top) / r.height * VH, M = menyn();
+// Mus: direkt. Finger: först när det lyfts, så att ett svep över menyn inte råkar välja något.
+let finger = null;
+skarm.addEventListener('pointerdown', e => { ljud.start(); if (e.pointerType === 'mouse') klick(e); else finger = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+skarm.addEventListener('pointerup', e => { const q = finger; finger = null; if (q && q.id === e.pointerId && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 14) klick(e); }); skarm.addEventListener('pointercancel', () => { finger = null; });
+function klick(e) {
+  const r = skarm.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VB, y = (e.clientY - r.top) / r.height * VH, M = menyn();
   if (scen === 'spel') return; if (M && !(scen === 'titel' && f < 100)) { const q = hit.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!q) return; vald = q.i; const v = M[q.i].val; if (v === 'bana') { const u = (x - q.x) / q.w; if (u < .42) return tryck('v'); if (u > .8) return tryck('h'); } valj(v); } else tryck('ok');
-});
+}
 skarm.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !menyn()) return; const r = skarm.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VB, y = (e.clientY - r.top) / r.height * VH, q = hit.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (q) vald = q.i; skarm.style.cursor = q ? 'pointer' : ''; });
 
 /* ---------- händelser från spelet blir ljud och gnistor ---------- */
@@ -186,20 +193,23 @@ function ritaIris() { const x = Math.round(W.p.x + 6 - W.kx), y = Math.round(W.p
 
 /* ---------- storlek, start och paus ---------- */
 function storlek() {
-  const pek = document.body.classList.contains('pek'), pr = innerHeight > innerWidth, w = document.documentElement.clientWidth, h = document.documentElement.clientHeight; document.body.classList.toggle('hojd', pr);
+  const { b: w, h } = skarmen.matt(), pek = document.body.classList.contains('pek'), pr = h > w, id = [w, h, pek, devicePixelRatio].join(); if (id === storleken) return; storleken = id; document.body.classList.toggle('hojd', pr);
   const bh = pek && pr ? h - 250 : h, s = Math.min(w / VB, bh / VH), dpr = Math.min(3, devicePixelRatio || 1), k = Math.max(1, Math.min(6, Math.ceil(s * dpr - .02)));
-  skarm.width = VB * k; skarm.height = VH * k; skarm.style.width = Math.floor(VB * s) + 'px'; skarm.style.height = Math.floor(VH * s) + 'px'; rita();
+  skarm.width = VB * k; skarm.height = VH * k; skarm.style.width = Math.floor(VB * s) + 'px'; skarm.style.height = Math.floor(VH * s) + 'px'; svepbild.width = skarm.width; svepbild.height = skarm.height; svepbild.style.width = skarm.style.width; svepbild.style.height = skarm.style.height; if (skarmen.synligt) ritaKortet(); rita();
 }
-function helskarm() { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
+let storleken = ''; const svepbild = $('svepbild');
+function ritaKortet() { ritaSvep(g, kortf); const c = svepbild.getContext('2d', { alpha: false }); c.imageSmoothingEnabled = false; c.drawImage(buf, 0, 0, svepbild.width, svepbild.height); }
+const helskarm = () => skarmen.vaxla();
 let sist = 0, ack = 0; const STEG = 1000 / 60;
 function ruta(t) {
   requestAnimationFrame(ruta); let d = sist ? t - sist : STEG; sist = t; if (document.hidden || stopp) return; for (const m of [STEG, STEG / 2, STEG * 2]) if (Math.abs(d - m) < 1.6) d = m; ack += Math.min(d, 100);
+  if (skarmen.synligt) { kortf += ack / STEG; ack = 0; styr.polla(); ritaKortet(); return; } // spelet står still medan kortet visas
   let n = 0; while (ack >= STEG - .01 && n < 6) { tick(); ack -= STEG; n++; } if (n === 6) ack = 0; if (n) rita();
 }
 let stopp = false;
-addEventListener('resize', storlek); addEventListener('orientationchange', () => setTimeout(storlek, 200)); document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); ljud.vila(true); } else { ljud.vila(false); sist = 0; } });
+addEventListener('resize', storlek); addEventListener('orientationchange', () => { for (const ms of [200, 600, 1200]) setTimeout(storlek, ms); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); ljud.vila(true); } else { ljud.vila(false); sist = 0; } });
 $('ljud').onclick = () => { ljud.start(); vaxlaLjud(); $('ljud').blur(); }; $('paus').addEventListener('pointerup', e => { e.preventDefault(); ljud.start(); pausa(); }); $('paus').addEventListener('click', e => { if (e.detail === 0) pausa(); });
 ljud.pa = spar.ljud; knapptext(); byt('titel'); lat('titel'); storlek(); $('laddar').remove(); requestAnimationFrame(ruta);
 
 // för provspelaren i test/
-window.__m = { prov, get W() { return W; }, get scen() { return scen; }, get S() { return S; }, get f() { return f; }, satt: o => { if (o.f !== undefined) f = o.f; if (o.spar) Object.assign(spar, o.spar); if (o.valdBana !== undefined) valdBana = o.valdBana; }, stopp: v => { stopp = v; }, tick, rita, tryck, starta: (bana, o = {}) => { stark = !!o.stark; S = { antal: o.antal || 1, tur: 0, stark, l: [] }; for (let i = 0; i < S.antal; i++) S.l.push({ namn: i ? 'Doris' : 'Morris', doris: !!i, liv: 5, poang: 0, bar: 0, stor: o.stor || 0, bana, kontroll: o.kontroll || null, over: false }); kort(); }, borja, byt, part, styr, ljud, BANOR, ORDNING };
+window.__m = { prov, get W() { return W; }, get scen() { return scen; }, get S() { return S; }, get f() { return f; }, satt: o => { if (o.f !== undefined) f = o.f; if (o.spar) Object.assign(spar, o.spar); if (o.valdBana !== undefined) valdBana = o.valdBana; }, stopp: v => { stopp = v; }, tick, rita, tryck, skarmen, kortruta: n => { kortf = n; ritaKortet(); }, starta: (bana, o = {}) => { stark = !!o.stark; S = { antal: o.antal || 1, tur: 0, stark, l: [] }; for (let i = 0; i < S.antal; i++) S.l.push({ namn: i ? 'Doris' : 'Morris', doris: !!i, liv: 5, poang: 0, bar: 0, stor: o.stor || 0, bana, kontroll: o.kontroll || null, over: false }); kort(); }, borja, byt, part, styr, ljud, BANOR, ORDNING };

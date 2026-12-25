@@ -81,6 +81,28 @@ export function ritaFinal(g, f, S) { // kalaset
   if (f < 420) textrad(g, f < 150 ? 'Stora Grytan är hemma igen, och hela skogen är bjuden.' : f < 280 ? 'Till och med Greve Gröt fick en skål.' : 'Så blev det soppa på onsdagar och gröt på torsdagar.', f < 150 ? f - 10 : f < 280 ? f - 155 : f - 285);
   else { const u = Math.min(1, (f - 420) / 40); g.fillStyle = `rgba(26,18,32,${.62 * u})`; g.fillRect(0, 0, VB, VH); if (f > 450) { text(g, 'Tack för maten!', 200, 40, '#fff0a0', { lage: 'm', sk: 2 }); text(g, 'Poäng ' + S.poang, 200, 74, '#fff6dc', { lage: 'm' }); if (S.nytt) text(g, 'Nytt rekord!', 200, 88, (f >> 4) & 1 ? '#f9cb3c' : '#fff0a0', { lage: 'm' }); if (f > 520) { text(g, 'Ny rätt på menyn: extra stark soppa', 200, 112, '#f07a68', { lage: 'm' }); text(g, 'Snabbare fiender, fler korkar. Vågar du?', 200, 126, '#fff6dc', { lage: 'm' }); } if (f > 600 && (f >> 5) & 1) text(g, 'Tryck för att gå till menyn', 200, 206, '#f9cb3c', { lage: 'm' }); } }
 }
+/* ---------- kortet som ber om ett svep uppåt på iPhone ---------- */
+let minibild = null;
+function tass(g, x, y) { // Morris tass med tårna uppåt
+  const tar = [[-10, -5, 4], [-4, -11, 4], [4, -11, 4], [10, -5, 4]]; x = Math.round(x); y = Math.round(y);
+  for (const [d, c] of [[1, PAL.k], [0, PAL.b]]) { g.fillStyle = c; g.fillRect(x - 8 - d, y + 4, 16 + d * 2, 60); cirkel(g, x, y, 10 + d, c); for (const [a, b, r] of tar) cirkel(g, x + a, y + b, r + d, c); }
+  g.fillStyle = PAL.B; g.fillRect(x - 7, y + 10, 3, 54); cirkel(g, x, y + 2, 5, PAL.S); for (const [a, b] of tar) cirkel(g, x + a, y + b, 1, PAL.S);
+}
+export function ritaSvep(g, f) {
+  if (!minibild) { minibild = duk(128, 72); const m = duk(VB, VH), q = m.getContext('2d'); q.imageSmoothingEnabled = false; scenbotten(q, 40); storGryta(q, 292, 192, 40); anga(q, 292, 146, 40); slev(q, 282, 122, .1); morris(q, 262, 193, 'kast', false); minibild.getContext('2d').drawImage(m, -240, -130); }
+  const u = f % 170, mjuk = (a, b) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); }, x = 136, y = 56, lyft = mjuk(26, 62), bort = Math.round(mjuk(36, 62) * 21) - (u > 158 ? Math.round((u - 158) * 1.8) : 0);
+  g.fillStyle = '#1a1220'; g.fillRect(0, 0, VB, VH); ram(g, VARLDAR[1], f); text(g, 'Svep uppåt!', VB / 2, 24, '#fff0a0', { lage: 'm', sk: 2 });
+  // telefonen: spelet, och ovanpå det webbläsarens rad med adress och flikar
+  g.fillStyle = PAL.k; g.fillRect(x - 9, y - 4, 146, 80); g.fillRect(x - 7, y - 6, 142, 84); g.fillStyle = PAL.G; g.fillRect(x - 7, y - 4, 142, 80); g.fillStyle = PAL.f; g.fillRect(x - 5, y - 3, 138, 78);
+  g.save(); g.beginPath(); g.rect(x, y, 128, 72); g.clip(); g.drawImage(minibild, x, y); const o = y - bort;
+  g.fillStyle = '#d9d5e0'; g.fillRect(x, o, 128, 20); g.fillStyle = '#ffffff'; g.fillRect(x + 26, o + 2, 76, 7); g.fillStyle = '#9a94a8'; g.fillRect(x + 46, o + 5, 36, 1); g.fillRect(x + 5, o + 5, 6, 1); g.fillRect(x + 14, o + 5, 6, 1); g.fillRect(x + 113, o + 5, 6, 1); for (let i = 0; i < 3; i++) { g.fillStyle = i ? '#c3bdcd' : '#f3f1f6'; g.fillRect(x + 1 + i * 43, o + 11, 41, 8); g.fillStyle = '#9a94a8'; g.fillRect(x + 12 + i * 43, o + 15, 18, 1); } g.fillStyle = '#a49db2'; g.fillRect(x, o + 20, 128, 1); g.restore();
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.globalAlpha = .25 + .75 * Math.max(0, Math.sin(f * .1 + i * .9)); g.fillStyle = '#f9cb3c'; for (let j = 0; j < 8; j++) g.fillRect(200 + s * 96 - 8 + j, 104 - (i * 13) - j + 6, 2, 3), g.fillRect(200 + s * 96 + 7 - j, 104 - (i * 13) - j + 6, 2, 3); }
+  g.globalAlpha = u < 12 ? u / 12 : u > 78 ? Math.max(0, 1 - (u - 78) / 14) : 1; if (g.globalAlpha > 0) { g.save(); g.beginPath(); g.rect(0, 0, VB, 146); g.clip(); tass(g, 236, 128 - lyft * 44); g.restore(); } g.globalAlpha = 1;
+  text(g, 'Då försvinner webbläsarens menyer', VB / 2, 148, '#fff6dc', { lage: 'm' }); text(g, 'och spelet får hela skärmen.', VB / 2, 161, '#fff6dc', { lage: 'm' });
+  text(g, 'Tips: lägg spelet på hemskärmen,', VB / 2, 185, '#b9a9bd', { lage: 'm' }); text(g, 'så slipper du dem helt.', VB / 2, 198, '#b9a9bd', { lage: 'm' });
+}
+
+/* ---------- så spelar du ---------- */
 export function ritaHjalp(g, f, pek) {
   g.fillStyle = '#1a1220'; g.fillRect(0, 0, VB, VH); ram(g, VARLDAR[1], f); text(g, 'Så spelar du', 200, 22, '#fff0a0', { lage: 'm', sk: 2 });
   const k = pek ? [['Vänster tumme', 'gå, håll kvar för att springa'], ['Hopp', 'håll längre för högre hopp'], ['Bulle', 'kasta köttbullar när du har sleven'], ['Pil ner', 'ducka och kryp ner i rör']] : [['Piltangenter', 'gå, pil ner för att ducka och åka rör'], ['Z eller mellanslag', 'hoppa, håll inne för högre hopp'], ['X eller skift', 'spring och kasta köttbullar'], ['P paus   M ljud', 'handkontroll funkar också']];
