@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Glasklart</title>
+<meta name="claude:search" content="Glasklart is a Swedish-language bolt and hole logic puzzle game. The player moves brass bolts between free holes so that coloured stained glass panes swing, fall and shatter on a workbench. Sunny apricot studio with an ivory board, 36 levels, undo, hints, stars and an optional timer. Similar genre: screw puzzle, nuts and bolts puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Flytta mässingsskruvarna så att glasrutorna svänger, faller och krossas. 36 kluriga fönster.">
+<meta name="theme-color" content="#f0935f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 30V14a12 12 0 0 1 24 0v16z' fill='%232468e6'/%3E%3Cpath d='M16 2a12 12 0 0 1 12 12v16H16z' fill='%23e3203f'/%3E%3Ccircle cx='16' cy='18' r='6' fill='%23ffd768' stroke='%238a5210' stroke-width='2'/%3E%3C/svg%3E">
+<script src="https://jmai80.github.io/hem.js" data-spel="Glasklart" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Federo&display=swap">
+<style>
+:root{color-scheme:light;--ink:#46131f;--cream:#fff3dd;--brass:#d99a2b;--ruby:#c9243f;--wall:#f0935f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.45 "Albert Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:Federo,"Albert Sans",sans-serif;font-weight:400;margin:0;line-height:1.05}
+button{font:700 15px/1 "Albert Sans",system-ui,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;box-shadow:0 3px 0 #b8683f,0 8px 16px #46131f40;transition:transform .12s,box-shadow .12s}
+button:hover{background:#fff}button:active{transform:translateY(3px);box-shadow:0 0 0 #b8683f,0 2px 6px #46131f40}
+button:focus-visible{outline:3px solid var(--ruby);outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--ruby);color:#fff;box-shadow:0 3px 0 #7d1226,0 8px 16px #46131f40}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;outline:0}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:900px;margin:auto}
+header h1{font-size:clamp(25px,5.4vw,36px);flex:1;white-space:nowrap}
+header p{margin:0;font-weight:700;font-size:15px;line-height:1.2;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+header button{padding:0 12px}
+#note{position:fixed;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:9px 16px;border-radius:12px;background:var(--ink);color:var(--cream);font-size:15px;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0}
+#note.on{opacity:1}
+footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px 16px}
+footer button{display:flex;align-items:center;gap:8px}
+@media(max-width:560px){footer button{flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:13px;padding:6px 2px;min-height:54px}footer{gap:8px;padding-bottom:12px}}
+</style>
+<canvas id="c" tabindex="0" aria-label="Spelplan. Piltangenter väljer hål, Enter flyttar skruvar."></canvas>
+<header><h1>Glasklart</h1><p id="stat"></p>
+<button id="snd" aria-label="Ljud av eller på"></button>
+<button id="lvls" aria-label="Välj fönster"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10zM12 3v18M4 13h16"/></svg></button></header>
+<p id="note" role="status"></p>
+<footer>
+<button id="undo"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg>Ångra</button>
+<button id="again"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>Börja om</button>
+<button id="hint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14.5A6.5 6.5 0 1 1 16 14.5V16H8z"/></svg>Ledtråd</button>
+<button id="drill"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3.5 3"/><path d="M12 9v6M9 12h6"/></svg>Extra hål</button>
+</footer>
+<style>
+dialog{border:0;padding:0;margin:auto;background:var(--cream);color:var(--ink);border-radius:26px;width:min(92vw,400px);max-height:88dvh;box-shadow:0 0 0 6px var(--brass),0 30px 70px #46131f99;overflow:auto}
+dialog::backdrop{background:#46131f80}
+dialog>div{padding:26px 24px 24px;text-align:center}
+dialog h2{font-size:36px}dialog p{margin:8px 0 18px}
+dialog .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#stars{display:flex;justify-content:center;gap:6px;margin:16px 0 4px}#stars svg{width:78px;height:78px}
+#stars svg.on{animation:pop .5s cubic-bezier(.2,1.8,.4,1) backwards}#stars svg:nth-child(2){animation-delay:.18s;margin-top:-12px}#stars svg:nth-child(3){animation-delay:.36s}
+@keyframes pop{from{transform:scale(0) rotate(-50deg)}}
+#menu{width:min(94vw,720px)}
+#menu .top{display:flex;align-items:center;gap:12px;margin-bottom:18px;text-align:left;flex-wrap:wrap}#menu h2{flex:1 0 auto}@media(max-width:560px){#menu h2{flex-basis:100%}#menu .top button{flex:1}}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+#grid button{padding:8px 6px;display:grid;justify-items:center;gap:5px;background:#fff;box-shadow:0 2px 0 #e2bf8c}
+#grid button[aria-current]{box-shadow:0 0 0 3px var(--ruby)}
+#grid canvas{width:66px;height:76px}#grid span{font-size:14px}#grid b{color:#a86a00;letter-spacing:1px}
+</style>
+<dialog id="win"><div><h2 id="wt"></h2><div id="stars"></div><p id="wp"></p><div class="row"><button id="re">Spela igen</button><button id="next" class="main">Nästa fönster</button></div></div></dialog>
+<dialog id="lost"><div><h2>Tiden är ute</h2><p>Börja om samma fönster, eller stäng av klockan och tänk i lugn och ro.</p><div class="row"><button id="calm">Utan klocka</button><button id="retry" class="main">Försök igen</button></div></div></dialog>
+<dialog id="menu"><div><div class="top"><h2>Välj fönster</h2><button id="timed"></button><button id="shut" class="main">Stäng</button></div><div id="grid"></div></div></dialog>
+<script>
+{
+// ---- Rules shared by the game and the level solver. Units: 1 = one grid step, y points down.
+const RB = .2, TOL = .12, COLS = 6, ROWS = 7;
+const round = (c, r) => { // corners [x,y,r?] -> flattened rounded outline
+  const o = [], n = c.length;
+  for (let i = 0; i < n; i++) {
+    const p = c[i], a = c[(i + n - 1) % n], b = c[(i + 1) % n], rr = p[2] ?? r;
+    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const ux = (a[0] - p[0]) / la, uy = (a[1] - p[1]) / la, vx = (b[0] - p[0]) / lb, vy = (b[1] - p[1]) / lb;
+    const h = Math.acos(Math.max(-1, Math.min(1, ux * vx + uy * vy))) / 2, t = Math.min(rr / Math.tan(h), la * .5, lb * .5), R = t * Math.tan(h);
+    const bx = ux + vx, by = uy + vy, bl = Math.hypot(bx, by), d = R / Math.sin(h), ox = p[0] + bx / bl * d, oy = p[1] + by / bl * d;
+    let a0 = Math.atan2(p[1] + uy * t - oy, p[0] + ux * t - ox), a1 = Math.atan2(p[1] + vy * t - oy, p[0] + vx * t - ox), da = a1 - a0;
+    while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const s = Math.max(2, Math.ceil(Math.abs(da) * (R > .8 ? 7 : 4)));
+    for (let k = 0; k <= s; k++) o.push([ox + R * Math.cos(a0 + da * k / s), oy + R * Math.sin(a0 + da * k / s)]);
+  }
+  return o;
+};
+const box = (x0, y0, x1, y1, r) => round([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], r);
+const circ = (R, n = 32) => Array.from({ length: n }, (_, i) => [R * Math.cos(i / n * 6.28318531), R * Math.sin(i / n * 6.28318531)]);
+const SHAPES = {
+  bar: n => box(-.45, -.45, n - .55, .45, .449),
+  rect: (w, h) => box(-.46, -.46, w - .54, h - .54, .28),
+  arch: (w, h) => { const R = (w - .08) / 2; return round([[-.46, -.46, R], [w - .54, -.46, R], [w - .54, h - .54, .2], [-.46, h - .54, .2]], .2); },
+  tri: n => round([[-.5, -.5], [n + .15, -.5], [-.5, n + .15]], .34),
+  gable: n => round([[-1.1, .5], [n - 1 + 1.1, .5], [(n - 1) / 2, -(n - 1) / 2 - .62]], .36),
+  L: (a, b) => round([[-.45, -.45], [a - .55, -.45], [a - .55, .45], [.45, .45], [.45, b - .55], [-.45, b - .55]], .3),
+  T: () => round([[-1.45, -.45], [1.45, -.45], [1.45, .45], [.45, .45], [.45, 1.45], [-.45, 1.45], [-.45, .45], [-1.45, .45]], .3),
+  plus: () => round([[-.45, -1.45], [.45, -1.45], [.45, -.45], [1.45, -.45], [1.45, .45], [.45, .45], [.45, 1.45], [-.45, 1.45], [-.45, .45], [-1.45, .45], [-1.45, -.45], [-.45, -.45]], .3),
+  disc: R => circ(R),
+  gem: () => round([[0, -1.72], [1.72, 0], [0, 1.72], [-1.72, 0]], .3),
+  leaf: n => { const o = [], L = n / 2 + .15, W = .78; for (let i = 0; i < 28; i++) { const t = i / 28 * 6.28318531; o.push([L * Math.cos(t), W * Math.sin(t) * Math.pow(Math.abs(Math.sin(t)), .35)]); } return o; }
+};
+const centroid = q => { let A = 0, x = 0, y = 0; q.forEach((p, i) => { const r = q[(i + 1) % q.length], c = p[0] * r[1] - r[0] * p[1]; A += c; x += (p[0] + r[0]) * c; y += (p[1] + r[1]) * c; }); return [x / 3 / A, y / 3 / A]; };
+const sdf = (q, x, y) => {
+  let m = 1e9, ins = false;
+  for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+    const ax = q[j][0], ay = q[j][1], bx = q[i][0] - ax, by = q[i][1] - ay, px = x - ax, py = y - ay;
+    const l = bx * bx + by * by, t = l ? Math.max(0, Math.min(1, (px * bx + py * by) / l)) : 0, dx = px - bx * t, dy = py - by * t, d = dx * dx + dy * dy;
+    if (d < m) m = d;
+    if ((q[i][1] > y) !== (ay > y) && x < (ax - q[i][0]) * (y - q[i][1]) / (ay - q[i][1]) + q[i][0]) ins = !ins;
+  }
+  m = Math.sqrt(m); return ins ? -m : m;
+};
+// level = {p:[[kind,args,x,y,rot(45deg steps),flip,holes]], b:[[x,y]], f:[[x,y]]}
+const makePane = ([k, args, x, y, rot, flip]) => {
+  const c = Math.cos(rot * Math.PI / 4), s = Math.sin(rot * Math.PI / 4);
+  let q = SHAPES[k](...args).map(([a, b]) => { const X = a * c - b * s, Y = a * s + b * c; return [flip ? x - X : x + X, y + Y]; });
+  const [gx, gy] = centroid(q); q = q.map(p => [p[0] - gx, p[1] - gy]);
+  return { q, gx, gy, R: Math.max(...q.map(p => Math.hypot(...p))), holes: [] };
+};
+const load = L => {
+  const panes = L.p.map(d => { const g = makePane(d); g.holes = d[6].map(h => [h[0] - g.gx, h[1] - g.gy]); return g; });
+  return { panes, holes: [...L.b, ...L.f], start: { b: L.b.map((_, i) => i), s: panes.map(g => ({ x: g.gx, y: g.gy, a: 0, on: true })) } };
+};
+const toLocal = (s, x, y) => { const c = Math.cos(s.a), n = Math.sin(s.a), dx = x - s.x, dy = y - s.y; return [dx * c + dy * n, dy * c - dx * n]; };
+const holeAt = (g, s, x, y) => { const [u, v] = toLocal(s, x, y); return g.holes.find(h => Math.hypot(h[0] - u, h[1] - v) < TOL); };
+const DEG = Math.PI / 180;
+const pose = s => s.k ??= Math.round(s.a / DEG) + ',' + Math.round(s.x * 9) + ',' + Math.round(s.y * 9);
+const clear = (G, i, s, h) => { // does pane i, in pose s, leave hole h open? (remembered per pose)
+  const g = G.panes[i], k = pose(s), m = (g.memo ??= {})[k] ??= []; if (m[h] !== undefined) return m[h];
+  const [x, y] = G.holes[h], l = toLocal(s, x, y);
+  return m[h] = sdf(g.q, l[0], l[1]) >= RB || !!holeAt(g, s, x, y); };
+const canPlace = (G, S, h) => !S.b.includes(h) && S.s.every((s, i) => !s.on || clear(G, i, s, h));
+const pivoted = (P, h, a) => { const c = Math.cos(a), n = Math.sin(a); return { x: P[0] - (h[0] * c - h[1] * n), y: P[1] - (h[0] * n + h[1] * c), a, on: true }; };
+const hits = (g, s, obs) => obs.some(o => { const l = toLocal(s, o[0], o[1]); return Math.hypot(l[0], l[1]) < g.R + RB && sdf(g.q, l[0], l[1]) < RB - .004; });
+// where does a pane come to rest once these bolts are in? returns the new state plus what the animation needs
+const OFF = { on: false };
+const settle = (G, S, info) => {
+  const bolts = S.b.map(i => G.holes[i]), bk = info ? '' : [...S.b].sort((a, b) => a - b).join();
+  return { b: S.b, s: S.s.map((s, i) => {
+    if (!s.on) return s;
+    if (!info) { const m = G.panes[i].rest ??= new Map(), k = pose(s) + '|' + bk; let r = m.get(k); if (!r) m.set(k, r = settle(G, { b: S.b, s: S.s.map((q, j) => j === i ? q : OFF) }, []).s[i]); return r; }
+    const g = G.panes[i], pins = bolts.filter(b => holeAt(g, s, b[0], b[1]));
+    if (pins.length > 1) return s;
+    if (!pins.length) { if (info) info[i] = { drop: true }; return { ...s, on: false }; }
+    const P = pins[0], h = holeAt(g, s, P[0], P[1]), c = Math.cos(s.a), n = Math.sin(s.a);
+    const vx = -(h[0] * c - h[1] * n), vy = -(h[0] * n + h[1] * c), len = Math.hypot(vx, vy);
+    if (len < .04) return s;
+    let phi = Math.atan2(vx, vy); if (Math.abs(phi) > Math.PI - 1e-3) phi = Math.PI - 1e-9;
+    if (Math.abs(phi) < 1e-3) return s;
+    const obs = bolts.filter(b => b !== P && Math.hypot(b[0] - P[0], b[1] - P[1]) < g.R + len + RB), dir = Math.sign(phi), N = Math.ceil(Math.abs(phi) / DEG);
+    let a = s.a, blocked = false;
+    for (let k = 1; k <= N; k++) { const t = s.a + (k === N ? phi : dir * k * DEG); if (hits(g, pivoted(P, h, t), obs)) { blocked = true; break; } a = t; }
+    if (a === s.a) return s;
+    if (info) { let lim = Math.abs(phi); if (!blocked) for (let k = 1; k < lim / DEG; k++) if (hits(g, pivoted(P, h, a + dir * k * DEG), obs)) { lim = (k - 1) * DEG; break; }
+      info[i] = { P, h, from: s.a, to: a, eq: s.a + phi, blocked, lim, dir, len }; }
+    return pivoted(P, h, a);
+  }) };
+};
+const move = (G, S, from, to, info) => settle(G, { b: S.b.map(i => i === from ? to : i), s: S.s }, info);
+const won = S => S.s.every(s => !s.on);
+const key = S => [...S.b].sort((a, b) => a - b).join() + '|' + S.s.map(s => s.on ? pose(s) : 'x').join(';');
+// breadth-first search as a generator, so that the page can run it in slices
+function* search(G, S0, cap) {
+  const seen = new Set([key(S0)]), Q = [{ S: S0 }];
+  for (let i = 0; i < Q.length; i++) {
+    const n = Q[i];
+    const free = G.holes.map((_, h) => h).filter(h => canPlace(G, n.S, h));
+    for (const f of n.S.b) for (const t of free) {
+      const S = move(G, n.S, f, t), k = key(S); if (seen.has(k)) continue; seen.add(k);
+      const m = { S, up: n, m: [f, t] };
+      if (won(S)) { const path = []; for (let q = m; q.up; q = q.up) path.unshift(q.m); return { path, states: seen.size }; }
+      Q.push(m);
+    }
+    if (seen.size > cap) return { cap: true, states: seen.size };
+    if (i % 20 === 19) yield;
+  }
+  return { path: null, states: seen.size };
+}
+
+const LEVELS = [
+{par:2,p:[["arch",[4,4],1,3,0,0,[[4,6],[1,6]]]],b:[[4,6],[1,6]],f:[[3,1],[2,2],[4,5]]},
+{par:3,p:[["arch",[2,3],2,1,0,0,[[2,3],[3,3],[3,2]]],["arch",[4,4],1,3,0,0,[[2,3],[3,3]]]],b:[[2,3],[3,3],[3,2]],f:[[4,0],[5,5]]},
+{par:4,p:[["arch",[4,4],1,0,0,0,[[2,2],[3,2],[4,1]]],["rect",[4,2],1,4,0,0,[[4,5],[1,5]]]],b:[[2,2],[3,2],[4,5],[1,5]],f:[[5,3],[4,1]]},
+{par:4,p:[["gable",[5],0,2,0,0,[[3,1],[2,1],[2,2]]],["gable",[5],5,2,0,1,[[3,1],[2,1],[2,2]]],["arch",[4,4],1,3,0,0,[[4,4],[1,4]]]],b:[[3,1],[2,1],[4,4],[1,4]],f:[[0,6],[5,4],[4,5],[2,2]]},
+{par:5,p:[["arch",[3,3],1,4,0,0,[[1,5],[2,6],[3,5]]],["arch",[3,3],4,4,0,1,[[2,6],[3,5]]],["arch",[4,4],1,0,0,0,[[4,1],[1,1],[3,1]]]],b:[[1,5],[2,6],[3,5],[4,1],[1,1]],f:[[5,6],[3,1]]},
+{par:6,p:[["arch",[3,3],3,4,0,0,[[4,5],[3,6],[3,5]]],["arch",[3,3],2,4,0,1,[[2,5],[1,6]]],["disc",[1.42],2.5,2,0,0,[[2,2],[3,2]]]],b:[[4,5],[3,6],[2,5],[1,6],[2,2],[3,2]],f:[[3,0],[5,3],[0,6],[3,5]]},
+{par:6,p:[["rect",[4,2],1,1,0,0,[[3,2],[2,2],[2,1]]],["arch",[2,3],3,4,0,0,[[4,6],[3,6]]],["arch",[2,3],2,4,0,1,[[1,6],[2,5]]],["rect",[2,3],2,1,0,0,[[3,2],[2,2]]]],b:[[3,2],[2,2],[4,6],[3,6],[1,6],[2,5]],f:[[5,5],[0,4],[4,1],[2,1]]},
+{par:6,p:[["plus",[],4,1,0,0,[[5,1],[4,2],[4,0],[3,1]]],["plus",[],1,1,0,1,[[1,2],[2,1]]],["rect",[4,2],1,2,0,0,[[4,2],[1,2],[1,3]]],["rect",[2,2],2,0,0,0,[[2,1],[3,1]]]],b:[[5,1],[4,2],[4,0],[1,2],[2,1],[3,1]],f:[[5,2],[3,4],[3,2],[1,3]]},
+{par:7,p:[["leaf",[4],2.5,3,0,0,[[1,3],[4,3]]],["disc",[1.42],4,2,0,0,[[4,3],[4,1],[5,2],[4,2]]],["disc",[1.42],1,2,0,1,[[1,3],[1,2]]],["rect",[2,2],2,0,0,0,[[3,0],[2,0]]]],b:[[1,3],[4,3],[4,1],[5,2],[1,2],[3,0],[2,0]],f:[[0,5],[4,2],[1,1]]},
+{par:6,p:[["gable",[3],1,2,0,0,[[2,2],[3,2]]],["gable",[3],4,2,0,1,[[2,2],[3,2]]],["rect",[2,3],3,4,0,0,[[3,4],[4,4]]],["rect",[2,3],2,4,0,1,[[1,4],[2,5]]],["rect",[4,2],1,2,0,0,[[2,2],[3,2],[4,3]]]],b:[[2,2],[3,2],[3,4],[4,4],[1,4],[2,5]],f:[[1,0],[5,2],[1,3],[4,3]]},
+{par:7,p:[["rect",[3,2],0,2,0,0,[[2,2],[0,3]]],["rect",[3,2],5,2,0,1,[[3,2],[3,3]]],["rect",[4,2],2,0,0,0,[[3,0],[2,0]]],["rect",[4,2],3,0,0,1,[[3,0],[2,0]]],["arch",[4,4],1,3,0,0,[[3,3],[4,6]]]],b:[[2,2],[0,3],[3,2],[3,3],[3,0],[2,0],[4,6]],f:[[0,6],[0,4]]},
+{par:7,p:[["arch",[3,3],0,0,0,0,[[1,0],[0,1],[2,2]]],["arch",[3,3],5,0,0,1,[[3,2],[5,1]]],["gable",[5],1,3,0,0,[[2,2],[3,2]]],["gable",[5],4,3,0,1,[[2,2],[3,2]]],["disc",[1.42],2.5,5,0,0,[[3,5],[2,5]]]],b:[[1,0],[0,1],[2,2],[3,2],[5,1],[3,5],[2,5]],f:[[1,6],[0,4],[0,3],[4,0]]},
+{par:8,p:[["arch",[4,4],0,0,0,0,[[2,3],[3,3]]],["arch",[4,4],5,0,0,1,[[2,3],[3,3]]],["rect",[2,3],0,4,0,0,[[0,6],[1,6]]],["rect",[2,3],5,4,0,1,[[5,6],[5,5],[4,5]]]],b:[[2,3],[3,3],[0,6],[1,6],[5,6],[5,5],[4,5]],f:[[2,4],[3,4]]},
+{par:8,p:[["rect",[3,2],0,4,0,0,[[2,5],[2,4]]],["rect",[3,2],5,4,0,1,[[3,4],[5,4]]],["arch",[2,3],4,0,0,0,[[4,2],[5,1]]],["arch",[2,3],1,0,0,1,[[1,2],[0,1]]],["arch",[4,4],1,0,0,0,[[4,2],[1,2]]]],b:[[2,5],[2,4],[3,4],[5,4],[4,2],[5,1],[1,2],[0,1]],f:[[5,3],[0,4]]},
+{par:7,p:[["L",[3,3],3,6,4,0,[[2,6],[3,6]]],["L",[3,3],2,6,4,1,[[2,6],[3,6],[2,4]]],["bar",[4],4,1,4,0,[[4,1],[1,1]]],["arch",[4,4],0,3,0,0,[[2,6],[3,6],[2,4],[0,5]]],["arch",[4,4],5,3,0,1,[[2,6],[3,6],[2,4]]],["disc",[1.12],2.5,2,0,0,[[2,2],[3,2]]]],b:[[2,6],[3,6],[2,4],[4,1],[1,1],[2,2],[3,2]],f:[[1,0],[3,0],[0,5]]},
+{par:8,p:[["arch",[2,3],1,2,0,0,[[1,4],[2,4]]],["arch",[2,3],4,2,0,1,[[4,4],[3,4]]],["disc",[1.42],2,4,0,0,[[1,4],[2,4],[3,4]]],["disc",[1.42],3,4,0,1,[[2,4],[4,4],[3,4]]],["tri",[3],0,0,0,0,[[1,1],[0,1]]],["tri",[3],5,0,0,1,[[5,0],[3,0],[5,1]]]],b:[[1,4],[2,4],[4,4],[3,4],[1,1],[0,1],[5,0],[3,0]],f:[[5,5],[5,1]]},
+{par:8,p:[["arch",[4,4],1,3,0,0,[[4,6],[1,6],[3,3]]],["L",[2,3],3,1,0,0,[[3,1],[3,3]]],["L",[2,3],2,1,0,1,[[2,2],[2,1]]],["rect",[3,2],3,0,0,0,[[3,1],[5,1],[3,0]]],["rect",[3,2],2,0,0,1,[[2,1],[2,0]]]],b:[[4,6],[1,6],[3,1],[3,3],[2,2],[2,1],[5,1],[2,0]],f:[[0,2],[3,0]]},
+{par:8,p:[["rect",[2,2],2,2,0,0,[[3,3],[2,3],[3,2],[2,2]]],["rect",[3,2],1,1,0,0,[[3,2],[2,2]]],["rect",[3,2],4,1,0,1,[[3,2],[2,2],[4,2]]],["rect",[2,3],4,3,0,0,[[5,4],[4,5],[4,4]]],["rect",[2,3],1,3,0,1,[[1,5],[0,3]]],["rect",[4,2],1,4,0,0,[[4,5],[1,5]]]],b:[[3,3],[2,3],[3,2],[2,2],[5,4],[4,5],[1,5],[0,3]],f:[[5,0],[4,4],[4,2]]},
+{par:8,p:[["rect",[2,3],0,3,0,0,[[1,5],[0,4]]],["rect",[2,3],5,3,0,1,[[4,3],[5,4]]],["L",[2,3],2,0,2,0,[[2,1],[1,0]]],["L",[2,3],3,0,2,1,[[3,1],[4,0]]],["gable",[3],3,1,0,0,[[3,1],[4,0]]],["gable",[3],2,1,0,1,[[2,1],[1,0]]],["rect",[2,2],2,0,0,0,[[2,1],[3,1]]]],b:[[1,5],[0,4],[4,3],[5,4],[2,1],[1,0],[3,1],[4,0]],f:[[0,2],[5,6]]},
+{par:9,p:[["tri",[2],5,1,2,0,[[5,2],[5,1]]],["tri",[2],0,1,2,1,[[0,2],[0,1]]],["gem",[],3,4,0,0,[[4,4],[3,4],[2,4]]],["gem",[],2,4,0,1,[[3,4],[2,4],[1,4]]],["bar",[2],2,4,0,0,[[3,4],[2,4]]],["rect",[4,2],1,2,0,0,[[2,2],[3,2]]]],b:[[5,2],[5,1],[0,2],[0,1],[4,4],[3,4],[2,4],[2,2],[3,2]],f:[[0,0],[4,1],[1,4]]},
+{par:8,p:[["L",[3,3],0,2,0,0,[[0,3],[2,2],[1,2]]],["L",[3,3],5,2,0,1,[[5,3],[5,2],[5,4]]],["rect",[3,2],1,5,0,0,[[1,5],[2,5],[3,5]]],["rect",[3,2],4,5,0,1,[[2,5],[3,5]]],["arch",[3,3],1,3,0,0,[[1,5],[2,5],[3,5]]],["arch",[3,3],4,3,0,1,[[2,5],[3,5]]],["arch",[4,4],1,0,0,0,[[2,2],[1,2]]]],b:[[0,3],[2,2],[5,3],[5,2],[1,5],[2,5],[3,5],[1,2]],f:[[0,0],[5,4]]},
+{par:9,p:[["L",[3,3],0,6,6,0,[[0,4],[0,5]]],["L",[3,3],5,6,6,1,[[4,6],[5,4],[5,5]]],["rect",[4,2],2,1,0,0,[[2,2],[3,2]]],["rect",[4,2],3,1,0,1,[[2,2],[3,2],[0,1]]],["arch",[2,3],0,3,0,0,[[0,4],[0,5]]],["arch",[2,3],5,3,0,1,[[5,4],[5,5]]],["bar",[4],4,3,4,0,[[3,3],[2,3]]]],b:[[0,4],[0,5],[4,6],[5,4],[2,2],[3,2],[5,5],[3,3],[2,3]],f:[[1,0],[0,1],[2,6]]},
+{par:8,p:[["bar",[2],3,2,0,0,[[4,2],[3,2]]],["bar",[2],2,2,0,1,[[1,2],[2,2]]],["T",[],3,1,6,0,[[3,2],[3,0]]],["T",[],2,1,6,1,[[2,2],[2,1]]],["arch",[3,3],1,4,0,0,[[2,6],[3,6]]],["arch",[3,3],4,4,0,1,[[2,6],[3,6]]],["tri",[3],5,2,2,0,[[4,2],[3,2]]],["tri",[3],0,2,2,1,[[1,2],[2,2]]]],b:[[4,2],[3,2],[1,2],[2,2],[3,0],[2,1],[2,6],[3,6]],f:[[5,5],[4,0],[0,3]]},
+{par:9,p:[["plus",[],1,5,0,0,[[2,5],[1,5]]],["plus",[],4,5,0,1,[[4,6],[5,5]]],["T",[],1,4,6,0,[[1,5],[1,3]]],["T",[],4,4,6,1,[[4,3],[3,4]]],["leaf",[4],1,2,6,0,[[1,3],[1,1]]],["leaf",[4],4,2,6,1,[[4,3],[4,2]]]],b:[[2,5],[1,5],[4,6],[5,5],[1,3],[4,3],[3,4],[1,1],[4,2]],f:[[0,0],[0,1]]},
+{par:9,p:[["bar",[4],4,0,4,0,[[2,0],[3,0]]],["tri",[3],4,0,2,0,[[2,0],[3,0]]],["tri",[3],1,0,2,1,[[2,0],[3,0]]],["tri",[2],0,4,0,0,[[0,4],[1,4]]],["tri",[2],5,4,0,1,[[4,4],[5,4],[5,5]]],["L",[2,3],1,6,6,0,[[3,6],[2,6]]],["L",[2,3],4,6,6,1,[[3,6],[2,6]]],["rect",[4,2],1,3,0,0,[[1,4],[4,4],[3,3]]]],b:[[2,0],[3,0],[0,4],[1,4],[4,4],[5,4],[5,5],[3,6],[2,6]],f:[[0,0],[3,3],[0,5]]},
+{par:10,p:[["arch",[3,3],0,0,0,0,[[1,1],[2,1]]],["arch",[3,3],5,0,0,1,[[5,1],[4,1],[3,1]]],["gable",[3],2,1,0,0,[[2,1],[4,1],[3,1]]],["gable",[3],3,1,0,1,[[1,1],[2,1],[3,1]]],["arch",[3,3],0,3,0,0,[[2,5],[1,3]]],["arch",[3,3],5,3,0,1,[[5,5],[3,5],[3,4]]],["disc",[1.12],2.5,1,0,0,[[2,1],[3,1]]]],b:[[1,1],[2,1],[5,1],[4,1],[2,5],[1,3],[5,5],[3,5],[3,4],[3,1]],f:[[1,6],[5,6],[1,4],[4,2]]},
+{par:10,p:[["rect",[2,2],1,1,0,0,[[2,2],[1,2],[2,1]]],["rect",[2,2],4,1,0,1,[[3,2],[4,2]]],["gem",[],2,5,0,0,[[3,5],[2,5]]],["gem",[],3,5,0,1,[[3,5],[2,5]]],["plus",[],1,1,0,0,[[1,2],[2,1]]],["plus",[],4,1,0,1,[[4,2],[4,0]]],["rect",[4,2],0,3,0,0,[[2,3],[3,3]]],["rect",[4,2],5,3,0,1,[[2,3],[3,3]]]],b:[[2,2],[1,2],[2,1],[3,2],[4,2],[3,5],[2,5],[4,0],[2,3],[3,3]],f:[[5,2],[0,6],[4,1],[5,1]]},
+{par:9,p:[["gable",[3],3,4,0,0,[[5,4],[4,4]]],["gable",[3],2,4,0,1,[[2,4],[0,4],[1,4]]],["gable",[3],2,4,0,0,[[4,4],[2,4]]],["gable",[3],3,4,0,1,[[2,4],[1,4]]],["rect",[3,2],1,5,0,0,[[3,6],[2,6]]],["rect",[3,2],4,5,0,1,[[3,6],[2,6]]],["bar",[5],4,4,6,0,[[4,4],[4,2]]],["bar",[5],1,4,6,1,[[1,4],[1,2]]],["rect",[4,2],1,5,0,0,[[3,6],[2,6]]]],b:[[5,4],[4,4],[2,4],[0,4],[1,4],[3,6],[2,6],[4,2],[1,2]],f:[[0,2],[4,1]]},
+{par:11,p:[["arch",[3,3],0,3,0,0,[[2,5],[0,5]]],["arch",[3,3],5,3,0,1,[[3,5],[5,5],[4,3]]],["rect",[2,3],2,1,0,0,[[3,2],[2,2]]],["bar",[3],1,6,0,0,[[3,6],[2,6]]],["bar",[3],4,6,0,1,[[3,6],[2,6]]],["gem",[],4,2,0,0,[[4,3],[3,2],[5,2]]],["gem",[],1,2,0,1,[[2,2],[1,1],[1,2]]],["rect",[2,2],2,2,0,0,[[3,2],[2,2]]]],b:[[2,5],[0,5],[3,5],[5,5],[4,3],[3,2],[2,2],[3,6],[2,6],[5,2],[1,1]],f:[[3,0],[1,2]]},
+{par:10,p:[["plus",[],3,3,0,0,[[3,4],[3,2]]],["plus",[],2,3,0,1,[[2,4],[2,2]]],["gable",[3],2,6,0,0,[[3,6],[2,6]]],["gable",[3],3,6,0,1,[[3,6],[2,6]]],["arch",[2,3],3,3,0,0,[[3,4],[4,4]]],["arch",[2,3],2,3,0,1,[[2,4],[1,4]]],["rect",[2,2],4,3,0,0,[[4,4],[5,4]]],["rect",[2,2],1,3,0,1,[[1,4],[0,4]]],["disc",[1.12],2.5,4.5,0,0,[[3,4],[2,4]]]],b:[[3,4],[3,2],[2,4],[2,2],[3,6],[2,6],[4,4],[1,4],[5,4],[0,4]],f:[[5,2],[2,0]]},
+{par:11,p:[["disc",[1.12],3.5,3.5,0,0,[[4,4],[3,4],[4,3]]],["disc",[1.12],1.5,3.5,0,1,[[2,4],[1,4]]],["gem",[],4,4,0,0,[[4,4],[3,4],[4,3]]],["gem",[],1,4,0,1,[[2,4],[1,4]]],["bar",[3],5,3,6,0,[[5,1],[5,2]]],["bar",[3],0,3,6,1,[[0,1],[0,2]]],["rect",[2,3],2,4,0,0,[[3,4],[2,4],[2,6]]]],b:[[4,4],[3,4],[4,3],[2,4],[1,4],[5,1],[5,2],[0,1],[0,2],[2,6]],f:[[0,0],[3,0]]},
+{par:11,p:[["L",[3,3],2,2,2,0,[[2,4],[0,2]]],["L",[3,3],3,2,2,1,[[3,4],[4,2]]],["arch",[2,3],2,2,0,0,[[2,4],[3,4]]],["T",[],2,1,2,0,[[2,0],[2,1]]],["T",[],3,1,2,1,[[3,1],[3,0]]],["arch",[2,3],4,1,0,0,[[4,2],[5,3],[4,3]]],["arch",[2,3],1,1,0,1,[[0,2],[0,3]]],["disc",[1.42],2.5,4,0,0,[[2,4],[3,4]]]],b:[[2,4],[0,2],[3,4],[4,2],[2,0],[2,1],[3,1],[3,0],[5,3],[0,3]],f:[[5,5],[4,3]]},
+{par:12,p:[["arch",[3,3],2,1,0,0,[[4,3],[2,3],[3,3],[3,2]]],["arch",[3,3],3,1,0,1,[[2,3],[3,3]]],["tri",[3],5,0,2,0,[[3,0],[4,0]]],["tri",[3],0,0,2,1,[[0,0],[1,0]]],["disc",[1.42],2.5,5,0,0,[[2,5],[3,5]]],["rect",[2,3],2,3,0,0,[[2,3],[3,3],[2,5],[3,5]]]],b:[[4,3],[2,3],[3,3],[3,0],[4,0],[0,0],[1,0],[2,5],[3,5]],f:[[5,6],[3,2],[1,3]]},
+{par:12,p:[["arch",[2,3],4,3,0,0,[[4,4],[5,4]]],["arch",[2,3],1,3,0,1,[[0,4],[1,4],[1,5]]],["arch",[3,3],3,0,0,0,[[4,1],[5,1]]],["arch",[3,3],2,0,0,1,[[0,2],[1,1],[2,2]]],["rect",[2,3],3,4,0,0,[[4,4],[3,5],[4,6]]],["rect",[2,3],2,4,0,1,[[1,4],[1,5]]],["tri",[3],1,5,6,0,[[1,4],[1,5],[3,5]]],["tri",[3],4,5,6,1,[[4,4],[3,5]]]],b:[[4,4],[5,4],[0,4],[1,4],[1,5],[4,1],[5,1],[0,2],[1,1],[3,5],[4,6]],f:[[5,6],[2,2],[2,6]]},
+{par:11,p:[["arch",[2,3],1,0,0,0,[[1,2],[2,2],[2,1]]],["arch",[2,3],4,0,0,1,[[4,1],[3,1]]],["arch",[4,4],2,3,0,0,[[2,5],[3,5]]],["arch",[4,4],3,3,0,1,[[2,5],[3,5],[1,4],[1,3]]],["rect",[4,2],1,2,0,0,[[1,2],[2,2],[1,3]]]],b:[[1,2],[2,2],[2,1],[4,1],[3,1],[2,5],[3,5],[1,4]],f:[[5,0],[4,3],[1,3]]},
+{par:13,p:[["disc",[1.42],4,2.5,0,0,[[4,2],[4,3]]],["disc",[1.42],1,2.5,0,1,[[1,3],[1,2]]],["rect",[3,2],1,3,0,0,[[1,3],[2,4],[3,4]]],["rect",[3,2],4,3,0,1,[[4,3],[2,4],[3,4]]],["rect",[2,3],2,3,0,0,[[2,4],[3,4],[3,5],[2,5]]],["bar",[5],1,2,0,0,[[4,2],[1,2]]],["bar",[5],4,2,0,1,[[4,2],[1,2]]],["rect",[2,2],2,0,0,0,[[2,0],[3,0]]],["bar",[2],2,0,0,0,[[2,0],[3,0]]]],b:[[4,2],[4,3],[1,3],[1,2],[2,4],[3,4],[2,0],[3,0]],f:[[4,0],[3,5],[2,5]]}
+];
+
+const $ = i => document.getElementById(i), cv = $('c'), X = cv.getContext('2d'), TAU = Math.PI * 2;
+const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COL = ['#2468e6', '#e3203f', '#f8ab12', '#12a873', '#f0609a', '#14b4cc', '#7f48d6', '#f26a1b', '#8fc41f'];
+const rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t * t * (3 - 2 * t);
+let save = { stars: {}, lv: 0, snd: true, timed: false };
+try { save = { ...save, ...JSON.parse(localStorage.getItem('glasklart') || '{}') }; } catch {}
+const keep = () => { try { localStorage.setItem('glasklart', JSON.stringify(save)); } catch {} };
+
+// ---- Sound, all synthesised
+let ac;
+const wake = () => { if (!save.snd) return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
+const tone = (f, len, v, t = 0, type = 'sine') => { if (!ac || !save.snd) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .004); g.gain.exponentialRampToValueAtTime(.0001, n + len); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + len + .05); };
+const hiss = (len, v, f, t = 0) => { if (!ac || !save.snd) return; const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; q.type = 'highpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(ac.destination); s.start(ac.currentTime + t); };
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+const S_ = {
+  lift() { for (let i = 0; i < 4; i++) hiss(.025, .16, 2500 + i * 300, i * .045); },
+  seat() { for (let i = 0; i < 3; i++) hiss(.03, .18, 1800, i * .04); tone(1900, .16, .05, .12); tone(2870, .1, .03, .12); },
+  no() { tone(190, .14, .12, 0, 'triangle'); },
+  clink() { tone(2400, .22, .04); tone(3610, .14, .02); },
+  smash(i) { hiss(.5, .22, 3200); const f = SCALE[i % 9]; tone(f, 1.3, .1); tone(f * 2.76, .8, .05); tone(f * 5.4, .4, .025); for (let k = 0; k < 7; k++) tone(rnd(2500, 6500), .12, .018, rnd(.05, .5)); },
+  win() { [0, 2, 3, 5, 7].forEach((n, i) => { tone(SCALE[n], 1.4, .09, i * .1); tone(SCALE[n] * 2, .9, .03, i * .1); }); }
+};
+
+// ---- Layout and scenery
+let W, H, u, ox, oy, dpr, bench, bg, boardImg;
+const sx = x => ox + x * u, sy = y => oy + y * u;
+const BX = -.9, BY = -.9, BW = COLS + .8, BH = ROWS + 1.5, DRILL = [2.5, 6.95];
+const layer = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr); f(g); return c; };
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const lin = (g, x0, y0, x1, y1, ...s) => { const l = g.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => l.addColorStop(i / (s.length - 1), c)); return l; };
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+function bottle(g, x, base, w, h, neck, col, stem) {
+  const nw = w * neck, sh = h * .62;
+  g.save(); g.translate(x, base);
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.globalAlpha = .4; g.beginPath(); g.moveTo(-w * .4, 0); g.lineTo(w * .5, 0); g.lineTo(w * 1.7, u * .5); g.lineTo(w * .5, u * .5); g.fill(); g.restore();
+  if (stem) { g.strokeStyle = '#7c2f36'; g.lineWidth = u * .05; g.lineCap = 'round'; for (const k of [-1, .2, 1.1]) { const tx = k * w * 1.1, ty = -h * (1.75 - Math.abs(k) * .2); g.beginPath(); g.moveTo(0, -h * .5); g.quadraticCurveTo(0, -h * 1.2, tx, ty); g.stroke(); for (let i = 0; i < 6; i++) { const t = .5 + i * .1, px = tx * t * t, py = mix(-h * .5, ty, t); g.fillStyle = i % 2 ? '#c9243f' : '#e2603f'; g.beginPath(); g.ellipse(px + (i % 2 ? 1 : -1) * u * .13, py, u * .17, u * .08, i % 2 ? -.6 : .6, 0, TAU); g.fill(); } } }
+  const p = new Path2D(); p.moveTo(-w / 2, -6); p.quadraticCurveTo(-w / 2, 0, -w / 2 + 6, 0); p.lineTo(w / 2 - 6, 0); p.quadraticCurveTo(w / 2, 0, w / 2, -6); p.lineTo(w / 2, -sh); p.bezierCurveTo(w / 2, -h * .8, nw / 2, -h * .74, nw / 2, -h * .88); p.lineTo(nw / 2, -h); p.lineTo(-nw / 2, -h); p.lineTo(-nw / 2, -h * .88); p.bezierCurveTo(-nw / 2, -h * .74, -w / 2, -h * .8, -w / 2, -sh); p.closePath();
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.globalAlpha = .82; g.fill(p); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.save(); g.clip(p); g.fillStyle = lin(g, -w / 2, 0, w / 2, 0, '#ffffff66', '#ffffff00', '#ffffff10', '#46131f55'); g.fillRect(-w, -h, w * 2, h); g.fillStyle = '#ffffffb0'; rr(g, -w * .36, -sh * .95, w * .1, sh * .7, w * .05); g.fill(); g.restore();
+  g.fillStyle = '#fff3dd'; g.globalAlpha = .75; rr(g, -nw * .65, -h - 4, nw * 1.3, 7, 3); g.fill(); g.restore();
+}
+function size() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
+  const top = 74, foot = W < 561 ? 104 : 108;
+  u = Math.max(18, Math.min((W - 24) / (BW + .1), (H - top - foot) / BH));
+  ox = W / 2 - (COLS - 1) / 2 * u; const free = H - top - foot - BH * u; oy = top + free * .5 - BY * u; bench = oy + (BY + BH) * u - u * .12;
+  bg = layer(W, H, g => {
+    g.fillStyle = lin(g, 0, 0, W * .5, H, '#ffc58c', '#f39a63', '#dd6a4f'); g.fillRect(0, 0, W, H);
+    const r = seeded(7);
+    for (let i = 0; i < 260; i++) { g.fillStyle = r() < .5 ? '#ffffff0c' : '#7c2f360a'; g.beginPath(); g.ellipse(r() * W, r() * bench, 20 + r() * 90, 3 + r() * 9, -.3, 0, TAU); g.fill(); }
+    // sunlight through a tall arched window, thrown slantwise over the wall
+    const win = (x, y, w, h, soft) => { g.save(); g.transform(1, .16, -.34, 1, x + h * .3, y); g.shadowColor = '#ffedb8'; g.shadowBlur = soft * dpr; g.fillStyle = '#ffe3a466';
+      for (const [cx, cw] of [[0, .47], [.53, .47]]) { const X0 = w * cx, w1 = w * cw; g.beginPath(); if (cx) { g.moveTo(X0, h * .3); g.lineTo(X0, 0); g.quadraticCurveTo(X0 + w1, h * .04, X0 + w1, h * .3); } else { g.moveTo(X0 + w1, h * .3); g.lineTo(X0 + w1, 0); g.quadraticCurveTo(X0, h * .04, X0, h * .3); } g.fill(); for (const v of [.33, .67]) g.fillRect(X0, h * v, w1, h * .3); }
+      g.restore(); };
+    const s = Math.max(H, W * .7); win(W * .5 - s * .74, -s * .04, s * .56, s * .98, 26); win(W * .5 + s * .1, -s * .04, s * .56, s * .98, 26);
+    // shadow of a plant in the window
+    g.save(); g.globalCompositeOperation = 'multiply'; g.strokeStyle = g.fillStyle = '#e8875f'; g.globalAlpha = .55; g.lineWidth = 5;
+    for (const [bx, by, a0, n] of [[W * .5 - s * .62, H * .3, -.5, 7], [W * .5 + s * .66, H * .12, 2.3, 7]]) for (let k = 0; k < n; k++) { const a = a0 + k * .3, L = s * (.16 + r() * .1); g.save(); g.translate(bx, by); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .5, -L * .2, L, 0); g.stroke(); for (let i = 2; i < 9; i++) for (const d of [-1, 1]) { g.beginPath(); g.ellipse(L * i / 9, -L * .16 * Math.sin(i / 9 * 3) + d * L * .07, L * .1, L * .028, d * .8, 0, TAU); g.fill(); } g.restore(); }
+    g.restore();
+    // workbench
+    const d = u * .75; g.fillStyle = '#46131f55'; g.fillRect(0, bench - 5, W, 6);
+    g.fillStyle = lin(g, 0, bench, W, bench, '#c4574a', '#a93c40', '#8b2b38'); g.fillRect(0, bench, W, d + 1);
+    g.fillStyle = '#ffd9a03a'; g.beginPath(); g.moveTo(W * .5 - s * .6, bench); g.lineTo(W * .5 - s * .05, bench); g.lineTo(W * .5 - s * .2, bench + d); g.lineTo(W * .5 - s * .75, bench + d); g.fill();
+    for (let i = 0; i < 26; i++) { g.strokeStyle = '#46131f1c'; g.lineWidth = 1 + r(); const y = bench + r() * d, x = r() * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 60 + r() * 260, y + r() * 2); g.stroke(); }
+    g.fillStyle = lin(g, 0, bench + d, 0, H, '#7a2431', '#46131f'); g.fillRect(0, bench + d, W, H); g.fillStyle = '#ffb98566'; g.fillRect(0, bench + d, W, 2);
+    const side = ox + BX * u;
+    if (side > u * 2.1) { const q = side, z = W - side, b = bench + u * .22;
+      bottle(g, q - u * 1.15, b, u * 1.05, u * 2.1, .42, '#1c9fb8', true); if (side > u * 3.4) { bottle(g, q - u * 2.5, b + u * .1, u * .85, u * 2.9, .32, '#e2a11c'); } if (side > u * 4.8) bottle(g, q - u * 3.9, b, u * 1.4, u * 1.5, .5, '#d43f63');
+      bottle(g, z + u * 1, b, u * .8, u * 3.1, .34, '#2f62d6'); if (side > u * 3.4) bottle(g, z + u * 2.4, b + u * .1, u * 1.3, u * 1.8, .5, '#1d9b6c', true); if (side > u * 4.8) bottle(g, z + u * 3.9, b, u * .8, u * 2.4, .36, '#ef7d22'); }
+  });
+  boardImg = layer(W, H, g => {
+    const x = sx(BX), y = sy(BY), w = BW * u, h = BH * u, f = u * .17;
+    g.save(); g.shadowColor = '#5a1523a0'; g.shadowBlur = u * .7 * dpr; g.shadowOffsetX = u * .28 * dpr; g.shadowOffsetY = u * .24 * dpr; g.fillStyle = '#8a5210'; rr(g, x, y, w, h, u * .5); g.fill(); g.restore();
+    g.fillStyle = lin(g, x, y, x + w, y + h, '#ffe9a6', '#e0a436', '#a9660f', '#e9b850', '#8a5210'); rr(g, x, y, w, h, u * .5); g.fill();
+    g.strokeStyle = '#fff6d2b0'; g.lineWidth = 1.5; rr(g, x + 1.5, y + 1.5, w - 3, h - 3, u * .48); g.stroke();
+    g.save(); rr(g, x + f, y + f, w - 2 * f, h - 2 * f, u * .36); g.clip(); g.fillStyle = lin(g, x, y, x + w, y + h, '#fffdf4', '#fff3da', '#fbdfb8'); g.fillRect(x, y, w, h);
+    const r = seeded(31); for (let i = 0; i < 500; i++) { g.fillStyle = r() < .5 ? '#c98f5822' : '#ffffff90'; g.beginPath(); g.arc(x + r() * w, y + r() * h, r() * u * .03 + .4, 0, TAU); g.fill(); }
+    g.strokeStyle = '#7a3a1a66'; g.lineWidth = u * .1; g.shadowColor = '#7a3a1a'; g.shadowBlur = u * .22 * dpr; g.shadowOffsetX = g.shadowOffsetY = u * .05 * dpr; rr(g, x + f - u * .04, y + f - u * .04, w - 2 * f + u * .08, h - 2 * f + u * .08, u * .38); g.stroke(); g.restore();
+  });
+  if (G) dress();
+}
+// sprites for each pane, redrawn when the size changes
+function dress() {
+  G.panes.forEach((g, i) => {
+    const col = COL[(i * (G.step) + lv) % COL.length], p = new Path2D(), o = new Path2D(); g.col = col; g.glass = p; g.edge = o;
+    g.q.forEach((q, k) => { for (const t of [p, o]) t[k ? 'lineTo' : 'moveTo'](q[0] * u, q[1] * u); }); p.closePath(); o.closePath();
+    for (const h of g.holes) { p.moveTo((h[0] + .25) * u, h[1] * u); p.arc(h[0] * u, h[1] * u, .25 * u, 0, TAU); }
+    const s = (g.half = (g.R + .5) * u) * 2, r = seeded(i * 977 + lv * 31 + 5);
+    g.body = layer(s, s, c => { c.translate(s / 2, s / 2); c.save(); c.clip(p, 'evenodd'); c.fillStyle = col; c.fillRect(-s, -s, s * 2, s * 2);
+      const a = r() * 3; c.rotate(a); for (let k = 0; k < 16; k++) { const y = mix(-s / 2, s / 2, r()), w = u * (.05 + r() * .22), am = u * r() * .4; c.strokeStyle = k % 3 ? '#ffffff' : '#30001a'; c.globalAlpha = k % 3 ? .1 + r() * .14 : .1; c.lineWidth = w; c.beginPath(); c.moveTo(-s / 2, y); c.bezierCurveTo(-s / 6, y - am, s / 6, y + am * 1.4, s / 2, y - am * .4); c.stroke(); } c.rotate(-a);
+      c.globalAlpha = .5; c.fillStyle = '#fff'; for (let k = 0; k < g.R * 9; k++) { c.beginPath(); c.arc((r() - .5) * s, (r() - .5) * s, u * (.012 + r() * .022), 0, TAU); c.fill(); }
+      c.globalAlpha = 1; const q = c.createRadialGradient(0, 0, 0, 0, 0, g.R * u); q.addColorStop(0, '#ffffff4d'); q.addColorStop(1, '#ffffff00'); c.fillStyle = q; c.fillRect(-s, -s, s * 2, s * 2); c.restore(); });
+    g.cast = layer(s, s, c => { c.shadowColor = col; c.shadowBlur = u * .17 * dpr; c.shadowOffsetX = s * 2 * dpr; c.translate(s / 2 - s * 2, s / 2); c.fill(p, 'evenodd'); });
+  });
+}
+function pane(g, s, lift = 0, sc = 1) {
+  const x = sx(s.x), y = sy(s.y), c = Math.cos(s.a), n = Math.sin(s.a), h = g.half;
+  const off = u * (.13 + lift * .5);
+  X.save(); X.translate(x + off, y + off); X.rotate(s.a); X.globalCompositeOperation = 'multiply'; X.globalAlpha = .5 * (1 - lift * .6); X.drawImage(g.cast, -h, -h, h * 2, h * 2); X.restore();
+  X.save(); X.translate(x, y); X.rotate(s.a); X.scale(sc, sc);
+  X.globalCompositeOperation = 'multiply'; X.globalAlpha = .93; X.drawImage(g.body, -h, -h, h * 2, h * 2); X.globalCompositeOperation = 'source-over'; X.globalAlpha = .4; X.drawImage(g.body, -h, -h, h * 2, h * 2); X.globalAlpha = 1;
+  X.clip(g.glass, 'evenodd');
+  // light comes from the upper left whatever way the pane hangs
+  const L = (g.R * u) * .72, dx = (-c - n) * L, dy = (n - c) * L, gr = X.createLinearGradient(dx, dy, -dx, -dy);
+  gr.addColorStop(0, '#fffffff2'); gr.addColorStop(.42, '#ffffff66'); gr.addColorStop(.6, '#2a00143a'); gr.addColorStop(1, '#2a001494');
+  X.lineWidth = u * .15; X.strokeStyle = gr; X.stroke(g.glass); X.lineWidth = u * .035; X.strokeStyle = '#2a001466'; X.stroke(g.glass);
+  X.rotate(-s.a - .62); X.fillStyle = '#ffffff30'; const k = ((x * .8 + y * .6) / u * .35) % 1.2 - .6; X.fillRect((k - .5) * u, -h * 2, u * .5, h * 4); X.fillRect((k + .14) * u, -h * 2, u * .13, h * 4);
+  X.restore();
+}
+function hole(x, y, open) {
+  const r = u * .235; X.fillStyle = lin(X, x - r, y - r, x + r, y + r, '#a9660f', '#ffe9a6'); X.beginPath(); X.arc(x, y, r * 1.22, 0, TAU); X.fill();
+  X.fillStyle = lin(X, x, y - r, x, y + r, '#2c0a12', '#6b2a2a'); X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill();
+  if (open) { const t = calmMotion ? .5 : (now * 1.1) % 1; X.strokeStyle = `rgba(201,36,63,${1 - t})`; X.lineWidth = u * .07; X.beginPath(); X.arc(x, y, r * (1.35 + t * .8), 0, TAU); X.stroke(); X.strokeStyle = '#c9243f'; X.lineWidth = u * .055; X.beginPath(); X.arc(x, y, r * 1.35, 0, TAU); X.stroke(); }
+}
+function bolt(x, y, rot, lift, glow) {
+  const R = u * .37 * (1 + lift * .16), so = u * (.07 + lift * .34);
+  X.fillStyle = `rgba(60,10,25,${.42 - lift * .14})`; X.beginPath(); X.arc(x + so, y + so * 1.1, R * (1 + lift * .1), 0, TAU); X.fill();
+  y -= lift * u * .3; x -= lift * u * .08;
+  if (glow) { X.strokeStyle = '#c9243f'; X.lineWidth = u * .08; X.beginPath(); X.arc(x, y, R * (1.28 + Math.sin(now * 7) * .05), 0, TAU); X.stroke(); }
+  X.fillStyle = lin(X, x - R, y - R, x + R, y + R, '#fff0b8', '#c98a22', '#7d480a'); X.beginPath(); X.arc(x, y, R, 0, TAU); X.fill();
+  const q = R * .93, m = q * .7;
+  for (let i = 0; i < 6; i++) { const a = rot + i * TAU / 6, b = a + TAU / 6, l = Math.cos((a + b) / 2 + 2.2) * .5 + .5;
+    X.fillStyle = `rgb(${mix(135, 255, l) | 0},${mix(76, 226, l) | 0},${mix(10, 128, l) | 0})`; X.beginPath(); X.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); X.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); X.lineTo(x + Math.cos(b) * m, y + Math.sin(b) * m); X.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); X.fill(); }
+  const d = X.createRadialGradient(x - R * .28, y - R * .32, 0, x, y, R * .72); d.addColorStop(0, '#fffbe2'); d.addColorStop(.35, '#ffd768'); d.addColorStop(1, '#c07f18'); X.fillStyle = d; X.beginPath(); X.arc(x, y, R * .66, 0, TAU); X.fill();
+  X.save(); X.translate(x, y); X.rotate(rot); X.fillStyle = '#6b3606'; for (const a of [0, 1]) { X.rotate(a * Math.PI / 2); rr(X, -R * .36, -R * .085, R * .72, R * .17, R * .05); X.fill(); } X.restore();
+}
+
+// ---- Game state
+let lv = 0, G, S, hist = [], path = [], drilled = false, sel = -1, pend = -1, vis = [], falling = [], shards = [], glints = [], fly = null, lifts = {}, rots = {}, tip = null, kb = -1, over = false, now = 0, left = 0, sun = 0, noteT, thinking = 0;
+const note = (t, stay) => { clearTimeout(noteT); $('note').textContent = t; $('note').classList.toggle('on', !!t); if (t && !stay) noteT = setTimeout(() => $('note').classList.remove('on'), 3200); };
+const TIPS = ['Tryck på en skruv och sedan på ett tomt hål.', 'Sitter rutan i en enda skruv så svänger den. Utan skruvar faller den.', 'Hål som täcks av glas går inte att använda. Tänk några drag framåt.'];
+const stat = () => { const m = path.length; $('stat').innerHTML = `Fönster ${lv + 1}<br>${save.timed ? `${Math.floor(Math.ceil(left) / 60)}:${String(Math.ceil(left) % 60).padStart(2, '0')}` : `${m} drag, mål ${LEVELS[lv].par}`}`; $('undo').disabled = !m; $('drill').disabled = drilled; };
+const rest = () => { vis = S.s.map(s => ({ ...s, sw: null })); };
+function open(n, moves = [], dr = false) {
+  lv = clamp(n | 0, 0, LEVELS.length - 1); save.lv = lv; keep(); G = load(LEVELS[lv]); G.step = [1, 2, 4, 5, 7, 8][lv % 6]; S = G.start; hist = []; path = []; drilled = false; sel = pend = -1; falling = []; fly = null; tip = null; over = false; lifts = {}; rots = {}; sun = 0; thinking++;
+  if (dr) { G.holes.push(DRILL); drilled = true; }
+  for (const [f, t] of moves) { if (!S.b.includes(f) || t >= G.holes.length || !canPlace(G, S, t)) break; hist.push(S); path.push([f, t]); S = move(G, S, f, t); }
+  left = 25 + LEVELS[lv].par * 8; rest(); dress(); stat(); note(moves.length ? '' : TIPS[lv] || '', true); if (won(S)) open(lv);
+}
+const swinging = () => fly || vis.some(v => v.sw && v.sw.t < 1.5);
+function tap(h) {
+  if (over || h < 0) return; wake(); tip = null;
+  if (S.b.includes(h)) { if (fly) return; if (sel === h) { sel = -1; S_.seat(); } else { sel = h; S_.lift(); } pend = -1; return; }
+  if (sel < 0) return;
+  if (swinging()) { pend = h; return; }
+  put(h);
+}
+function put(h) {
+  pend = -1; if (sel < 0) return;
+  if (!canPlace(G, S, h)) { S_.no(); note('Glaset täcker det hålet.'); return; }
+  thinking++; vis.forEach((v, i) => { if (v.sw) { v.a = S.s[i].a; v.x = S.s[i].x; v.y = S.s[i].y; v.sw = null; } });
+  const f = sel, info = [], N = move(G, S, f, h, info); hist.push(S); path.push([f, h]); fly = { f, h, t: 0, info }; S = N; sel = -1; note(''); stat();
+}
+function land() {
+  const { info, h } = fly; fly = null; S_.seat(); rots[h] = rnd(0, 1); spark(...G.holes[h], 5);
+  info.forEach((k, i) => { const v = vis[i], g = G.panes[i];
+    if (k.drop) { v.on = false; falling.push({ g, i, s: { x: v.x, y: v.y, a: v.a }, vx: rnd(-.6, .6), vy: -1.2, w: rnd(-1.1, 1.1), t: 0 }); }
+    else v.sw = { ...k, v: k.dir * .5, t: 0, hit: 0 }; });
+  if (won(S)) finish();
+}
+function finish() {
+  over = true; const m = path.length, p = LEVELS[lv].par, n = m <= p && !drilled ? 3 : m <= p + 3 ? 2 : 1, id = lv; save.stars[lv] = Math.max(save.stars[lv] || 0, n); keep();
+  setTimeout(() => S_.win(), 1100);
+  setTimeout(() => { if (!over || lv !== id) return; $('wt').textContent = n === 3 ? 'Glasklart!' : n === 2 ? 'Snyggt skruvat!' : 'Fönstret är tömt!';
+    $('stars').innerHTML = [1, 2, 3].map(k => `<svg viewBox="0 0 40 40" class="${k <= n ? 'on' : ''}"><path d="M20 3 25 14.5 37.5 15.800 28 24 31 36.500 20 30 9 36.500 12 24 2.500 15.800 15 14.500z" fill="${k <= n ? ['#e3203f', '#f8ab12', '#2468e6'][k - 1] : '#ecd6b0'}" stroke="${k <= n ? '#46131f' : '#d9bd90'}" stroke-width="1.500" stroke-linejoin="round"/><path d="M20 3V21L37.500 15.800M20 21 31 36.500M20 21 9 36.500M20 21 2.500 15.800" fill="none" stroke="#fff" stroke-opacity=".55"/></svg>`).join('');
+    $('wp').textContent = `${m} drag. ${n === 3 ? 'Kortare än så går det inte.' : `Kortaste lösningen är ${p}.`}`; $('next').textContent = lv + 1 < LEVELS.length ? 'Nästa fönster' : 'Till första fönstret'; $('win').showModal(); $('next').focus(); }, 1900);
+}
+function spark(x, y, n, px) { for (let i = 0; i < n && !calmMotion; i++) glints.push({ x: px ? x : sx(x), y: px ? y : sy(y), vx: rnd(-4, 4) * u, vy: rnd(-6, 0) * u, t: 0, L: rnd(.3, .9), r: rnd(.06, .2) * u }); }
+function smash(f) {
+  S_.smash(f.i); const c = Math.cos(f.s.a), n = Math.sin(f.s.a), q = f.g.q.map(p => [sx(f.s.x) + (p[0] * c - p[1] * n) * u, sy(f.s.y) + (p[0] * n + p[1] * c) * u]);
+  const st = Math.max(1, Math.round(q.length / 13)), b = q.filter((_, i) => i % st === 0), m = [sx(f.s.x) + rnd(-.2, .2) * u, sy(f.s.y) + rnd(-.1, .3) * u];
+  const add = pts => { const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = pts.reduce((a, p) => a + p[1], 0) / pts.length; shards.push({ p: pts.map(p => [p[0] - x, p[1] - y]), x, y, vx: (x - m[0]) * rnd(1, 3.5) + rnd(-1.5, 1.5) * u, vy: rnd(-7, -1) * u, a: 0, w: rnd(-9, 9), col: f.g.col, fl: bench + rnd(.08, .66) * u, t: 0, still: false }); };
+  b.forEach((p, i) => { const r = b[(i + 1) % b.length], k = rnd(.35, .65), l = rnd(.35, .65), a = [mix(m[0], p[0], k), mix(m[1], p[1], k)], d = [mix(m[0], r[0], l), mix(m[1], r[1], l)]; add([m, a, d]); add([a, p, r]); add([a, r, d]); });
+  spark(sx(f.s.x), bench, 22, true); if (shards.length > 260) shards.splice(0, shards.length - 260);
+}
+function step(dt) {
+  if (fly) { fly.t += dt / .42; if (fly.t >= 1) land(); }
+  for (const v of vis) { const k = v.sw; if (!k) continue; k.t += dt;
+    const m = 4; for (let i = 0; i < m; i++) { const h = dt / m; k.v += (-46 / Math.max(.45, k.len) * .55 * Math.sin(v.a - k.eq) - 3.6 * k.v) * h; v.a += k.v * h; const end = k.blocked ? k.to : k.eq + k.dir * k.lim; if ((v.a - end) * k.dir > 0) { v.a = end; if (Math.abs(k.v) > .8) S_.clink(); k.v *= -.32; } }
+    if (k.t > 2.6 || (k.t > .5 && Math.abs(k.v) < .02 && Math.abs(v.a - k.to) < .004)) { v.a = k.to; v.sw = null; }
+    const p = pivoted(k.P, k.h, v.a); v.x = p.x; v.y = p.y; }
+  if (pend >= 0 && !swinging()) put(pend);
+  falling = falling.filter(f => { f.t += dt; f.vy += 26 * dt; f.s.x += f.vx * dt; f.s.y += f.vy * dt; f.s.a += f.w * dt; const c = Math.cos(f.s.a), n = Math.sin(f.s.a); let m = -9; for (const p of f.g.q) m = Math.max(m, p[0] * n + p[1] * c); if (sy(f.s.y + m) >= bench + u * .3) { smash(f); return false; } return true; });
+  for (const s of shards) { if (s.still) { s.t += dt; continue; } s.vy += 26 * u * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.w * dt; if (s.y > s.fl) { s.y = s.fl; if (s.vy < 2.5 * u) { s.still = true; } s.vy *= -.28; s.vx *= .5; s.w *= .4; } }
+  shards = shards.filter(s => s.t < 14); glints = glints.filter(p => { p.t += dt; p.vy += 12 * u * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t < p.L; });
+  for (const b of G.holes.keys()) { const to = b === sel ? 1 : 0, l = lifts[b] || 0; if (l !== to) { lifts[b] = to > l ? Math.min(1, l + dt * 5) : Math.max(0, l - dt * 6); rots[b] = (rots[b] ?? b * 1.7) - (lifts[b] - l) * 5; } }
+  sun += ((over ? 1 : 0) - sun) * Math.min(1, dt * 2);
+  if (save.timed && !over && path.length && !document.querySelector('dialog[open]')) { const o = Math.ceil(left); left -= dt; if (Math.ceil(left) !== o) stat(); if (left <= 0) { over = true; sel = -1; $('lost').showModal(); } }
+}
+const motes = Array.from({ length: calmMotion ? 0 : 34 }, () => [Math.random(), Math.random(), rnd(.3, 1), rnd(0, 6)]);
+function draw() {
+  X.setTransform(dpr, 0, 0, dpr, 0, 0); X.drawImage(bg, 0, 0, W, H); X.drawImage(boardImg, 0, 0, W, H);
+  const ready = sel >= 0 && !fly;
+  if (!drilled) { X.strokeStyle = '#b9803f'; X.lineWidth = u * .04; X.setLineDash([u * .09, u * .08]); X.beginPath(); X.arc(sx(DRILL[0]), sy(DRILL[1]), u * .24, 0, TAU); X.stroke(); X.setLineDash([]); }
+  G.holes.forEach(([x, y], h) => hole(sx(x), sy(y), false));
+  vis.forEach((v, i) => v.on && pane(G.panes[i], v));
+  G.holes.forEach(([x, y], h) => { if (S.b.includes(h) || (fly && fly.f === h)) return; if (ready && canPlace(G, S, h) || tip?.[1] === h) hole(sx(x), sy(y), true); });
+  if (fly) { const a = G.holes[fly.f], b = G.holes[fly.h], t = ease(Math.min(1, fly.t / .72)), d = clamp((fly.t - .72) / .28, 0, 1); bolt(sx(mix(a[0], b[0], t)), sy(mix(a[1], b[1], t)), (rots[fly.f] || 0) + d * 5, 1 + Math.sin(t * 3.14) * .5 - d); }
+  S.b.forEach(h => { if (fly && h === fly.h) return; const [x, y] = G.holes[h]; bolt(sx(x), sy(y), rots[h] ?? h * 1.7, ease(lifts[h] || 0), h === sel || tip?.[0] === h); });
+  if (kb >= 0 && G.holes[kb]) { X.strokeStyle = '#46131f'; X.lineWidth = 3; X.setLineDash([6, 5]); X.beginPath(); X.arc(sx(G.holes[kb][0]), sy(G.holes[kb][1]), u * .5, 0, TAU); X.stroke(); X.setLineDash([]); }
+  for (const s of shards) { X.save(); X.translate(s.x, s.y); X.scale(1, s.still ? .5 : 1); X.rotate(s.a); X.globalAlpha = Math.min(1, (14 - s.t) / 2) * .88; X.fillStyle = s.col; X.beginPath(); s.p.forEach((p, i) => X[i ? 'lineTo' : 'moveTo'](p[0], p[1])); X.closePath(); X.fill(); X.strokeStyle = '#ffffffb8'; X.lineWidth = 1.2; X.stroke(); X.restore(); }
+  falling.forEach(f => pane(f.g, f.s, Math.min(1, f.t * 3), 1 + Math.min(.08, f.t * .25)));
+  X.fillStyle = '#fff'; for (const p of glints) { const r = p.r * (1 - p.t / p.L); X.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .28 : r * 1.5, a = i * TAU / 8; X.lineTo(p.x + Math.cos(a) * q, p.y + Math.sin(a) * q); } X.fill(); }
+  X.fillStyle = '#fff7d6'; for (const m of motes) { const x = (m[0] + now * .006 * m[2] + Math.sin(now * .3 + m[3]) * .01) % 1 * W, y = (m[1] + Math.sin(now * .2 + m[3] * 2) * .03 + 1) % 1 * bench; X.globalAlpha = .25 + .3 * Math.sin(now * m[2] + m[3]) ** 2; X.beginPath(); X.arc(x, y, 1 + m[2] * 1.3, 0, TAU); X.fill(); } X.globalAlpha = 1;
+  if (sun > .01) { const c = X.createRadialGradient(W * .1, 0, 0, W * .1, 0, Math.hypot(W, H)); c.addColorStop(0, `rgba(255,244,196,${sun * .75})`); c.addColorStop(1, 'rgba(255,220,150,0)'); X.fillStyle = c; X.fillRect(0, 0, W, H); }
+}
+let last = 0;
+const frame = t => { const dt = Math.min(.033, (t - last) / 1000 || 0); last = t; now += dt; step(dt); draw(); requestAnimationFrame(frame); };
+
+// ---- Controls
+const near = e => { const x = (e.clientX - ox) / u, y = (e.clientY - oy) / u; let b = -1, d = .56; G.holes.forEach((h, i) => { const q = Math.hypot(h[0] - x, h[1] - y); if (q < d) { d = q; b = i; } }); return b; };
+cv.addEventListener('pointerdown', e => { kb = -1; const h = near(e); if (h < 0 && !over && !fly) { sel = -1; pend = -1; } tap(h); });
+cv.addEventListener('pointermove', e => { const h = near(e); cv.style.cursor = h >= 0 && (S.b.includes(h) || sel >= 0) ? 'pointer' : 'default'; });
+const undo = () => { if (!hist.length || fly || over) return; thinking++; S = hist.pop(); path.pop(); sel = pend = -1; tip = null; falling = []; rest(); stat(); note(''); };
+const again = () => open(lv);
+function hint() {
+  if (over || fly || swinging()) return; const id = ++thinking, it = search(G, S, 60000); tip = null; note('Letar efter ett drag', true);
+  const run = () => { if (id !== thinking) return; const end = performance.now() + 14; let r; do r = it.next(); while (!r.done && performance.now() < end); if (!r.done) return setTimeout(run, 0);
+    if (r.value.path) { tip = r.value.path[0]; sel = -1; const n = r.value.path.length; note(n === 1 ? 'Sista draget!' : `Flytta den markerade skruven. ${n} drag kvar.`); }
+    else note(r.value.cap ? 'För många vägar härifrån. Ångra ett drag och försök igen.' : drilled ? 'Härifrån går det inte. Ångra ett drag.' : 'Härifrån går det inte. Ångra, eller ta ett extra hål.'); };
+  run();
+}
+const drill = () => { if (drilled || over || fly) return; wake(); thinking++; drilled = true; G.holes.push(DRILL); hiss(.5, .2, 900); spark(...DRILL, 16); note('Extra hål borrat. Det ger högst två stjärnor.'); stat(); };
+$('undo').onclick = undo; $('again').onclick = again; $('hint').onclick = hint; $('drill').onclick = drill;
+$('next').onclick = () => { $('win').close(); open((lv + 1) % LEVELS.length); }; $('re').onclick = () => { $('win').close(); again(); };
+$('retry').onclick = () => { $('lost').close(); again(); }; $('calm').onclick = () => { save.timed = false; keep(); $('lost').close(); again(); };
+$('win').oncancel = $('lost').oncancel = () => again();
+const sndIcon = () => $('snd').innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${save.snd ? '<path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>' : '<path d="m17 9 5 6m0-6-5 6"/>'}</svg>`;
+$('snd').onclick = () => { save.snd = !save.snd; keep(); sndIcon(); wake(); S_.clink(); };
+const timedText = () => $('timed').textContent = save.timed ? 'Klocka: på' : 'Klocka: av';
+$('timed').onclick = () => { save.timed = !save.timed; keep(); timedText(); again(); };
+$('shut').onclick = () => $('menu').close();
+$('lvls').onclick = () => {
+  timedText(); $('grid').innerHTML = LEVELS.map((L, i) => `<button data-i="${i}" ${i === lv ? 'aria-current="true"' : ''} aria-label="Fönster ${i + 1}, ${save.stars[i] || 0} stjärnor"><canvas width="132" height="152"></canvas><span>${i + 1} <b>${'★'.repeat(save.stars[i] || 0)}</b></span></button>`).join('');
+  $('grid').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), z = 19, st = [1, 2, 4, 5, 7, 8][i % 6]; g.fillStyle = '#fff3dd'; rr(g, 0, 0, 132, 152, 12); g.fill(); g.translate(18.500, 19); g.globalCompositeOperation = 'multiply'; load(LEVELS[i]).panes.forEach((p, k) => { g.fillStyle = COL[(k * st + i) % COL.length]; g.globalAlpha = .85; g.beginPath(); p.q.forEach(q => g.lineTo((q[0] + p.gx) * z, (q[1] + p.gy) * z)); g.closePath(); g.fill(); }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; for (const b of LEVELS[i].b) { g.fillStyle = '#8a5210'; g.beginPath(); g.arc(b[0] * z, b[1] * z, 5, 0, TAU); g.fill(); g.fillStyle = '#ffd768'; g.beginPath(); g.arc(b[0] * z, b[1] * z, 3.500, 0, TAU); g.fill(); } });
+  $('menu').showModal();
+};
+$('grid').onclick = e => { const b = e.target.closest('button'); if (b) { $('menu').close(); open(+b.dataset.i); } };
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d) { e.preventDefault(); if (kb < 0) { kb = S.b[0]; return; } const c = G.holes[kb]; let b = kb, m = 1e9; G.holes.forEach((h, i) => { const f = (h[0] - c[0]) * d[0] + (h[1] - c[1]) * d[1], s = Math.abs((h[0] - c[0]) * d[1]) + Math.abs((h[1] - c[1]) * d[0]); if (f > .2 && f + s * 2 < m) { m = f + s * 2; b = i; } }); kb = b; }
+  else if ((e.key === 'Enter' || e.key === ' ') && kb >= 0 && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); tap(kb); }
+  else if (e.key === 'z') undo(); else if (e.key === 'r') again(); else if (e.key === 'h') hint(); else if (e.key === 'Escape') sel = -1;
+});
+const start = d => { d ||= {}; sndIcon(); size(); open(d.lv ?? save.lv, d.path || [], d.drilled); addEventListener('resize', size); requestAnimationFrame(frame); };
+window.claude?.hot?.snapshot(() => ({ lv, path, drilled }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script></body></html>
