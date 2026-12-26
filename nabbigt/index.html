@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Näbbigt</title>
+<meta name="claude:search" content="Näbbigt is a Swedish colour-matching queue puzzle game in a snowy garden. The player taps birds waiting in lines, and they hop up to four perches and peck berries and seeds of their own colour from a round rotating feeder. Twenty levels of rising difficulty, hints, a whistle and an extra perch. Similar genre: color sort puzzle, hybrid casual queue puzzle.">
+<meta name="description" content="Släpp fram vinterfåglarna i rätt ordning så att de äter upp hela fröskivan. Tjugo banor som blir svårare och svårare.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8fd0d8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M24 12l8 3-8 3z' fill='%2320252f'/%3E%3Ccircle cx='15' cy='17' r='12' fill='%23df2f3c'/%3E%3Cpath d='M4 12a12 12 0 0 1 22 0q-10-4-22 0z' fill='%2320252f'/%3E%3Ccircle cx='20' cy='13' r='3.4' fill='%23fff'/%3E%3Ccircle cx='20.700' cy='13' r='1.900' fill='%23152a33'/%3E%3C/svg%3E">
+<script src="https://jmai80.github.io/hem.js" data-spel="Näbbigt" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--mo:#123c46;--ro:#d92d3a;--sno:#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#8fd0d8;color:var(--mo);font:600 16px/1.4 Grandstander,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2{font-weight:800;line-height:1.05;margin:0}p{margin:0}
+button{font:800 16px/1.1 Grandstander,system-ui,sans-serif;color:var(--mo);background:var(--sno);border:0;border-radius:16px;min-height:46px;padding:4px 16px;cursor:pointer;box-shadow:0 4px 0 #4f98a5;transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(4px);box-shadow:0 0 0 #4f98a5}button:hover{background:#eefbfc}button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ro);outline-offset:3px}button.st{background:var(--ro);color:#fff;box-shadow:0 4px 0 #8e1622}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+header{position:fixed;inset:0 0 auto;max-width:860px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header div{flex:1}header h1{font-size:26px}header p{font-size:15px;line-height:1.1}
+header button{min-height:44px;padding:4px 12px;font-size:15px}
+footer{position:fixed;inset:auto 0 0;max-width:620px;margin:auto;padding:0 12px 12px;display:flex;gap:8px}footer button{flex:1;font-size:15px;padding:4px 6px;min-height:50px}footer small{display:block;font-size:13px;font-weight:600}
+#rad{position:fixed;left:50%;top:64px;transform:translateX(-50%);width:max-content;max-width:min(92vw,430px);background:var(--mo);color:#fff;border-radius:14px;padding:8px 16px 6px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}#rad.pa{opacity:1}
+dialog{border:0;margin:auto;padding:24px 22px;width:min(92vw,410px);max-height:88dvh;border-radius:28px;background:var(--sno);color:var(--mo);text-align:center;box-shadow:0 24px 60px #123c4699;overflow:auto}dialog::backdrop{background:#123c4680}
+dialog h2{font-size:34px}dialog p{margin:10px 0 18px}dialog .r{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#vb{display:block;width:210px;height:110px;margin:0 auto}
+#banor{width:min(94vw,680px)}#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin:18px 0}
+#g button{padding:10px 4px 8px;background:#e4f5f7;display:grid;justify-items:center;gap:4px;font-size:14px;box-shadow:0 3px 0 #a9d3da}#g button[aria-current]{outline:3px solid var(--ro)}#g canvas{width:70px;height:70px}#g span{font-size:13px;color:#8a5a00;min-height:1.1em}
+</style>
+<canvas id="c" aria-label="Spelplan. Tryck på en siffra för att släppa fram fågeln i den kön."></canvas>
+<header><div><h1>Näbbigt</h1><p id="namn"></p></div><button id="fort" aria-pressed="false">Fortare</button><button id="ljud"></button><button id="meny">Banor</button></header>
+<p id="rad" role="status"></p>
+<footer><button id="tips">Ledtråd</button><button id="vissla">Vissla<small id="vn"></small></button><button id="extra">Extra pinne<small id="en"></small></button><button id="om">Börja om</button></footer>
+<dialog id="vinst"><canvas id="vb" width="420" height="220"></canvas><h2 id="vt"></h2><p id="vp"></p><div class="r"><button id="igen">Spela igen</button><button id="nasta" class="st">Nästa bana</button></div></dialog>
+<dialog id="fast"><h2>Fullt på pinnarna!</h2><p id="fp"></p><div class="r"><button id="fv">Vissla hem en</button><button id="fe">Extra pinne</button><button id="fo" class="st">Börja om</button></div></dialog>
+<dialog id="banor"><h2>Välj bana</h2><div id="g"></div><button id="stang" class="st">Stäng</button></dialog>
+<script>
+{
+// ---- Reglerna, samma för spelet och för datorn som provar banorna.
+// Skivan har 30 fält runt om och flera ringar. Ring 0 är ytterst. Cell: -1 tom, 0-6 färg, +10 om den är täckt av is.
+const N = 30, PINNE = [1, 5, 9, 13, 7]; // fältet mitt för varje sittpinne; den femte är reservpinnen
+const nyBana = B => ({ c: B.c.map(r => [...r].map(k => k === '.' ? -1 : k >= 'A' ? k.charCodeAt(0) - 55 : +k)), q: B.q.map(k => k.map(([c, n, g]) => ({ c, n, m: n, g: !!g }))), p: [null, null, null, null, null], ext: false, off: 0, hj: 0 });
+const ytterst = (E, s) => { for (let r = 0; r < E.c.length; r++) if (E.c[r][s] >= 0) return r; return -1; };
+const steg = (E, ut) => { E.off = (E.off + 1) % N;
+  for (let i = 0; i < 5; i++) { const b = E.p[i]; if (!b) continue; if (b.w > 0) { b.w--; continue; }
+    const s = (PINNE[i] - E.off + N) % N, r = ytterst(E, s); if (r < 0) continue; const v = E.c[r][s]; if (v % 10 !== b.c) continue;
+    if (v > 9) { E.c[r][s] = v - 10; ut?.push({ t: 'is', i, r, s, c: b.c }); continue; }
+    E.c[r][s] = -1; b.n--; ut?.push({ t: 'ät', i, r, s, c: b.c }); if (!b.n) { E.p[i] = null; ut?.push({ t: 'mätt', i, b }); } } };
+const fram = E => { const f = new Set(); for (let s = 0; s < N; s++) { const r = ytterst(E, s); if (r >= 0) f.add(E.c[r][s] % 10); } return f; };
+const stilla = E => { const f = fram(E); return !E.p.some(b => b && f.has(b.c)); };
+const ledig = E => [0, 1, 2, 3, ...(E.ext ? [4] : [])].find(i => !E.p[i]) ?? -1;
+const släpp = (E, k) => { const i = ledig(E); if (i < 0 || !E.q[k].length) return -1; const b = E.q[k].shift(); E.p[i] = { ...b, k, w: 2 }; return i; };
+const tom = E => E.c.every(r => r.every(v => v < 0));
+const kopia = E => ({ ...E, c: E.c.map(r => [...r]), q: E.q.map(k => [...k]), p: E.p.map(b => b && { ...b }) });
+// en omgång där "spelaren" helst släpper en fågel som genast kan äta. Ger drag om det gick hela vägen
+const prova = (E, slump) => { E = kopia(E); const drag = [];
+  for (;;) { let z = 0; while (!stilla(E) && z++ < 4000) steg(E); if (tom(E)) return drag; if (ledig(E) < 0) return null;
+    const alla = E.q.map((k, i) => i).filter(i => E.q[i].length); if (!alla.length) return null; const f = fram(E), bra = alla.filter(i => f.has(E.q[i][0].c)), L = bra.length ? bra : alla, k = L[Math.floor(slump() * L.length)];
+    drag.push(k); släpp(E, k); } };
+
+const BANOR = [
+{ namn: 'Solen', c: ["115551155511555115551155511555","111111111111111111111111111111","111111111111111111111111111111","555555555555555555555555555555"], q: [[[1,17],[1,11],[1,15],[5,16]],[[1,15],[5,16],[1,14],[5,16]]] },
+{ namn: 'Karusellen', c: ["000001111122222000001111122222","000001111122222000001111122222","000001111122222000001111122222","000001111122222000001111122222"], q: [[[2,17],[2,10],[0,13],[0,13]],[[1,19],[2,13],[1,21],[0,14]]] },
+{ namn: 'Blomman', c: ["336333363333633336333363333633","366633666336663366633666336663","366633666336663366633666336663","666666666666666666666666666666","111111111111111111111111111111"], q: [[[6,11],[3,13],[6,10],[6,18]],[[1,19],[3,11],[6,14],[1,11]],[[3,13],[6,19],[3,11]]] },
+{ namn: 'Virveln', c: ["222221111100000222221111100000","222111110000022222111110000022","211111000002222211111000002222","111100000222221111100000222221","110000022222111110000022222111"], q: [[[2,10],[0,9],[0,11],[1,11],[1,15]],[[2,13],[2,7],[2,9],[2,11],[1,11]],[[0,10],[0,6],[1,13],[0,14]]] },
+{ namn: 'Jordgubben', c: ["100100100100100100100100100100","000000000000000000000000000000","001001001001001001001001001001","111111111111111111111111111111","333333333333333333333333333333"], q: [[[1,16],[0,20],[0,16]],[[0,13],[1,17],[3,15]],[[3,15],[0,21],[1,17]]] },
+{ namn: 'Stjärnan', c: ["221122221122221122221122221122","221122221122221122221122221122","411114411114411114411114411114","411114411114411114411114411114","111111111111111111111111111111"], q: [[[1,18],[1,15],[2,17],[2,13]],[[1,14],[1,16],[1,12]],[[1,15],[4,20],[2,10]]] },
+{ namn: 'Apelsinen', c: ["355355355355355355355355355355","111111111111111111111111111111","155551555515555155551555515555","144441444414444144441444414444","155551555515555155551555515555"], q: [[[4,11],[5,7],[1,15],[1,14]],[[1,10],[5,15],[5,10]],[[3,10],[1,9],[5,13]],[[4,13],[5,9],[5,14]]] },
+{ namn: 'Melonen', c: ["333333333333333333333333333333","111111111111111111111111111111","400000400000400000400000400000","000400000400000400000400000400","400000400000400000400000400000","666466666466666466666466666466"], q: [[[1,15],[3,17],[3,13],[0,13]],[[0,13],[6,13],[0,13]],[[6,12],[0,13],[4,20]],[[1,15],[0,11],[0,12]]] },
+{ namn: 'Badbollen', c: ["000001111122222111113333311111","000011111222221111133333111110","222111113333311111000001111122","221111133333111110000011111222","311111000001111122222111113333","111111111111111111111111111111"], q: [[[0,9],[2,14],[1,8,1],[2,11,1]],[[0,16],[1,14],[1,11],[3,14]],[[1,13],[1,12],[1,11,1],[1,10]],[[1,12],[1,14,1],[3,11]]] },
+{ namn: 'Snöflingan', c: ["226222262222622226222262222622","266622666226662266622666226662","226222262222622226222262222622","446444464444644446444464444644","466644666446664466644666446664","446444464444644446444464444644"], q: [[[6,12],[4,10],[2,19],[4,8]],[[4,10],[4,11],[6,12],[6,11]],[[6,12],[2,17],[2,11],[4,9]],[[6,13],[4,12,1],[2,13]]] },
+{ namn: 'Pilbågen', c: ["444111444111444111444111444111","111444111444111444111444111444","000222000222000222000222000222","222000222000222000222000222000","444333444333444333444333444333","000000000000000000000000000000"], q: [[[4,10],[1,12],[0,12],[1,10],[0,11,1]],[[4,9],[4,9,1],[2,8,1],[0,9],[2,8]],[[2,9],[4,9],[3,15],[0,10,1],[4,8]],[[0,10],[2,5],[1,8,1],[0,8,1]]] },
+{ namn: 'Påfågeln', c: ["133311333113331133311333113331","332333323333233332333323333233","324233242332423324233242332423","332333323333233332333323333233","511155111551115511155111551115","551555515555155551555515555155"], q: [[[5,12],[1,9,1],[3,13],[4,6],[2,11]],[[3,8],[1,12],[3,10,1],[3,8],[3,11,1]],[[2,5],[3,14],[3,14],[1,6,1]],[[5,14],[2,8],[5,10],[1,9,1]]] },
+{ namn: 'Korgen', c: ["333333333333333333333333333333","555444555444555000555444555444","00055F1115551B1555111555111555","5554445F5444555000555444555444","0005551115F5111555111F55111555","55544455544455500055F444555444"], q: [[[5,14],[5,12],[3,5],[5,9],[1,14]],[[5,15],[0,15],[3,8],[4,7]],[[5,10],[4,5],[3,11,1],[4,11,1]],[[1,10],[3,6],[4,13],[5,15,1]]] },
+{ namn: 'Kompassen', c: ["222122201222212222122201222212","C22122201222C1222C12220122C212","4441E40A0444414E4414400044441E","221112000122111221B12000122111","221110000022111221110000A22111","44110000A0041114411AA000004111"], q: [[[0,10],[4,12,1],[1,7],[1,7],[2,10]],[[4,8],[2,10,1],[2,8,1],[2,10],[0,8]],[[1,13],[1,10,1],[0,10],[2,14]],[[0,12],[1,15],[4,6,1],[2,10]]] },
+{ namn: 'Kaleidoskopet', c: ["531135531135531135531135531135","1FD351153D51153351153351153351","315F1331551331F513315513315513","5311355311D55311355D1135531135","B5335B1533511533F1153351153351","31551331551D3B5513315513315513","5D11355311D553113553113F53113F"], q: [[[1,10],[1,5],[5,8],[3,6],[5,14],[3,9,1]],[[1,5],[1,6,1],[5,6],[5,13,1],[3,14,1],[3,11]],[[1,13],[3,6],[1,12,1],[1,13,1],[1,6]],[[5,12],[5,7],[5,10,1],[3,14,1],[3,10,1]]] },
+{ namn: 'Drakfjällen', c: ["333111222555000333111222555000","2225550AAD33111222555000333111","00033D111222555A00D331112C255F","11B22255F0003331112C2555000333","555A003331112C25550003331B1222","333111222F55000D331112C2555000","2C25550003331BB222555A00333BB1"], q: [[[2,12],[0,14],[0,12],[3,18],[3,14,1]],[[2,11],[1,8],[2,6],[5,14,1],[1,9]],[[5,16],[1,13,1],[2,5],[1,12]],[[5,12],[3,10],[0,16],[2,8]]] },
+{ namn: 'Kransen', c: ["033333330310333333301303333333","404444444044044444E10440444441","330333331303303D3D133033033313","033033313330D3A33BDD3D03303B33","404404144444A4EA144E4440440444","3303303333333A310D333333013033","666666666666666666666666666666"], q: [[[3,9],[4,11],[3,13],[6,10],[1,14]],[[3,10],[3,12],[4,9],[0,11,1],[3,11]],[[4,9],[4,9],[6,10],[3,11,1],[0,11,1]],[[3,13],[0,11],[3,9],[4,7],[6,10,1]]] },
+{ namn: 'Tornadon', c: ["222224444466666111110000033333","2444446666611B11000A0333332222","446666611B110A00A3333322222444","666111110000A333332C222E444466","1111A0000333332222CE4444666661","000003333D222224EE446666G1B1B1","0333DD2222244444666G611111000A"], q: [[[0,11],[4,12,1],[3,9],[4,12,1],[2,11,1]],[[3,8],[6,11],[6,10],[1,14,1],[1,11]],[[3,9],[2,5,1],[6,8,1],[1,10]],[[0,9],[6,6],[3,9,1],[2,6]],[[4,5],[4,6],[0,15],[2,13]]] },
+{ namn: 'Norrskenet', c: ["332222223000033266444462222226","226G66662D3332CG4455554GG6G664","6G44E4446C222G6455111BF4E4E4EF","4455555F4666GE451B00A0B55F555B","5F1111B154EE455100333D0B111110","1100000015F5511033222C3000000D","0033333DA111100D22G666CD333332"], q: [[[6,15],[0,11],[1,10],[4,10,1]],[[0,9],[4,10,1],[3,14],[6,15,1]],[[2,10],[5,10],[3,10],[2,10]],[[4,10],[5,9],[1,10,1],[3,6,1]],[[1,10],[2,10,1],[5,11],[0,10]]] },
+{ namn: 'Mosaiken', c: ["003366336622662255225511551144","551144114400440033003366336622","3D662266225522F511551144114400","11440A4400330033663D6G226622F5","662C5522551155B14411440044003D","440A330033663D66226622552C5F11","225F115F1144B144004400D3A03366"], q: [[[0,13],[4,10,1],[5,14,1],[0,10]],[[6,10],[1,13,1],[3,10,1],[6,10]],[[2,15],[3,10,1],[6,10],[4,10]],[[2,15],[0,7,1],[1,17]],[[4,10],[5,16],[3,10]]] }
+];
+const $ = i => document.getElementById(i), cv = $('c'), X = cv.getContext('2d'), TAU = Math.PI * 2, D12 = TAU / N, lugn = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), mjuk = t => t * t * (3 - 2 * t);
+const FRÖ = [['#df2f3c', '#a51526', '#ff8a86'], ['#f9c92c', '#cf8f0a', '#ffec9b'], ['#2f78d8', '#174a99', '#93c3ff'], ['#43a94e', '#23702f', '#a5e39b'], ['#37404f', '#171c27', '#8e9ab0'], ['#f27c22', '#b84d08', '#ffc184'], ['#f49bb7', '#cc5f84', '#ffdce7']];
+// kropp, mage, hätta, vinge, näbb, kind
+const FÅGEL = [['Domherren', '#df2f3c', '#f2635f', '#20252f', '#77808f', '#20252f', '#df2f3c'], ['Gulsparven', '#f9c92c', '#ffe27a', '#e0a512', '#9a6428', '#6b5a4a', '#ffe88f'], ['Blåmesen', '#2f78d8', '#ffe066', '#1b4f9f', '#1b4f9f', '#20252f', '#fff'], ['Grönfinken', '#43a94e', '#9ad672', '#2f8640', '#2a6b38', '#f3cfa6', '#7cc865'], ['Koltrasten', '#37404f', '#4d586b', '#262d39', '#1f2530', '#ff9d1c', '#37404f'], ['Rödhaken', '#f27c22', '#fff0dc', '#8a5f3f', '#8a5f3f', '#4a3a30', '#f27c22'], ['Stjärtmesen', '#f49bb7', '#fff', '#fff', '#5a4450', '#2c2630', '#ffe3ec']];
+let sp = { stj: {}, bana: 0, ljud: true, fort: false }; try { sp = { ...sp, ...JSON.parse(localStorage.getItem('nabbigt') || '{}') }; } catch {}
+const spara = () => { try { localStorage.setItem('nabbigt', JSON.stringify(sp)); } catch {} };
+
+// ljud: varje färg har sin egen ton, så skivan blir en liten speldosa
+let ac; const ton = (f, l, v, t = 0, ty = 'sine', till = f) => { if (!sp.ljud || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t; o.type = ty; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(till, n + l); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v, n + .006); g.gain.exponentialRampToValueAtTime(.0001, n + l); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + l + .02); };
+const väck = () => { if (sp.ljud) try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
+const TON = [523, 587, 659, 784, 392, 880, 1047], pick = c => { ton(TON[c], .22, .07, 0, 'triangle'); ton(TON[c] * 4, .04, .03); }, kvitt = c => { for (let i = 0; i < 3; i++) ton(2200 + c * 180 + i * 200, .08, .05, i * .1, 'sine', 3400 + c * 160); };
+
+// ---- Kulisser
+let W, H, dp, R, cx, cy, F, köX, köY, bg, skiva, smutsig = true;
+const lager = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * dp); c.height = Math.ceil(h * dp); const g = c.getContext('2d'); g.scale(dp, dp); f(g); return c; };
+const lin = (g, y0, y1, ...s) => { const l = g.createLinearGradient(0, y0, 0, y1); s.forEach((c, i) => l.addColorStop(i / (s.length - 1), c)); return l; };
+const frö_ = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+const gran = (g, x, y, h, a, b) => { g.fillStyle = '#6b4a35'; g.fillRect(x - h * .03, y - h * .1, h * .06, h * .12); for (let i = 0; i < 4; i++) { const w = h * (.33 - i * .062), t = y - h * (.08 + i * .2), u = h * .34; g.fillStyle = a; g.beginPath(); g.moveTo(x, t - u); g.quadraticCurveTo(x + w * .45, t - u * .25, x + w, t); g.quadraticCurveTo(x, t + h * .05, x - w, t); g.quadraticCurveTo(x - w * .45, t - u * .25, x, t - u); g.fill(); g.fillStyle = b; g.beginPath(); g.moveTo(x, t - u); g.quadraticCurveTo(x - w * .45, t - u * .25, x - w, t); g.quadraticCurveTo(x - w * .55, t - h * .035, x - w * .35, t - h * .05); g.quadraticCurveTo(x - w * .1, t - u * .4, x, t - u); g.fill(); } };
+function mått() {
+  W = innerWidth; H = innerHeight; dp = Math.min(devicePixelRatio || 1, 2); cv.width = W * dp; cv.height = H * dp;
+  const top = 74, bot = 74; R = Math.min((W - 10) / 2.78, (H - top - bot) / 3.85, 250); F = R * .165; cx = W / 2; const rest = Math.max(0, H - top - bot - R * 3.85); cy = top + R * 1.03 + rest * .3; köY = cy + R * 1.52 + rest * .1;
+  bg = lager(W, H, g => {
+    const r = frö_(11), mark = cy + R * .55; g.fillStyle = lin(g, 0, mark, '#6fc0cd', '#a9dfe0', '#ffe3cf'); g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff4dc'; g.beginPath(); g.arc(W * .82, mark * .62, R * .3, 0, TAU); g.fill();
+    g.fillStyle = '#b9dfe2'; g.beginPath(); g.moveTo(0, mark); for (let x = 0; x <= W; x += W / 6) g.quadraticCurveTo(x + W / 12, mark - R * (.7 + r() * .4), x + W / 6, mark - R * .3); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    for (let i = 0; i < 26; i++) gran(g, W * i / 25 + r() * 20, mark - R * .02 + r() * 8, R * (.5 + r() * .35), '#6fa9a8', '#cfecec');
+    g.fillStyle = '#e8f7f8'; g.beginPath(); g.moveTo(0, mark - R * .08); g.quadraticCurveTo(W * .3, mark - R * .22, W * .6, mark - R * .04); g.quadraticCurveTo(W * .8, mark + R * .04, W, mark - R * .12); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    const sx = Math.max(W * .5 - R * 2.7, -R * .35), s = R * .8, hy = mark + R * .1; // röd stuga
+    g.fillStyle = '#b3282d'; g.fillRect(sx, hy - s * .62, s * 1.25, s * .62); g.strokeStyle = '#96191f'; g.lineWidth = 1.5; for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo(sx + s * 1.25 * i / 12, hy - s * .62); g.lineTo(sx + s * 1.25 * i / 12, hy); g.stroke(); }
+    g.fillStyle = '#fff'; for (const k of [0, 1.19]) g.fillRect(sx + s * k, hy - s * .62, s * .06, s * .62); g.fillStyle = '#4b3b40'; g.fillRect(sx + s * .9, hy - s * 1.25, s * .15, s * .35); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(sx - s * .12, hy - s * .58); g.lineTo(sx + s * .625, hy - s * 1.16); g.lineTo(sx + s * 1.37, hy - s * .58); g.lineTo(sx + s * 1.3, hy - s * .5); g.lineTo(sx + s * .625, hy - s * 1.0); g.lineTo(sx - s * .05, hy - s * .5); g.fill(); g.fillStyle = '#b3282d'; g.beginPath(); g.moveTo(sx, hy - s * .55); g.lineTo(sx + s * .625, hy - s * 1.02); g.lineTo(sx + s * 1.25, hy - s * .55); g.fill();
+    for (const k of [.2, .75]) { g.fillStyle = '#fff'; g.fillRect(sx + s * k - 3, hy - s * .45 - 3, s * .28 + 6, s * .27 + 6); g.fillStyle = '#ffd766'; g.fillRect(sx + s * k, hy - s * .45, s * .28, s * .27); g.fillStyle = '#fff'; g.fillRect(sx + s * (k + .125), hy - s * .45, s * .03, s * .27); }
+    gran(g, W * .5 + R * 1.75, mark + R * .3, R * 1.9, '#1f6660', '#f2fbfb'); gran(g, W * .5 - R * 2.9, mark + R * .4, R * 2.1, '#1f6660', '#f2fbfb'); gran(g, W * .5 + R * 2.75, mark + R * .5, R * 2.3, '#17524f', '#fff');
+    g.fillStyle = lin(g, mark, H, '#ffffff', '#cfeaee', '#a8d6de'); g.beginPath(); g.moveTo(0, mark + R * .34); g.quadraticCurveTo(W * .25, mark + R * .12, W * .55, mark + R * .3); g.quadraticCurveTo(W * .8, mark + R * .42, W, mark + R * .24); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    for (let i = 0; i < 40; i++) { g.fillStyle = '#bfe1e6'; g.beginPath(); g.ellipse(r() * W, mark + R * .5 + r() * (H - mark), 8 + r() * 26, 2 + r() * 3, 0, 0, TAU); g.fill(); }
+    // rep och gren
+    g.strokeStyle = '#8a5a33'; g.lineCap = 'round'; g.lineWidth = R * .035; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(cx + k * R * .1, -5); g.lineTo(cx + k * R * .03, cy); g.stroke(); }
+    const gren = (w, c, o) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(cx, cy + o, R * 1.235, R * 1.235, 0, D12 * .2, Math.PI - D12 * .2); g.stroke(); };
+    gren(R * .075, '#5d3b24', R * .115); gren(R * .035, '#8b5c39', R * .1); gren(R * .03, '#fff', R * .075);
+    for (const a of [.35, .95, 2.05, 2.8]) { const x = cx + Math.cos(a) * R * 1.25, y = cy + Math.sin(a) * R * 1.25 + R * .12, d = Math.cos(a) > 0 ? 1 : -1; g.strokeStyle = '#5d3b24'; g.lineWidth = R * .03; g.beginPath(); g.moveTo(x, y); g.lineTo(x + d * R * .12, y + R * .13); g.stroke(); g.fillStyle = '#df2f3c'; for (const q of [0, 1, 2]) { g.beginPath(); g.arc(x + d * R * (.1 + q * .035), y + R * (.17 - (q % 2) * .03), R * .028, 0, TAU); g.fill(); } }
+  }); smutsig = true;
+}
+const HUB = .27, ringar = () => E.c.length, rad = r => R * (1 - .025 - r * (1 - .045 - HUB) / ringar());
+const cell = (g, r, s, v) => { const c = v % 10, r1 = rad(r) - .8, r0 = rad(r + 1) + .8, a0 = s * D12, a1 = a0 + D12, p = .9; const [A, B, C] = FRÖ[c], v2 = () => { g.beginPath(); g.arc(0, 0, r1, a0 + p / r1, a1 - p / r1); g.arc(0, 0, r0, a1 - p / r0, a0 + p / r0, true); g.closePath(); };
+  g.fillStyle = B; v2(); g.fill(); const m = (r0 + r1) / 2, am = a0 + D12 / 2, x = Math.cos(am) * m, y = Math.sin(am) * m, h = (r1 - r0) / 2, w = m * D12 / 2;
+  g.save(); g.translate(x, y); g.rotate(am); g.fillStyle = A; g.beginPath(); g.ellipse(0, 0, h * .93, w * .9, 0, 0, TAU); g.fill();
+  // varje färg har ett eget märke, så att de går att skilja på formen
+  g.fillStyle = g.strokeStyle = c === 4 ? '#e8ecf2' : B; g.lineWidth = Math.max(1, h * .16); const e = h * .42;
+  if (c === 0) { g.beginPath(); g.arc(h * .4, 0, h * .18, 0, TAU); g.fill(); } else if (c === 1) { g.beginPath(); g.moveTo(-e, -e * .7); g.lineTo(e, -e * .7); g.moveTo(-e, e * .7); g.lineTo(e, e * .7); g.stroke(); } else if (c === 2) { g.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? .2 : .5, t = i * TAU / 10; g.lineTo(Math.cos(t) * h * q, Math.sin(t) * h * q); } g.fill(); } else if (c === 3) { g.beginPath(); g.moveTo(-h * .65, 0); g.lineTo(h * .65, 0); g.stroke(); } else if (c === 4) { g.beginPath(); for (const k of [-1, 0, 1]) { g.moveTo(-h * .6, k * w * .35); g.lineTo(h * .6, k * w * .35); } g.stroke(); } else if (c === 5) { g.beginPath(); g.arc(0, 0, h * .36, 0, TAU); g.stroke(); } else { g.beginPath(); g.moveTo(-e, 0); g.lineTo(e, 0); g.moveTo(0, -e); g.lineTo(0, e); g.stroke(); }
+  g.restore(); g.fillStyle = C; g.beginPath(); g.arc(x - h * .1 + Math.cos(-2 + 0) * h * .4, y - h * .5, h * .19, 0, TAU); g.fill();
+  if (v > 9) { v2(); g.fillStyle = '#dcf6ff78'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke(); g.beginPath(); g.moveTo(x - h * .6, y + h * .3); g.lineTo(x + h * .1, y - h * .5); g.moveTo(x, y + h * .5); g.lineTo(x + h * .6, y - h * .2); g.stroke(); } };
+function ritaSkiva() {
+  smutsig = false; const s = R * 2.1; skiva = lager(s, s, g => { g.translate(s / 2, s / 2);
+    g.fillStyle = '#7d4c28'; g.beginPath(); g.arc(0, 0, R * 1.03, 0, TAU); g.fill(); g.fillStyle = '#c98d55'; g.beginPath(); g.arc(0, 0, R * .985, 0, TAU); g.fill(); g.strokeStyle = '#b17742'; g.lineWidth = 1.5; for (let i = 1; i < 9; i++) { g.beginPath(); g.ellipse(R * .04, 0, R * i / 9, R * i / 9.4, i, 0, TAU); g.stroke(); }
+    E.c.forEach((ring, r) => ring.forEach((v, k) => { if (v >= 0) cell(g, r, k, v); else { const m = (rad(r) + rad(r + 1)) / 2; g.fillStyle = '#9c6638'; g.beginPath(); g.arc(Math.cos((k + .5) * D12) * m, Math.sin((k + .5) * D12) * m, R * .012, 0, TAU); g.fill(); } }));
+    g.fillStyle = '#7d4c28'; g.beginPath(); g.arc(0, 0, R * HUB, 0, TAU); g.fill(); g.fillStyle = '#e9b77f'; g.beginPath(); g.arc(0, 0, R * (HUB - .025), 0, TAU); g.fill();
+    g.fillStyle = '#d92d3a'; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * TAU / 6); g.beginPath(); g.ellipse(R * .135, 0, R * .07, R * .036, 0, 0, TAU); g.fill(); g.restore(); } g.fillStyle = '#ffd34a'; g.beginPath(); g.arc(0, 0, R * .05, 0, TAU); g.fill(); });
+}
+// ---- Fåglarna. d = vart den tittar (-1 vänster, 1 höger)
+function fågel(g, x, y, s, c, d, o = {}) {
+  const [, kr, ma, hä, vi, nä, ki] = FÅGEL[c], O = '#152a33'; g.save(); g.translate(x, y); g.scale(d * s, s); g.rotate(o.lut || 0); g.lineJoin = g.lineCap = 'round';
+  if (o.gömd) { // uppburrad och sovande: färgen syns inte
+    g.fillStyle = '#9fb4bd'; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.fillStyle = '#c4d3d9'; g.beginPath(); g.ellipse(.1, .38, .66, .55, 0, 0, TAU); g.fill(); g.fillStyle = '#4f98a5'; g.beginPath(); g.arc(0, -.12, 1.03, Math.PI * 1.02, -.06); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-.1, -1.18, .24, 0, TAU); g.fill(); rr(g, -1.08, -.34, 2.16, .34, .16); g.fill(); g.scale(d, 1); g.fillStyle = '#123c46'; g.font = '800 .95px Grandstander,sans-serif'; g.textAlign = 'center'; g.fillText('?', 0, .78); g.restore(); return; }
+  if (!o.flyg) { g.strokeStyle = nä === '#ff9d1c' ? nä : '#7a5540'; g.lineWidth = .1; g.beginPath(); g.moveTo(-.22, .85); g.lineTo(-.22, 1.16); g.moveTo(.2, .85); g.lineTo(.2, 1.16); g.stroke(); }
+  g.fillStyle = vi === '#fff' ? '#5a4450' : vi; g.beginPath(); const sl = c === 6 ? 2.1 : 1.6; g.moveTo(-.6, .05); g.lineTo(-sl, .3 + (o.flyg ? .1 : .3)); g.lineTo(-sl + .18, .62 + (o.flyg ? .1 : .3)); g.lineTo(-.5, .6); g.fill();
+  g.fillStyle = nä; g.beginPath(); g.moveTo(.82, -.4); g.lineTo(1.42 + (o.gap || 0) * .1, -.2 - (o.gap || 0) * .16); g.lineTo(.85, -.12); g.fill(); g.beginPath(); g.moveTo(.82, -.22); g.lineTo(1.34, -.12 + (o.gap || 0) * .2); g.lineTo(.8, .02); g.fill();
+  g.fillStyle = kr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.save(); g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.clip();
+  g.fillStyle = ma; g.beginPath(); g.ellipse(.25, .75, .78, .62, -.2, 0, TAU); g.fill();
+  g.fillStyle = hä; g.beginPath(); if (c === 5) g.ellipse(-.5, -.75, .85, .55, -.5, 0, TAU); else g.ellipse(-.05, -1.02, .95, .52, .12, 0, TAU); g.fill();
+  if (ki !== kr) { g.fillStyle = ki; g.beginPath(); g.ellipse(.52, -.18, .36, .27, 0, 0, TAU); g.fill(); } if (c === 0) { g.fillStyle = hä; g.beginPath(); g.ellipse(.95, -.3, .3, .42, 0, 0, TAU); g.fill(); } if (c === 2) { g.strokeStyle = '#143a75'; g.lineWidth = .13; g.beginPath(); g.moveTo(1, -.34); g.lineTo(0, -.36); g.stroke(); }
+  g.restore();
+  g.save(); g.translate(-.42, .1); g.rotate(o.flyg ? Math.sin(o.flyg) * .95 - .3 : (o.ving || 0)); g.fillStyle = vi === '#fff' ? '#5a4450' : vi; g.beginPath(); if (o.flyg) { g.moveTo(.35, .1); g.quadraticCurveTo(-.2, -1.35, -1.1, -1.2); g.quadraticCurveTo(-1, -.1, .1, .4); } else { g.moveTo(.38, -.18); g.quadraticCurveTo(.4, .62, -.75, .62); g.quadraticCurveTo(-.6, -.35, .38, -.18); } g.fill(); g.strokeStyle = '#ffffff70'; g.lineWidth = .07; if (!o.flyg) { g.beginPath(); g.moveTo(.2, .2); g.quadraticCurveTo(0, .45, -.45, .47); g.stroke(); } g.restore();
+  g.fillStyle = c === 4 ? '#ffb02e' : '#fff'; g.beginPath(); g.arc(.42, -.42, .23, 0, TAU); g.fill(); g.fillStyle = O; if (o.blink) { g.fillRect(.2, -.45, .44, .07); } else { g.beginPath(); g.arc(.47, -.41, .155, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(.52, -.47, .055, 0, TAU); g.fill(); }
+  if (o.n) { g.scale(d, 1); g.font = '800 .84px Grandstander,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = O; g.lineWidth = .24; const q = 1 + (o.pop || 0) * .3; g.translate(d * .1, .72); g.scale(q, q); g.strokeText(o.n, 0, 0); g.fillText(o.n, 0, 0); }
+  g.restore();
+}
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); };
+
+// ---- Spelet
+let E, bana = 0, nu = 0, ack = 0, slut = false, tips = -1, stopp = 0, anim = {}, luft = [], korn = [], borta = [], v0 = 1, radT;
+const pinne = i => { const a = (PINNE[i] + .5) * D12; return [cx + Math.cos(a) * R * 1.235, cy + Math.sin(a) * R * 1.235 - F * .12, Math.cos(a) > .01 ? -1 : 1]; };
+const köPos = (k, j) => { const n = E.q.length, br = Math.min(F * 3.1, (W - 20) / n); return [cx + (k - (n - 1) / 2) * br, köY + F * 1.1 + (j ? F * (.55 + j * 1.62) : 0), 1 - Math.min(j, 1) * .22]; };
+const säg = (t, håll) => { clearTimeout(radT); $('rad').textContent = t; $('rad').classList.toggle('pa', !!t); if (t && !håll) radT = setTimeout(() => $('rad').classList.remove('pa'), 3600); };
+const TIPS = ['Tryck på en fågel längst fram. Den äter bara sin egen färg, ytterst på skivan.', 'Siffran visar hur många frön fågeln vill ha. En mätt fågel flyger hem.', 'Det finns fyra pinnar. Skicka inte upp fåglar som inte når sin mat.'];
+const VISSLA = 2;
+function status() { $('namn').textContent = `${bana + 1}. ${BANOR[bana].namn}`; const v = VISSLA - (E.vi || 0); $('vn').textContent = `${v} kvar`; $('vissla').disabled = v < 1; $('en').textContent = E.ext ? 'använd' : '1 kvar'; $('extra').disabled = E.ext; $('fort').setAttribute('aria-pressed', sp.fort); $('fort').textContent = sp.fort ? 'Lugnare' : 'Fortare'; }
+function öppna(n, läge) { bana = Math.max(0, Math.min(BANOR.length - 1, n | 0)); sp.bana = bana; spara(); E = läge || nyBana(BANOR[bana]); slut = false; tips = -1; stopp = 0; luft = []; korn = []; borta = []; anim = {}; ack = 0; smutsig = true; if (H) mått(); status(); const g = !läge && BANOR[bana].q.flat().some(b => b[2]), is = !läge && BANOR[bana].c.join('').match(/[A-Z]/); säg(läge ? '' : TIPS[bana] || (bana === FÖRSTG ? 'Fåglar i mössa visar inte sin färg förrän de står först i kön.' : bana === FÖRSTI ? 'Isiga frön måste pickas två gånger.' : ''), bana < 3); }
+const FÖRSTG = BANOR.findIndex(b => b.q.flat().some(x => x[2])), FÖRSTI = BANOR.findIndex(b => /[A-Z]/.test(b.c.join('')));
+function tryck(k) {
+  väck(); if (slut || !E.q[k]?.length) return; tips = -1; const b = E.q[k][0], i = släpp(E, k); if (i < 0) { säg('Alla pinnar är upptagna. Vänta tills någon är mätt.'); ton(170, .15, .1, 0, 'triangle'); return; }
+  const [x, y] = köPos(k, 0), [x2, y2] = pinne(i); luft.push({ c: b.c, n: b.n, x, y, x2, y2, t: 0, i, L: .42 }); anim['kö' + k] = 1; stopp = 0; ton(900, .12, .05, 0, 'sine', 1700); if (bana > 0 || $('rad').textContent !== TIPS[0]) säg('');
+}
+function hem(i) { const b = E.p[i]; if (!b) return; E.p[i] = null; E.q[b.k].unshift({ c: b.c, n: b.n, m: b.m, g: false }); const [x, y] = pinne(i), [x2, y2] = köPos(b.k, 0); luft.push({ c: b.c, n: b.n, x, y, x2, y2, t: 0, i: -1, k: b.k, L: .5 }); E.vi = (E.vi || 0) + 1; E.hj++; stopp = 0; ton(1500, .3, .06, 0, 'sine', 2600); ton(2600, .3, .05, .3, 'sine', 1400); status(); }
+function vissla() { väck(); if (slut || (E.vi || 0) >= VISSLA) return; const f = fram(E), L = [0, 1, 2, 3, 4].filter(i => E.p[i]); if (!L.length) return säg('Det sitter ingen på pinnarna.'); const s = L.filter(i => !f.has(E.p[i].c)); const i = (s.length ? s : L).sort((a, b) => E.p[b].n - E.p[a].n)[0]; säg(`${FÅGEL[E.p[i].c][0]} flyger tillbaka och ställer sig först i sin kö.`); hem(i); }
+function extra() { väck(); if (slut || E.ext) return; E.ext = true; E.hj++; stopp = 0; säg('En extra pinne längst ner!'); ton(500, .2, .1, 0, 'triangle', 1000); status(); }
+function ledtråd() { väck(); if (slut) return; let d = null; const t0 = performance.now(); if (ledig(E) < 0 && stilla(E)) return säg('Det är stopp. Vissla hem en fågel eller ta en extra pinne.'); while (!d && performance.now() - t0 < 900) { d = prova(E, Math.random); } if (d && d.length) { tips = d[0]; E.hj++; säg(`Släpp fram ${FÅGEL[E.q[tips][0].c][0].toLowerCase()} när skivan har lugnat sig.`); } else säg(d ? 'Du behöver inte göra något mer. De äter upp resten!' : 'Härifrån ser det mörkt ut. Vissla hem en fågel eller börja om.'); }
+function vann() { slut = true; const s = E.hj ? E.hj === 1 ? 2 : 1 : 3, id = bana; sp.stj[bana] = Math.max(sp.stj[bana] || 0, s); spara(); säg(''); [0, 2, 3, 6, 5, 6].forEach((n, i) => { ton(TON[n], .5, .1, .25 + i * .14, 'triangle'); ton(TON[n] * 2, .3, .04, .25 + i * .14); }); for (let i = 0; i < 40 && !lugn; i++) korn.push({ x: cx, y: cy, vx: rnd(-1, 1) * R * 2.2, vy: rnd(-2.6, -.4) * R, t: 0, L: rnd(.8, 1.7), c: i % 7, s: R * .035 });
+  setTimeout(() => { if (!slut || bana !== id) return; $('vt').textContent = s === 3 ? 'Näbbigt bra!' : s === 2 ? 'Alla är mätta!' : 'Skivan är tom!'; $('vp').textContent = s === 3 ? 'Helt utan hjälp. Tre fåglar i betyg!' : `Du tog hjälp ${E.hj === 1 ? 'en gång' : E.hj + ' gånger'}. Utan hjälp får du tre fåglar.`; const g = $('vb').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 420, 220); for (let i = 0; i < 3; i++) { g.globalAlpha = i < s ? 1 : .18; fågel(g, 80 + i * 130, 120 - (i === 1 ? 22 : 0), 48, [0, 1, 2][i], i === 2 ? -1 : 1, { gap: 1 }); } $('nasta').textContent = bana + 1 < BANOR.length ? 'Nästa bana' : 'Till första banan'; $('vinst').showModal(); $('nasta').focus(); }, 1500); }
+function fastna() { slut = true; ton(400, .5, .12, 0, 'triangle', 150); const v = (E.vi || 0) < VISSLA, e = !E.ext; $('fp').textContent = v || e ? 'Ingen av fåglarna når sin färg. Ta hjälp, eller försök i en annan ordning.' : 'Ingen av fåglarna når sin färg. Prova en annan ordning.'; $('fv').hidden = !v; $('fe').hidden = !e; $('fast').showModal(); }
+function logik(dt) {
+  const v = sp.fort ? 1.9 : 1; if (!slut) { ack += dt * v / .2; while (ack >= 1) { ack--; const ut = []; steg(E, ut);
+    for (const h of ut) { const [bx, by, d] = pinne(h.i); if (h.t === 'mätt') { borta.push({ c: h.b.c, x: bx, y: by, d: -d, t: 0 }); kvitt(h.b.c); continue; } const a = (h.s + .5 + E.off) * D12, m = (rad(h.r) + rad(h.r + 1)) / 2, x = cx + Math.cos(a) * m, y = cy + Math.sin(a) * m; anim['p' + h.i] = 1; smutsig = true; if (h.t === 'ät') { pick(h.c); korn.push({ x, y, x2: bx + d * F * 1.1, y2: by - F * .2, t: 0, L: .16, c: h.c, s: R * .045, fl: 1 }); } else { ton(3200, .06, .05); for (let i = 0; i < 5; i++) korn.push({ x, y, vx: rnd(-1, 1) * R * .5, vy: rnd(-1, 0) * R * .5, t: 0, L: .4, is: 1, s: R * .02 }); } }
+    if (tom(E)) { vann(); break; } if (ledig(E) < 0 && stilla(E) && !E.p.some(b => b?.w)) { if (++stopp > 6) { fastna(); break; } } else stopp = 0; } }
+  for (const k in anim) if ((anim[k] -= dt * 5) <= 0) delete anim[k]; luft = luft.filter(l => (l.t += dt) < l.L); borta = borta.filter(b => (b.t += dt) < 1.6); korn = korn.filter(k => { k.t += dt; if (!k.fl) { k.vy += R * 3.4 * dt; k.x += k.vx * dt; k.y += k.vy * dt; } return k.t < k.L; });
+}
+const flingor = Array.from({ length: lugn ? 0 : 70 }, () => [Math.random(), Math.random(), rnd(.4, 1), rnd(0, 6)]);
+function rita() {
+  X.setTransform(dp, 0, 0, dp, 0, 0); X.drawImage(bg, 0, 0, W, H); if (smutsig) ritaSkiva();
+  X.fillStyle = '#123c4630'; X.beginPath(); X.arc(cx + R * .05, cy + R * .08, R * 1.03, 0, TAU); X.fill();
+  X.save(); X.translate(cx, cy); X.rotate((E.off + (slut ? 0 : ack)) * D12); X.drawImage(skiva, -R * 1.05, -R * 1.05, R * 2.1, R * 2.1); X.restore();
+  X.lineWidth = R * .02; X.strokeStyle = '#ffffff80'; X.beginPath(); X.arc(cx, cy, R * 1.01, Math.PI * 1.08, Math.PI * 1.45); X.stroke();
+  const f = fram(E);
+  for (const i of E.ext ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]) { const [x, y, d] = pinne(i), b = E.p[i]; if (!b) { X.strokeStyle = '#123c4670'; X.lineWidth = 2; X.setLineDash([4, 5]); X.beginPath(); X.arc(x, y, F * .8, 0, TAU); X.stroke(); X.setLineDash([]); if (E.ext && i === 4) { X.strokeStyle = '#5d3b24'; X.lineWidth = R * .05; X.lineCap = 'round'; X.beginPath(); X.moveTo(x - F, y + F * 1.2); X.lineTo(x + F, y + F * 1.2); X.stroke(); } continue; } if (luft.some(l => l.i === i)) continue; const p = anim['p' + i] || 0, kan = f.has(b.c); fågel(X, x + d * p * F * .16, y - p * F * .12, F, b.c, d, { n: b.n, pop: p, gap: p, lut: -.28 + p * .22, blink: !kan && Math.sin(nu * 2 + i) > .2 }); if (!kan && !b.w) { X.fillStyle = '#fff'; X.beginPath(); X.arc(x - d * F * .9, y - F * 1.05, F * .36, 0, TAU); X.fill(); X.fillStyle = '#123c46'; X.font = `800 ${F * .5}px Grandstander,sans-serif`; X.textAlign = 'center'; X.fillText('…', x - d * F * .9, y - F * .95); } }
+  E.q.forEach((q, k) => { const [bx, by] = köPos(k, 0); X.fillStyle = '#8cc3cf66'; X.beginPath(); X.ellipse(bx, by + F * 1.15, F * 1.25, F * .3, 0, 0, TAU); X.fill(); const visas = 1 + Math.floor((H - 70 - köY - F * 2.6) / (F * 1.62)), m = Math.min(q.length, Math.max(2, visas)); for (let j = m - 1; j >= 0; j--) { const [x, y, z] = köPos(k, j), g = anim['kö' + k] || 0, b = q[j]; if (j === 0 && luft.some(l => l.k === k)) continue; const gu = j === 0 && !slut ? Math.abs(Math.sin(nu * 2.6 + k)) * F * .07 : 0; if (j === 0 && tips === k) { X.strokeStyle = '#d92d3a'; X.lineWidth = 4; X.beginPath(); X.arc(x, y, F * (1.42 + Math.sin(nu * 7) * .06), 0, TAU); X.stroke(); } if (j === 0) { X.fillStyle = '#ffffffc0'; X.beginPath(); X.arc(x, y, F * 1.3, 0, TAU); X.fill(); } fågel(X, x, y + g * F * 1.3 - gu, F * z, b.c, k < E.q.length / 2 ? 1 : -1, { n: b.n, gömd: b.g && j > 0, blink: Math.sin(nu * 1.3 + k * 2 + j) > .985 }); } if (q.length > m) { const [x, y] = köPos(k, m - 1); X.font = `800 ${Math.max(13, F * .55)}px Grandstander,sans-serif`; X.textAlign = 'center'; X.fillStyle = '#123c46'; X.fillText('+' + (q.length - m), x + F * 1.15, y - F * .5); } });
+  for (const k of korn) { const t = k.t / k.L, x = k.fl ? mix(k.x, k.x2, t) : k.x, y = k.fl ? mix(k.y, k.y2, t) : k.y; X.globalAlpha = k.fl ? 1 : 1 - t * t; X.fillStyle = k.is ? '#fff' : FRÖ[k.c][0]; X.beginPath(); X.arc(x, y, k.s, 0, TAU); X.fill(); } X.globalAlpha = 1;
+  for (const l of luft) { const t = mjuk(l.t / l.L); fågel(X, mix(l.x, l.x2, t), mix(l.y, l.y2, t) - Math.sin(t * Math.PI) * R * .28, F * 1.08, l.c, l.x2 >= l.x ? 1 : -1, { n: l.n, flyg: nu * 34 }); }
+  for (const b of borta) { const t = b.t; fågel(X, b.x + b.d * t * t * R * 1.3 + b.d * t * R * .3, b.y - t * R * .7 - t * t * R * 1.2, F * 1.05, b.c, b.d, { flyg: nu * 32, gap: 1 }); X.fillStyle = '#d92d3a'; X.globalAlpha = Math.max(0, 1 - t); const hx = b.x, hy = b.y - F * 1.4 - t * F * 1.6, h = F * .34; X.beginPath(); X.moveTo(hx, hy + h); X.bezierCurveTo(hx - h * 1.7, hy - h * .2, hx - h * .7, hy - h * 1.3, hx, hy - h * .4); X.bezierCurveTo(hx + h * .7, hy - h * 1.3, hx + h * 1.7, hy - h * .2, hx, hy + h); X.fill(); X.globalAlpha = 1; }
+  X.fillStyle = '#fff'; for (const s of flingor) { X.globalAlpha = .5 + s[2] * .4; X.beginPath(); X.arc(((s[0] + Math.sin(nu * .5 + s[3]) * .02 + 1) % 1) * W, ((s[1] + nu * .035 * s[2]) % 1) * H, 1 + s[2] * 1.7, 0, TAU); X.fill(); } X.globalAlpha = 1;
+}
+let sist = 0; const ruta = t => { const dt = Math.min(.05, (t - sist) / 1000 || 0); sist = t; nu += dt; if (!document.querySelector('dialog[open]')) logik(dt); rita(); requestAnimationFrame(ruta); };
+
+// ---- Knappar
+const kö = e => { if (e.clientY < köY - F * .6 || e.clientY > H - 66) return -1; let b = -1, m = F * 1.7; E.q.forEach((q, k) => { const d = Math.abs(köPos(k, 0)[0] - e.clientX); if (q.length && d < m) { m = d; b = k; } }); return b; };
+cv.addEventListener('pointerdown', e => { const k = kö(e); if (k >= 0) tryck(k); }); cv.addEventListener('pointermove', e => { cv.style.cursor = kö(e) >= 0 ? 'pointer' : 'default'; });
+addEventListener('keydown', e => { if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return; const n = +e.key; if (n >= 1 && n <= E.q.length) tryck(n - 1); });
+$('tips').onclick = ledtråd; $('vissla').onclick = vissla; $('extra').onclick = extra; $('om').onclick = () => öppna(bana); $('fort').onclick = () => { sp.fort = !sp.fort; spara(); status(); };
+const lj = () => $('ljud').textContent = sp.ljud ? 'Ljud på' : 'Ljud av'; $('ljud').onclick = () => { sp.ljud = !sp.ljud; spara(); lj(); väck(); kvitt(2); };
+$('igen').onclick = () => { $('vinst').close(); öppna(bana); }; $('nasta').onclick = () => { $('vinst').close(); öppna((bana + 1) % BANOR.length); };
+$('fv').onclick = () => { $('fast').close(); slut = false; vissla(); }; $('fe').onclick = () => { $('fast').close(); slut = false; extra(); }; $('fo').onclick = () => { $('fast').close(); öppna(bana); }; $('vinst').oncancel = $('fast').oncancel = () => öppna(bana);
+$('stang').onclick = () => $('banor').close();
+$('meny').onclick = () => { $('g').innerHTML = BANOR.map((b, i) => `<button data-i="${i}" ${i === bana ? 'aria-current="true"' : ''}><canvas width="140" height="140"></canvas>${i + 1}. ${b.namn}<span>${'★'.repeat(sp.stj[i] || 0)}</span></button>`).join(''); $('g').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), B = nyBana(BANOR[i]).c, K = B.length; g.translate(70, 70); B.forEach((r, y) => r.forEach((v, s) => { g.fillStyle = FRÖ[v % 10][0]; g.beginPath(); const a = 68 - y * 50 / K, b = 68 - (y + 1) * 50 / K; g.arc(0, 0, a, s * D12, (s + 1.06) * D12); g.arc(0, 0, b, (s + 1.06) * D12, s * D12, true); g.fill(); })); }); $('banor').showModal(); };
+$('g').onclick = e => { const b = e.target.closest('button'); if (b) { $('banor').close(); öppna(+b.dataset.i); } };
+const igång = d => { lj(); E = nyBana(BANOR[0]); mått(); öppna(d?.bana ?? sp.bana, d?.E && !d.slut ? d.E : null); addEventListener('resize', mått); requestAnimationFrame(ruta); };
+window.claude?.hot?.snapshot(() => ({ bana, E, slut })); if (window.claude?.hot?.ready) window.claude.hot.ready(igång); else igång(window.claude?.hot?.data);
+}
+</script></body></html>
