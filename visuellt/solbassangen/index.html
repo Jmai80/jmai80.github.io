@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solbassängen</title>
+<meta name="description" content="Dra handen genom solbelyst vatten, släpp ner klot och se ljuset brytas på botten.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../../ikoner/favicon-32.png">
+<meta name="theme-color" content="#2aa7bd">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#06303d;--panel:rgba(255,255,255,.88);--line:rgba(6,48,61,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2aa7bd;color:var(--ink);font:500 15px/1.4 Saira,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.ui{transition:opacity .5s}
+.idle .ui{opacity:0;pointer-events:none}
+[hidden]{display:none!important}
+#alla{position:fixed;top:12px;right:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
+#alla:hover{background:#fff}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Solbelyst bassäng i 3D med rörligt vatten"></canvas>
+<a id="alla" class="ui" href="../">Fler visuella program</a>
+
+<style>
+#top{position:fixed;top:12px;left:12px;max-width:min(340px,calc(100% - 214px));padding:9px 14px 10px;background:var(--panel);border-radius:14px;pointer-events:none}
+#top h1{margin:0;font-size:19px;font-weight:600;line-height:1.2}
+#status{margin:2px 0 0;font-size:14px}
+#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;padding:10px 14px;background:var(--panel);border-radius:16px}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:8px}
+button:hover{background:rgba(6,48,61,.08)}
+:focus-visible{outline:2px solid #06303d;outline-offset:2px}
+button i{width:20px;height:20px;border-radius:50%}
+#bar label{display:flex;align-items:center;gap:10px}
+input[type=range]{width:104px;height:44px;margin:0;accent-color:#06303d}
+@media(max-width:600px){#bar{gap:6px 8px;padding:8px;bottom:10px}button{padding:0 11px}input[type=range]{width:84px}}
+</style>
+<div id="top" class="ui"><h1>Solbassängen</h1><p id="status" role="status">Dra i vattnet med handen. Ta tag i ett klot för att flytta det. Dra utanför bassängen för att vrida vyn.</p></div>
+<div id="bar" class="ui">
+  <button data-k="0"><i style="background:conic-gradient(#e8372c 0 60deg,#fff 0 120deg,#1769c9 0 180deg,#fff 0 240deg,#f6b40e 0 300deg,#fff 0)"></i>Badboll</button>
+  <button data-k="1"><i style="background:radial-gradient(circle at 35% 30%,#fff,#9aa7ad 45%,#39464c)"></i>Stålklot</button>
+  <button data-k="2"><i style="background:radial-gradient(circle at 35% 30%,#fff,#e6dfd6 55%,#a89f95)"></i>Marmorklot</button>
+  <button id="tom">Töm</button>
+  <label for="sol">Sol<input id="sol" type="range" min="22" max="84" value="56"></label>
+  <label for="vind">Vind<input id="vind" type="range" min="0" max="100" value="45"></label>
+  <button id="full">Helskärm</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('c');
+const HX=1.5,HZ=1,DEP=.85,DK=.13;                      // halva bredden och längden, djup, kantens höjd över vattnet
+const GX=384,GZ=256,QX=300,QZ=200,CW=1344,CH=896,MAXB=8,BOD=MAXB+5,RX=48,RZ=32,WN=11;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,say=t=>$('status').textContent=t;
+let opt={sol:56,vind:45};try{opt={...opt,...JSON.parse(localStorage.getItem('bassang')||'{}')}}catch{}
+$('sol').value=opt.sol;$('vind').value=opt.vind;
+
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+if(!gl||!gl.getExtension('EXT_color_buffer_float')){say('3D-grafiken kräver WebGL2, som inte är tillgängligt här. Prova en aktuell Chrome eller Safari.');throw Error('webgl2')}
+gl.getExtension('EXT_float_blend');
+
+const HEAD=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+const vec2 H=vec2(${HX.toFixed(2)},${HZ.toFixed(2)});const float DEP=${DEP},DK=${DK};
+`;
+const FSV=`#version 300 es
+out vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0,1);}`;
+// Vågekvationen. Kroppar som rör sig trycker undan vatten: volymen läggs där de var och tas bort där de är.
+const simFS=HEAD+`uniform sampler2D uT;uniform vec4 uA[${BOD}],uB[${BOD}];uniform int uN;out vec4 O;
+float disp(vec4 b,vec2 p){vec2 d=p-b.xz;float q=dot(d,d)/(b.w*b.w+1e-9);if(q>=1.||b.w<=0.)return 0.;
+ float t=b.w*(1.-q)*(1.35-.35*q),top=min(b.y+t,0.);return max(top-(b.y-t),0.)*exp(top*5.);}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy),m=ivec2(${GX-1},${GZ-1});vec2 s=texelFetch(uT,i,0).xy;
+ vec2 a=(texelFetch(uT,max(i-ivec2(1,0),ivec2(0)),0).xy+texelFetch(uT,min(i+ivec2(1,0),m),0).xy+texelFetch(uT,max(i-ivec2(0,1),ivec2(0)),0).xy+texelFetch(uT,min(i+ivec2(0,1),m),0).xy)*.25;
+ // a.y ger seghet: krusningar på gränsen till rutnätets upplösning dör ut direkt, stora vågor lever kvar
+ float v=(mix(s.y,a.y,.16)+(a.x-s.x)*1.5)*.9955,h=mix(s.x,a.x,.02)+v;h*=.9994;
+ vec2 p=(gl_FragCoord.xy/vec2(${GX},${GZ})*2.-1.)*H;
+ for(int k=0;k<uN;k++)h+=(disp(uA[k],p)-disp(uB[k],p))*.5;
+ h=clamp(h,-.12,.12);O=vec4(h,clamp(v,-.05,.05),0,1);}`;
+// Slutlig yta: simuleringen plus vindkrusningar. rgb = höjd och lutning.
+const surfFS=HEAD+`uniform sampler2D uT;uniform vec4 uW[${WN}];uniform float uAmp;in vec2 uv;out vec4 O;
+float g(ivec2 i){return texelFetch(uT,clamp(i,ivec2(0),ivec2(${GX-1},${GZ-1})),0).x;}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec2 c=2.*H/vec2(${GX},${GZ}),p=(uv*2.-1.)*H;
+ vec3 r=vec3(g(i),(g(i+ivec2(1,0))-g(i-ivec2(1,0)))/(2.*c.x),(g(i+ivec2(0,1))-g(i-ivec2(0,1)))/(2.*c.y));
+ for(int k=0;k<${WN};k++){float a=dot(uW[k].xy,p)+uW[k].z;r+=vec3(sin(a),cos(a)*uW[k].xy)*uW[k].w*uAmp;}
+ O=vec4(r,1);}`;
+// Kaustik: ett nät av solstrålar bryts i ytan. Där nätet trycks ihop på botten blir det ljusare.
+const cauVS=HEAD+`uniform sampler2D uS;uniform vec3 uSun;uniform float uIor;out vec2 vO;
+void main(){vec2 g=vec2(gl_VertexID%${QX+1},gl_VertexID/${QX+1})/vec2(${QX},${QZ});vO=(g*2.-1.)*H;
+ vec3 s=textureLod(uS,g,0.).rgb,r=refract(-uSun,normalize(vec3(-s.y,1.,-s.z)),1./uIor),r0=refract(-uSun,vec3(0,1,0),1./1.333);
+ vec2 q=vO+r.xz/-r.y*(DEP+s.x)-r0.xz/-r0.y*DEP;gl_Position=vec4(q/H,0,1);}`;
+const cauFS=HEAD+`in vec2 vO;out vec4 O;void main(){vec2 a=dFdx(vO),b=dFdy(vO);float I=abs(a.x*b.y-a.y*b.x)/(4.*H.x*H.y/${(CW*CH).toFixed(1)});O=vec4(vec3(min(I,14.)),1);}`;
+
+const sceneFS=HEAD+`
+uniform sampler2D uS,uC;uniform vec3 uEye,uX,uY,uZ,uSun,uSunC,uR;uniform float uTime,uPix;uniform vec2 uHalf,uRes;
+uniform int uN;uniform vec4 uBp[${MAXB}];uniform float uBk[${MAXB}];uniform mat3 uBo[${MAXB}];
+out vec4 O;
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+vec2 suv(vec2 p){return p/H*.5+.5;}
+vec3 surf(vec2 p){return textureLod(uS,suv(p),0.).rgb;}
+
+vec3 sky(vec3 d){
+ float y=max(d.y,0.),lo=1.-smoothstep(.3,.9,uSun.y);
+ vec3 c=mix(vec3(.62,.80,.95),vec3(.10,.30,.72),pow(y,.55));c=mix(c,mix(vec3(1.,.72,.45),vec3(.35,.45,.75),smoothstep(0.,.6,y)),lo*.45);
+ vec2 q=d.xz/(y+.18);float cl=smoothstep(.52,.80,fbm(q*1.3+uTime*.006));c=mix(c,vec3(1.05,1.03,1.),cl*.75*smoothstep(.02,.25,y));
+ float s=max(dot(d,uSun),0.);return c*1.05+uSunC*(pow(s,60.)*.10+pow(s,600.)*.6);}
+
+// Mosaik med fog som tonas bort på avstånd (fp = hur stor en bildpunkt är på ytan)
+vec3 mosaic(vec2 u,float fp,float band){
+ const float T=.05;vec2 g=u/T,i=floor(g),f=abs(fract(g)-.5);float w=fp/T;
+ float j=smoothstep(.445-w,.475+w,max(f.x,f.y))*mix(1.,.0,smoothstep(.3,1.2,w))+.13*smoothstep(.3,1.2,w);
+ float r=h2(i),r2=h2(i+31.);float m=1.-smoothstep(.5,2.,w);
+ vec3 a=mix(vec3(.13,.50,.60),vec3(.34,.74,.78),mix(.5,r,m));a=mix(a,vec3(.70,.90,.88),step(.9,r2)*.6*m+.04);
+ vec3 b=mix(vec3(.015,.10,.30),vec3(.04,.22,.48),mix(.5,r,m));
+ return mix(mix(a,b,band),vec3(.80,.86,.84),j*.75);}
+
+float ball(vec3 o,vec3 d,int skip,out int id){float t=1e9;id=-1;
+ for(int i=0;i<uN;i++){if(i==skip)continue;vec3 c=uBp[i].xyz-o;float b=dot(c,d),q=b*b-dot(c,c)+uBp[i].w*uBp[i].w;if(q<0.||b<0.)continue;float s=b-sqrt(q);if(s>1e-4&&s<t){t=s;id=i;}}return t;}
+float shRay(vec3 p,vec3 l,float mx,int skip){float s=1.;
+ for(int i=0;i<uN;i++){if(i==skip)continue;vec3 c=uBp[i].xyz-p;float b=dot(c,l);if(b<0.||b>mx+uBp[i].w)continue;float d=sqrt(max(dot(c,c)-b*b,0.));s*=smoothstep(-.012-b*.02,.012+b*.02,d-uBp[i].w);}return s;}
+float occ(vec3 p,vec3 n,int skip){float a=1.;for(int i=0;i<uN;i++){if(i==skip)continue;vec3 c=uBp[i].xyz-p;float l=length(c),r=uBp[i].w;a*=1.-max(dot(n,c/l),0.)*r*r/(l*l)*.85;}return a;}
+
+// Solljus vid en punkt under vattnet: kaustik, kantens skugga och dämpning
+vec3 cau(vec3 p,float blur){
+ vec2 s=p.xz+uR.xz/-uR.y*p.y;float f=clamp(-p.y/DEP,0.,1.);
+ vec3 c=mix(vec3(1),textureLod(uC,suv(s),(1.-f)*3.5+blur).rgb,smoothstep(0.,.55,f));
+ vec2 e=H-abs(s),e2=H-abs(s+uSun.xz/uSun.y*DK);float w=.006+.012*f;
+ float in_=smoothstep(-w,w,min(e.x,e.y))*smoothstep(-w,w,min(e2.x,e2.y));
+ return c*in_*exp(vec3(.62,.10,.06)*p.y/-uR.y);}
+float shWet(vec3 p,int skip){vec3 l=-uR;float t=-p.y/l.y;float a=shRay(p,l,t,skip);vec3 q=p+l*t;return a*shRay(q,uSun,9.,skip);}
+const vec3 AMBW=vec3(.30,.50,.56);
+
+vec3 boxShade(vec3 p,vec3 n,float fp){
+ vec2 u;float band=0.;
+ if(n.y>.5){u=p.xz;vec2 e=H-abs(p.xz);float d=min(e.x,e.y);band=step(.2,d)*step(d,.3);band=max(band,step(abs(p.z),.05)*step(.55,e.x));}
+ else{u=vec2(abs(n.x)>.5?p.z:p.x,p.y);band=step(-.1,p.y);}
+ vec3 a=mosaic(u+.0001,fp,band);
+ float ao=occ(p,n,-1);vec3 q=vec3(H.x-abs(p.x),p.y+DEP,H.y-abs(p.z));
+ if(n.y>.5)ao*=.72+.28*smoothstep(0.,.35,min(q.x,q.z));else ao*=.72+.28*smoothstep(0.,.35,q.y);
+ vec3 L=cau(p,0.)*max(dot(n,-uR),0.)*shWet(p,-1);
+ return a*(AMBW*ao+uSunC*L*.92);}
+void wetBox(vec3 o,vec3 d,out float t,out vec3 n){
+ vec2 w=(sign(d.xz)*H-o.xz)/(d.xz+step(abs(d.xz),vec2(1e-6))*1e-6);float f=d.y<0.?(-DEP-o.y)/d.y:1e9;
+ t=f;n=vec3(0,1,0);if(w.x<t){t=w.x;n=vec3(-sign(d.x),0,0);}if(w.y<t){t=w.y;n=vec3(0,0,-sign(d.z));}t=max(t,0.);}
+
+vec3 ballAlb(int i,vec3 n){vec3 q=n*uBo[i];
+ if(uBk[i]<.5){float a=atan(q.z,q.x)/6.28318*6.+6.,k=mod(floor(a),6.),f=abs(fract(a)-.5);
+  vec3 c=k<.5?vec3(.84,.05,.03):k<1.5?vec3(.9):k<2.5?vec3(.01,.14,.58):k<3.5?vec3(.9):k<4.5?vec3(.95,.48,.01):vec3(.9);
+  c*=1.-.35*smoothstep(.47,.5,f)*step(abs(q.y),.93);return abs(q.y)>.93?vec3(.9):c;}
+ float v=fbm(q.xy*2.2+q.z*1.7),m=abs(sin((q.x+q.y*.7+q.z*.4)*4.+v*9.));
+ return mix(vec3(.34,.31,.30),vec3(.86,.83,.79),smoothstep(.0,.28,m))*(.9+.2*v);}
+
+vec3 deck(vec3 p,float fp){
+ vec2 e=abs(p.xz)-H;float d=max(e.x,e.y);bool cop=d<.17;
+ vec2 g;if(cop){float a=e.x>e.y?p.z:p.x;g=vec2(a/.42,.5);}else{g=p.xz/vec2(.62,.40);g.x+=.5*mod(floor(g.y),2.);}
+ vec2 i=floor(g),f=abs(fract(g)-.5);float r=h2(i+(cop?50.:0.));float w=fp/.4;
+ float jx=smoothstep(.484-w,.494+w*.5,f.x),jy=cop?0.:smoothstep(.476-w,.490+w*.5,f.y);
+ float n=fbm(p.xz*vec2(5.,16.)+r*30.),n2=ns(p.xz*70.);
+ vec3 c=mix(vec3(.56,.44,.31),vec3(.80,.69,.54),n*.9+r*.25);c*=.94+.1*n2*(1.-smoothstep(.0,.02,fp));
+ if(cop)c=mix(c,vec3(.90,.86,.79),.6);
+ c*=1.-.45*max(jx,jy)*(1.-smoothstep(.3,1.,w));
+ if(cop)c*=1.-.35*smoothstep(.012,.0,abs(d-.17))+.12*smoothstep(.03,.0,d);
+ return c;}
+vec3 deckLit(vec3 p,float fp){return deck(p,fp)*(vec3(.30,.38,.48)*occ(p,vec3(0,1,0),-1)+uSunC*uSun.y*shRay(p,uSun,9.,-1)*.50);}
+
+vec3 envDry(vec3 p,vec3 d){if(d.y>0.)return sky(d);float t=(DK-p.y)/d.y;vec3 q=p+d*max(t,0.);vec2 e=abs(q.xz)-H;
+ vec3 far=mix(vec3(.62,.80,.95),vec3(.6),.3);
+ if(max(e.x,e.y)>0.)return mix(deck(q,.02)*(vec3(.3,.38,.48)+uSunC*uSun.y*.6),far,smoothstep(4.,14.,t));
+ vec3 r=reflect(d,normalize(vec3(-surf(q.xz).yz,1.).xzy));return mix(vec3(.10,.52,.60),sky(vec3(r.x,abs(r.y),r.z)),.2);}
+
+vec3 ballDry(int i,vec3 p,vec3 d){vec3 n=(p-uBp[i].xyz)/uBp[i].w,r=reflect(d,n);float nd=max(dot(n,uSun),0.),s=shRay(p,uSun,9.,i),fr=pow(1.-max(dot(n,-d),0.),5.);
+ vec3 sp=uSunC*pow(max(dot(r,uSun),0.),uBk[i]==1.?1400.:260.)*s;
+ if(uBk[i]==1.)return envDry(p,r)*mix(vec3(.80,.83,.85),vec3(1),fr)+sp*14.;
+ vec3 a=ballAlb(i,n);vec3 amb=mix(vec3(.16,.42,.46),vec3(.42,.52,.66),n.y*.5+.5);
+ return a*(amb+uSunC*nd*s*.8)+envDry(p,r)*(.04+.6*fr)+sp*1.6;}
+vec3 ballWet(int i,vec3 p,vec3 d,float fp){vec3 n=(p-uBp[i].xyz)/uBp[i].w,L=cau(p,.5)*max(dot(n,-uR),0.)*shWet(p,i);
+ if(uBk[i]==1.){vec3 r=reflect(d,n),m;float t;int id;wetBox(p,r,t,m);vec3 q=p+r*t,c;
+  if(q.y>0.)c=vec3(.42,.80,.88);else c=boxShade(q,m,fp*4.+.01);
+  float tb=ball(p,r,i,id);if(tb<t&&uBk[id]!=1.){vec3 b=p+r*tb,k=(b-uBp[id].xyz)/uBp[id].w;c=ballAlb(id,k)*(AMBW+uSunC*max(dot(k,-uR),0.)*.7);t=tb;}
+  c=mix(vec3(.06,.42,.50),c,exp(-t*.45));
+  return c*vec3(.80,.84,.86)+uSunC*cau(p,1.)*pow(max(dot(r,-uR),0.),90.)*2.;}
+ float b=n.y*.5+.5;return ballAlb(i,n)*(mix(vec3(.16,.34,.36),AMBW*1.15,b)*occ(p,n,i)+uSunC*L*.92);}
+
+// Strålen genom vattnet: träff, dämpning och ljusstrålar som syns i vattnet
+vec3 wet(vec3 o,vec3 d,float fp,float jit){
+ float t;vec3 n;wetBox(o,d,t,n);int id;float tb=ball(o,d,-1,id);vec3 c;
+ if(tb<t){t=tb;c=ballWet(id,o+d*t,d,fp);}else c=boxShade(o+d*t,n,fp*(1.+.6*t)/max(abs(dot(n,d)),.25));
+ vec3 A=vec3(.95,.17,.10),S=vec3(0);const int M=12;float st=t/float(M);
+ for(int i=0;i<M;i++){float x=(float(i)+jit)*st;vec3 p=o+d*x;S+=(cau(p,2.6)*shWet(p,-1)*uSunC*.060+vec3(.05,.10,.11))*exp(-A*x)*st;}
+ return c*exp(-A*t)+S*vec3(.32,.95,1.);}
+
+vec3 render(vec3 o,vec3 d,float jit){
+ int id;float tb=ball(o,d,-1,id),td=d.y<0.?(DK-o.y)/d.y:1e9;vec3 p=o+d*td;
+ if(td>1e8)return tb<1e8?ballDry(id,o+d*tb,d):sky(d);
+ if(abs(p.x)>H.x||abs(p.z)>H.y){if(tb<td)return ballDry(id,o+d*tb,d);float m=max(abs(p.x),abs(p.z));
+  if(m<5.5){vec3 c=deckLit(p,uPix*td/max(-d.y,.15));return m>5.32?c*1.12+.03:c;}
+  // havet bortom däcket
+  vec3 q=o+d*((-2.2-o.y)/d.y);float ds=length(q-o);vec2 g=vec2(ns(q.xz*1.1+uTime*.35),ns(q.xz*1.1-uTime*.3+9.))+.5*vec2(ns(q.xz*3.7-uTime*.6),ns(q.xz*3.7+uTime*.5+4.))-.75;
+  vec3 n=normalize(vec3(g.x*.22,1.,g.y*.22)),r=reflect(d,n);r.y=abs(r.y);float fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
+  vec3 c=mix(vec3(.004,.10,.20),sky(r),min(fr,.55))+uSunC*pow(max(dot(r,uSun),0.),500.)*3.;
+  return mix(c,sky(vec3(d.x,.0,d.z)),smoothstep(30.,220.,ds)*.8);}
+ // inne i bassängens öppning: vägg ovanför vattnet eller själva ytan
+ vec2 w=(sign(d.xz)*H-p.xz)/(d.xz+step(abs(d.xz),vec2(1e-6))*1e-6);float tw=min(w.x,w.y);
+ float a=max((.12-DK)/d.y,0.),b=(-.13-DK)/d.y,s=(b-a)/22.,t=a,f0=1.,f=0.;bool hit=false;
+ for(int i=0;i<=22;i++){vec3 q=p+d*t;f=q.y-surf(q.xz).x;if(f<0.){t-=s*f/(f-f0);hit=true;break;}f0=f;t+=s;}
+ if(!hit)t=b;
+ for(int i=0;i<2;i++){vec3 q=p+d*t;t+=(q.y-surf(q.xz).x)/-d.y*.8;}
+ if(tb<td+min(t,tw))return ballDry(id,o+d*tb,d);
+ if(tw<t){vec3 q=p+d*tw,n=w.x<w.y?vec3(-sign(d.x),0,0):vec3(0,0,-sign(d.z));vec2 u=vec2(w.x<w.y?q.z:q.x,q.y);
+  float fp=uPix*(td+tw)/max(abs(dot(n,d)),.2);vec3 al=q.y>DK-.045?vec3(.86,.82,.75):mosaic(u,fp,1.);
+  float l=max(dot(n,uSun),0.)*shRay(q,uSun,9.,-1);vec2 e=H-abs(q.xz+n.xz*.01+uSun.xz/uSun.y*(DK-q.y));l*=smoothstep(-.004,.004,min(e.x,e.y));
+  // ljus som studsar från vattnet upp på kanten
+  float bo=textureLod(uC,suv(q.xz+n.xz*(.10+q.y*2.)),3.6).g;
+  al*=vec3(.34,.44,.50)+uSunC*(l*.7+.13*bo);al*=1.-.35*smoothstep(.012,.0,abs(q.y-surf(q.xz).x));return al;}
+ vec3 q=p+d*t,sf=surf(q.xz);float dist=td+t;
+ vec3 n=normalize(vec3(-sf.y,1.,-sf.z));
+ vec2 mi=(vec2(ns(q.xz*34.+uTime*.9),ns(q.xz*34.-uTime*.8+40.))-.5)*.022*(1.-smoothstep(.002,.014,uPix*dist/max(-d.y,.05)));vec3 nm=normalize(n+vec3(mi.x,0,mi.y));
+ if(dot(nm,d)>-.02)nm=normalize(nm-d*(dot(nm,d)+.02));
+ float fr=.02+.98*pow(1.-max(dot(nm,-d),0.),5.);
+ vec3 r=reflect(d,nm);r.y=abs(r.y)+.001;
+ vec3 rc=sky(r);{vec2 k=(sign(r.xz)*H-q.xz)/(r.xz+step(abs(r.xz),vec2(1e-6))*1e-6);float y=q.y+r.y*min(k.x,k.y);if(y<DK)rc=y>DK-.045?vec3(.7,.68,.64):vec3(.06,.2,.38);
+  int j;float tr=ball(q+n*.002,r,-1,j);if(tr<9.){vec3 z=q+r*tr;if(z.y>q.y)rc=ballDry(j,z,r);}}
+ float g=max(dot(r,uSun),0.);rc+=uSunC*(pow(g,3600.)*34.+pow(g,300.)*.7)*shRay(q,uSun,9.,-1);
+ vec3 rf=refract(d,n,1./1.333);
+ return mix(wet(vec3(q.x,min(q.y,.0),q.z),rf,uPix*dist,jit),rc,fr);}
+void main(){vec2 v=(gl_FragCoord.xy/uRes*2.-1.)*uHalf;vec3 d=normalize(uZ+uX*v.x+uY*v.y);
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ O=vec4(min(render(uEye,d,j),vec3(24)),1);}`;
+const downFS=`#version 300 es
+precision highp float;uniform sampler2D uT;uniform vec2 uPxl;uniform float uFirst;in vec2 uv;out vec4 O;
+vec3 s(float x,float y){vec3 c=textureLod(uT,uv+vec2(x,y)*uPxl,0.).rgb;return uFirst>.5?max(c-1.5,0.)/(1.+max(c.r,max(c.g,c.b))*.12):c;}
+void main(){O=vec4((s(-2.,-2.)+s(2.,-2.)+s(-2.,2.)+s(2.,2.))*.03125+(s(0.,-2.)+s(0.,2.)+s(-2.,0.)+s(2.,0.))*.0625+(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))*.125+s(0.,0.)*.125,1);}`;
+const upFS=`#version 300 es
+precision highp float;uniform sampler2D uT;uniform vec2 uPxl;in vec2 uv;out vec4 O;
+vec3 s(float x,float y){return textureLod(uT,uv+vec2(x,y)*uPxl,0.).rgb;}
+void main(){O=vec4((s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.)+2.*(s(0.,-1.)+s(0.,1.)+s(-1.,0.)+s(1.,0.))+4.*s(0.,0.))/16.*.8,1);}`;
+const toneFS=`#version 300 es
+precision highp float;uniform sampler2D uT,uG;uniform vec2 uRes;in vec2 uv;out vec4 O;
+void main(){vec3 c=textureLod(uT,uv,0.).rgb+textureLod(uG,uv,0.).rgb*.35;vec2 d=uv-.5;c*=.74*(1.-dot(d,d)*.35);
+ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));O=vec4(c,dot(c,vec3(.299,.587,.114)));}`;
+const fxaaFS=`#version 300 es
+precision highp float;uniform sampler2D uT;uniform vec2 uPxl;in vec2 uv;out vec4 O;
+float l(float x,float y){return textureLod(uT,uv+vec2(x,y)*uPxl,0.).a;}
+void main(){float a=l(-1.,1.),b=l(1.,1.),c=l(-1.,-1.),e=l(1.,-1.);vec4 m=textureLod(uT,uv,0.);
+ float lo=min(m.a,min(min(a,b),min(c,e))),hi=max(m.a,max(max(a,b),max(c,e)));
+ vec2 d=vec2((c+e)-(a+b),(a+c)-(b+e));d.x=-d.x;d.y=d.y;d=vec2(-((a+b)-(c+e)),((a+c)-(b+e)));
+ float r=1./(min(abs(d.x),abs(d.y))+max((a+b+c+e)*.03125,.0078));d=clamp(d*r,-8.,8.)*uPxl;
+ vec3 A=.5*(textureLod(uT,uv+d*(1./3.-.5),0.).rgb+textureLod(uT,uv+d*(2./3.-.5),0.).rgb),B=A*.5+.25*(textureLod(uT,uv-d*.5,0.).rgb+textureLod(uT,uv+d*.5,0.).rgb);
+ float L=dot(B,vec3(.299,.587,.114));vec3 o=hi-lo<max(.04,hi*.1)?m.rgb:(L<lo||L>hi?A:B);
+ o+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;O=vec4(o,1);}`;
+
+function prog(v,f){
+  const p=gl.createProgram();
+  for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost()){say('Grafiken kunde inte startas.');throw Error(gl.getShaderInfoLog(o))}}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw Error(gl.getProgramInfoLog(p));
+  const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]={l:gl.getUniformLocation(p,a.name),t:a.type,n:a.size}}
+  return{p,u};
+}
+const P={sim:prog(FSV,simFS),surf:prog(FSV,surfFS),cau:prog(cauVS,cauFS),scene:prog(FSV,sceneFS),down:prog(FSV,downFS),up:prog(FSV,upFS),tone:prog(FSV,toneFS),fx:prog(FSV,fxaaFS)};
+P.copy=prog(FSV,`#version 300 es
+precision highp float;uniform sampler2D uT;in vec2 uv;out vec4 O;void main(){O=textureLod(uT,uv,0.);}`);
+function use(pr,vals){gl.useProgram(pr.p);for(const k in vals){const u=pr.u[k];if(!u)continue;const v=vals[k];switch(u.t){
+  case gl.FLOAT:u.n>1?gl.uniform1fv(u.l,v):gl.uniform1f(u.l,v);break;case gl.INT:case gl.SAMPLER_2D:gl.uniform1i(u.l,v);break;
+  case gl.FLOAT_VEC2:gl.uniform2fv(u.l,v);break;case gl.FLOAT_VEC3:gl.uniform3fv(u.l,v);break;case gl.FLOAT_VEC4:gl.uniform4fv(u.l,v);break;case gl.FLOAT_MAT3:gl.uniformMatrix3fv(u.l,false,v)}}}
+const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+function target(w,h,f,filt,lv=1){const t=gl.createTexture(),b=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,lv,f,w,h);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,lv>1?gl.LINEAR_MIPMAP_LINEAR:filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return{t,f:b,w,h}}
+const into=o=>{gl.bindFramebuffer(gl.FRAMEBUFFER,o?o.f:null);gl.viewport(0,0,o?o.w:W,o?o.h:Hh)},tex=(u,o)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,o?o.t:null)};
+let sA=target(GX,GZ,gl.RGBA32F,gl.NEAREST),sB=target(GX,GZ,gl.RGBA32F,gl.NEAREST);
+const srf=target(GX,GZ,gl.RGBA16F,gl.LINEAR),cau=target(CW,CH,gl.RGBA16F,gl.LINEAR,7),rd=target(RX,RZ,gl.RGBA32F,gl.NEAREST);
+const empty=gl.createVertexArray(),grid=gl.createVertexArray();
+{const ix=new Uint32Array(QX*QZ*6);let n=0;for(let z=0;z<QZ;z++)for(let x=0;x<QX;x++){const a=z*(QX+1)+x,b=a+QX+1;ix.set([a,a+1,b,b,a+1,b+1],n);n+=6}
+ gl.bindVertexArray(grid);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(empty)}
+
+let W=0,Hh=0,scale=1,rt=null;
+function resize(){
+  const d=Math.min(devicePixelRatio||1,2)*scale;let w=Math.max(2,Math.round(cv.clientWidth*d)),h=Math.max(2,Math.round(cv.clientHeight*d));
+  const k=Math.min(1,Math.sqrt(3.6e6/(w*h)));w=Math.round(w*k);h=Math.round(h*k);if(w===W&&h===Hh)return;
+  W=cv.width=w;Hh=cv.height=h;if(rt)[rt.hdr,rt.ldr,...rt.bl].forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)});
+  rt={hdr:target(w,h,gl.RGBA16F,gl.LINEAR),ldr:target(w,h,gl.RGBA8,gl.LINEAR),bl:[]};
+  for(let i=0,a=w,b=h;i<6;i++){a>>=1;b>>=1;if(Math.min(a,b)<3)break;rt.bl.push(target(a,b,gl.RGBA16F,gl.LINEAR))}
+}
+
+/* ---------- Vattenhöjden tillbaka till fysiken, utan att vänta på grafikkortet ---------- */
+const hmap=new Float32Array(RX*RZ*4),pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,hmap.byteLength,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+let fence=null;
+function readback(){
+  if(fence){const s=gl.clientWaitSync(fence,0,0);if(s===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(fence);fence=null;
+    if(s!==gl.WAIT_FAILED){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,hmap);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)}}
+  into(rd);tex(0,srf);use(P.copy,{uT:0});tri();
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo);gl.readPixels(0,0,RX,RZ,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+}
+function water(x,z,c){const u=clamp((x/HX*.5+.5)*RX-.5,0,RX-1.001),v=clamp((z/HZ*.5+.5)*RZ-.5,0,RZ-1.001),i=u|0,j=v|0,a=u-i,b=v-j,g=(i,j)=>hmap[(j*RX+i)*4+c];
+  return mix(mix(g(i,j),g(i+1,j),a),mix(g(i,j+1),g(i+1,j+1),a),b)}
+
+/* ---------- Klot ---------- */
+const KIND=[{r:.21,d:.10,e:.55},{r:.125,d:7.5,e:.25},{r:.16,d:2.5,e:.2}];   // radie, täthet mot vatten, studs
+const G=4.2,balls=[],hand={on:false,x:0,z:0,ox:0,oz:0,dx:1,dz:0,k:0,down:0};
+let grab=null;
+function drop(k,x,z){
+  if(balls.length>=MAXB){const i=balls.findIndex(b=>b!==grab);balls.splice(i,1)}
+  const q=KIND[k],r=q.r*(.92+Math.random()*.16);
+  if(x===undefined)for(let n=0;n<30;n++){x=(Math.random()*2-1)*(HX-r-.15);z=(Math.random()*2-1)*(HZ-r-.15);if(balls.every(b=>Math.hypot(b.x-x,b.z-z)>b.r+r+.05))break}
+  balls.push({k,r,d:q.d,e:q.e,x,y:.95+Math.random()*.25,z,vx:0,vy:-.4,vz:0,wx:Math.random()*3-1.5,wy:Math.random()*2-1,wz:Math.random()*3-1.5,o:[1,0,0,0,1,0,0,0,1],px:x,py:9,pz:z});
+  const b=balls[balls.length-1];rot(b.o,1,.3,.6,Math.random()*3);
+}
+function rot(o,x,y,z,a){const l=Math.hypot(x,y,z);if(l<1e-6)return;x/=l;y/=l;z/=l;const c=Math.cos(a),s=Math.sin(a),t=1-c;
+  for(let k=0;k<3;k++){const i=k*3,p=o[i],q=o[i+1],r=o[i+2],d=(x*p+y*q+z*r)*t;o[i]=p*c+(y*r-z*q)*s+x*d;o[i+1]=q*c+(z*p-x*r)*s+y*d;o[i+2]=r*c+(x*q-y*p)*s+z*d}}
+function physics(dt){
+  for(const b of balls){
+    const h=water(b.x,b.z,0),low=b.y-b.r,s=clamp((h-low)/(2*b.r),0,1),f=s*s*(3-2*s),m=b.d+.5*f;
+    if(b===grab){const k=1-Math.exp(-dt*14);const nx=mix(b.x,b.tx,k),ny=mix(b.y,b.ty,k),nz=mix(b.z,b.tz,k);b.vx=(nx-b.x)/dt;b.vy=(ny-b.y)/dt;b.vz=(nz-b.z)/dt;b.x=nx;b.y=ny;b.z=nz}
+    else{
+      b.vy+=G*(f-b.d)/m*dt;
+      if(f>0&&s<1){b.vx-=G*water(b.x,b.z,1)*f/m*b.d*4*dt;b.vz-=G*water(b.x,b.z,2)*f/m*b.d*4*dt}
+      const D=Math.exp(-dt*f*(1.1/m+.25*Math.hypot(b.vx,b.vy,b.vz)/(b.r*4*m)));b.vx*=D;b.vy*=D;b.vz*=D;
+      b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+    }
+    if(b.y<b.r-DEP){b.y=b.r-DEP;if(b.vy<0)b.vy*=-b.e*(b.vy<-.15?1:0);const F=Math.exp(-dt*1.2);b.vx*=F;b.vz*=F;b.wx=b.vz/b.r;b.wz=-b.vx/b.r;b.wy*=F}
+    for(const[a,v,H]of[['x','vx',HX],['z','vz',HZ]]){const L=H-b.r;if(Math.abs(b[a])>L){const q=Math.sign(b[a]);b[a]=q*L;if(b[v]*q>0)b[v]*=-b.e}}
+    const w=Math.exp(-dt*f*1.3);b.wx*=w;b.wy*=w;b.wz*=w;
+    if(s>0&&s<1){b.wx+=(b.vz/b.r-b.wx)*dt*1.5;b.wz+=(-b.vx/b.r-b.wz)*dt*1.5}
+    rot(b.o,b.wx,b.wy,b.wz,Math.hypot(b.wx,b.wy,b.wz)*dt);
+  }
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+    const a=balls[i],b=balls[j],x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,l=Math.hypot(x,y,z)||1e-4,o=a.r+b.r-l;if(o<=0)continue;
+    const ma=a===grab?1e6:(a.d+.3)*a.r**3,mb=b===grab?1e6:(b.d+.3)*b.r**3,n=[x/l,y/l,z/l],ka=mb/(ma+mb),kb=1-ka;
+    a.x-=n[0]*o*ka;a.y-=n[1]*o*ka;a.z-=n[2]*o*ka;b.x+=n[0]*o*kb;b.y+=n[1]*o*kb;b.z+=n[2]*o*kb;
+    const v=(b.vx-a.vx)*n[0]+(b.vy-a.vy)*n[1]+(b.vz-a.vz)*n[2];if(v<0){const J=-v*1.35;a.vx-=n[0]*J*ka;a.vy-=n[1]*J*ka;a.vz-=n[2]*J*ka;b.vx+=n[0]*J*kb;b.vy+=n[1]*J*kb;b.vz+=n[2]*J*kb}
+  }
+}
+
+/* ---------- Bildruta ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const waves=[...Array(WN)].map((_,i)=>{const l=mix(.62,.17,Math.pow(i/(WN-1),.7)),k=2*Math.PI/l,a=.5+(rnd()-.5)*Math.PI*1.7;return{x:Math.cos(a)*k,z:Math.sin(a)*k,w:Math.sqrt(9*k)*.17,p:rnd()*6.3,a:mix(1.15,1.9,i/(WN-1))/(k*k)}});
+const wU=new Float32Array(WN*4),bA=new Float32Array(BOD*4),bB=new Float32Array(BOD*4),bL=new Float32Array(BOD*4),bp=new Float32Array(MAXB*4),bk=new Float32Array(MAXB),bo=new Float32Array(MAXB*9);
+let wind=opt.vind/100,sun=[0,1,0],sunT=opt.sol,sunS=opt.sol,acc=0,time=0,prevBodies=new Map();
+const cam={yaw:.42,pit:.92,dist:.94,sy:.42,sp:.92,sd:.94};
+const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+let V={};
+function view(){
+  const A=cv.clientWidth/cv.clientHeight,tan=.36,D=Math.max(4.5,6.1/Math.max(A,.45))*cam.sd,t=[0,-.22,0],c=Math.cos(cam.sp);
+  const e=[t[0]+Math.sin(cam.sy)*c*D,t[1]+Math.sin(cam.sp)*D,t[2]+Math.cos(cam.sy)*c*D],z=norm(t.map((x,i)=>x-e[i])),x=norm(cross(z,[0,1,0]));
+  V={eye:e,z,x,y:cross(x,z),half:[tan*A,tan]};
+}
+function bodies(){                                      // klot och fingrar som just nu trycker undan vatten
+  const o=[];for(const b of balls)o.push([b,b.x,b.y,b.z,b.r]);
+  if(hand.k>.01){const px=-hand.dz,pz=hand.dx;for(let i=0;i<5;i++){const s=(i-2)*.07,l=i===2?.02:i%4?.01:-.03;o.push(['h'+i,hand.x+px*s+hand.dx*l,-.02,hand.z+pz*s+hand.dz*l,.085*hand.k])}}
+  return o;
+}
+function step(dt,t){
+  time=t;wind=mix(wind,+$('vind').value/100,1-Math.exp(-dt*2));sunS=mix(sunS,sunT,1-Math.exp(-dt*4));
+  const g=1-Math.exp(-dt*10);cam.sy=mix(cam.sy,cam.yaw,g);cam.sp=mix(cam.sp,cam.pit,g);cam.sd=mix(cam.sd,cam.dist,g);view();
+  const el=sunS*Math.PI/180;sun=norm([Math.cos(el)*-.82,Math.sin(el),Math.cos(el)*-.57]);
+  hand.k=mix(hand.k,hand.on?1:0,1-Math.exp(-dt*12));
+  if(hand.on){const x=hand.tx-hand.x,z=hand.tz-hand.z,l=Math.hypot(x,z),q=1-Math.exp(-dt*22);if(l>.004){const s=Math.min(1,l*12);hand.dx=mix(hand.dx,x/l,s);hand.dz=mix(hand.dz,z/l,s);const n=Math.hypot(hand.dx,hand.dz)||1;hand.dx/=n;hand.dz/=n}hand.x+=x*q;hand.z+=z*q}
+  for(let i=0;i<3;i++)physics(dt/3);
+  acc=Math.min(acc+dt*120,5);const n=Math.floor(acc);acc-=n;
+  if(!n)return;
+  const now=bodies(),old=prevBodies,N=now.length;prevBodies=new Map(now.map(b=>[b[0],b]));
+  gl.disable(gl.BLEND);gl.bindVertexArray(empty);
+  const gone=[...old.values()].filter(b=>!prevBodies.has(b[0])),all=[...now.map(b=>[old.get(b[0])||[0,b[1],b[2],b[3],0],b]),...gone.map(b=>[b,[0,b[1],b[2],b[3],0]])].slice(0,BOD);
+  for(let s=0;s<n;s++){
+    all.forEach(([a,b],i)=>{for(let c=0;c<4;c++){bA[i*4+c]=mix(a[c+1],b[c+1],s/n);bB[i*4+c]=mix(a[c+1],b[c+1],(s+1)/n)}});
+    into(sB);tex(0,sA);use(P.sim,{uT:0,uA:bA,uB:bB,uN:all.length});tri();[sA,sB]=[sB,sA];
+  }
+}
+function refr(s,ior){const e=1/ior,c=s[1],k=1-e*e*(1-c*c);return[-s[0]*e,-s[1]*e+(e*c-Math.sqrt(k)),-s[2]*e]}
+function draw(){
+  resize();gl.disable(gl.BLEND);gl.bindVertexArray(empty);
+  waves.forEach((w,i)=>wU.set([w.x,w.z,(w.p-w.w*time)%(2*Math.PI),w.a],i*4));
+  into(srf);tex(0,sA);use(P.surf,{uT:0,uW:wU,uAmp:.10+wind*1.15});tri();
+  into(cau);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(grid);tex(0,srf);
+  // rött, grönt och blått bryts olika mycket, därav de färgade kanterna
+  [1.325,1.333,1.343].forEach((n,i)=>{gl.colorMask(i===0,i===1,i===2,false);use(P.cau,{uS:0,uSun:sun,uIor:n});gl.drawElements(gl.TRIANGLES,QX*QZ*6,gl.UNSIGNED_INT,0)});
+  gl.colorMask(true,true,true,true);gl.disable(gl.BLEND);gl.bindVertexArray(empty);tex(0,cau);gl.generateMipmap(gl.TEXTURE_2D);
+  readback();
+  balls.forEach((b,i)=>{bp.set([b.x,b.y,b.z,b.r],i*4);bk[i]=b.k;bo.set(b.o,i*9)});
+  const lo=1-clamp((sun[1]-.35)/.5,0,1),S=[2.75,2.75*mix(.95,.72,lo),2.75*mix(.86,.45,lo)];
+  into(rt.hdr);tex(0,srf);tex(1,cau);
+  use(P.scene,{uS:0,uC:1,uEye:V.eye,uX:V.x,uY:V.y,uZ:V.z,uHalf:V.half,uRes:[W,Hh],uPix:2*V.half[1]/Hh,uSun:sun,uSunC:S,uR:refr(sun,1.333),uTime:time%1000,uN:balls.length,uBp:bp,uBk:bk,uBo:bo});tri();
+  tex(1,null);let s=rt.hdr;
+  rt.bl.forEach((b,i)=>{into(b);tex(0,s);use(P.down,{uT:0,uPxl:[1/s.w,1/s.h],uFirst:i?0:1});tri();s=b});
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=rt.bl.length-1;i>0;i--){const a=rt.bl[i];into(rt.bl[i-1]);tex(0,a);use(P.up,{uT:0,uPxl:[1/a.w,1/a.h]});tri()}gl.disable(gl.BLEND);
+  into(rt.ldr);tex(0,rt.hdr);tex(1,rt.bl[0]);use(P.tone,{uT:0,uG:1});tri();tex(1,null);
+  into(null);tex(0,rt.ldr);use(P.fx,{uT:0,uPxl:[1/W,1/Hh]});tri();tex(0,null);
+}
+let raf=0,last=0,slow=0,cnt=0,clock=0;
+const intro=[[.5,0,-.55,.25],[1.5,1,.55,-.2]];
+function loop(ms){
+  raf=requestAnimationFrame(loop);const real=(ms-last)/1000;last=ms;const dt=clamp(real,.001,.04);clock+=dt;
+  if(real<.2){slow+=real;if(++cnt===45){if(slow/45>.024&&scale>.4)scale=Math.max(.4,scale*.82);slow=cnt=0}}
+  while(intro.length&&clock>intro[0][0]){const i=intro.shift();drop(i[1],i[2],i[3])}
+  step(dt,clock);draw();
+}
+cv.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(raf);say('Grafikkortet tappade bilden. Ladda om sidan.')});
+window.pool={stop(){cancelAnimationFrame(raf)},step,draw,drop,balls,hand,cam,water,info:()=>({scale,W,Hh,n:balls.length})};
+
+/* ---------- Kontroller ---------- */
+function ray(e){const x=(e.clientX/cv.clientWidth*2-1)*V.half[0],y=(1-e.clientY/cv.clientHeight*2)*V.half[1];return norm([0,1,2].map(i=>V.z[i]+V.x[i]*x+V.y[i]*y))}
+const plane=(d,y)=>{const t=(y-V.eye[1])/d[1];return d[1]<-.01?[V.eye[0]+d[0]*t,V.eye[2]+d[2]*t]:null};
+function pick(d){let best=null,bt=1e9;for(const b of balls){const c=[b.x-V.eye[0],b.y-V.eye[1],b.z-V.eye[2]],q=dot(c,d),h=q*q-dot(c,c)+(b.r*1.15)**2;if(h>0&&q-Math.sqrt(h)<bt){bt=q-Math.sqrt(h);best=b}}return best}
+const inside=p=>p&&Math.abs(p[0])<HX&&Math.abs(p[1])<HZ;
+const pts=new Map();let mode='',pinch=0,gd=0,gx=[0,0,0];
+function target3(d){const t=gd/dot(d,V.z);return[0,1,2].map(i=>V.eye[i]+d[i]*t+gx[i])}
+cv.onpointerdown=e=>{
+  cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;
+  if(pts.size>1){mode='orbit';grab=null;hand.on=false;return}
+  const d=ray(e),b=pick(d),p=plane(d,0);
+  if(b){mode='ball';grab=b;const c=[b.x-V.eye[0],b.y-V.eye[1],b.z-V.eye[2]];gd=dot(c,V.z);gx=[0,0,0];const q=target3(d);gx=[b.x-q[0],b.y-q[1],b.z-q[2]];b.tx=b.x;b.ty=b.y;b.tz=b.z}
+  else if(inside(p)){mode='hand';hand.on=true;[hand.tx,hand.tz]=p;hand.x=p[0];hand.z=p[1];hand.k=0}
+  else mode='orbit';
+  cv.style.cursor='grabbing';
+};
+cv.onpointermove=e=>{
+  const q=pts.get(e.pointerId);
+  if(!q){const d=ray(e);cv.style.cursor=pick(d)?'grab':inside(plane(d,0))?'pointer':'move';return}
+  const dx=e.clientX-q[0],dy=e.clientY-q[1];pts.set(e.pointerId,[e.clientX,e.clientY]);const d=ray(e);
+  if(pts.size===2){const[a,b]=[...pts.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.dist=clamp(cam.dist*pinch/l,.45,1.5);pinch=l;turn(dx/2,dy/2)}
+  else if(mode==='hand'){const p=plane(d,0);if(p){hand.tx=clamp(p[0],-HX+.04,HX-.04);hand.tz=clamp(p[1],-HZ+.04,HZ-.04)}}
+  else if(mode==='ball'&&grab){const p=target3(d);grab.tx=clamp(p[0],grab.r-HX,HX-grab.r);grab.ty=clamp(p[1],grab.r-DEP,1.3);grab.tz=clamp(p[2],grab.r-HZ,HZ-grab.r)}
+  else if(mode==='orbit')turn(dx,dy);
+};
+const turn=(x,y)=>{cam.yaw-=x*.005;cam.pit=clamp(cam.pit+y*.004,.2,1.5)};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;hand.on=false;grab=null;mode=pts.size?'orbit':'';cv.style.cursor='grab'};
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.0012),.45,1.5)},{passive:false});
+cv.oncontextmenu=e=>e.preventDefault();
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{intro.length=0;drop(+b.dataset.k)});
+$('tom').onclick=()=>{intro.length=0;grab=null;balls.length=0};
+const save=()=>{try{localStorage.setItem('bassang',JSON.stringify({sol:+$('sol').value,vind:+$('vind').value}))}catch{}};
+$('sol').oninput=()=>{sunT=+$('sol').value;save()};$('vind').oninput=save;
+const full=()=>{const d=document,r=d.documentElement;if(d.fullscreenElement)d.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(()=>say('Helskärm är inte tillåtet här.'));else say('Helskärm stöds inte i den här webbläsaren.')};
+$('full').onclick=full;document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Lämna helskärm':'Helskärm');
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT')return;if('123'.includes(e.key))drop(e.key-1);else if(e.key==='f')full()});
+let idle=0;
+const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if(!document.querySelector('.ui :focus-visible'))document.body.classList.add('idle')},9000)};
+for(const x of['pointermove','pointerdown','keydown'])addEventListener(x,wake);wake();
+view();raf=requestAnimationFrame(t=>{last=t;loop(t)});
+}
+</script>
+</body>
+</html>
