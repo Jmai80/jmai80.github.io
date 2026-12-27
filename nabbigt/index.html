@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8fd0d8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M24 12l8 3-8 3z' fill='%2320252f'/%3E%3Ccircle cx='15' cy='17' r='12' fill='%23df2f3c'/%3E%3Cpath d='M4 12a12 12 0 0 1 22 0q-10-4-22 0z' fill='%2320252f'/%3E%3Ccircle cx='20' cy='13' r='3.4' fill='%23fff'/%3E%3Ccircle cx='20.700' cy='13' r='1.900' fill='%23152a33'/%3E%3C/svg%3E">
-<script src="https://jmai80.github.io/hem.js" data-spel="Näbbigt" defer></script>
+<script src="https://jmai80.github.io/hem.js" data-spel="Näbbigt" data-knapp="nej" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light;--mo:#123c46;--ro:#d92d3a;--sno:#fff}
@@ -23,6 +23,9 @@ button:focus-visible{outline:3px solid var(--ro);outline-offset:3px}button.st{ba
 header{position:fixed;inset:0 0 auto;max-width:860px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:8px}
 header div{flex:1}header h1{font-size:26px}header p{font-size:15px;line-height:1.1}
 header button{min-height:44px;padding:4px 12px;font-size:15px}
+#alla{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px 4px 11px;border-radius:16px;background:var(--ro);color:#fff;font:800 15px/1.1 Grandstander,system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 4px 0 #8e1622}#alla:hover{background:#c22330}#alla:active{transform:translateY(4px);box-shadow:0 0 0 #8e1622}#alla:focus-visible{outline:3px solid var(--mo);outline-offset:3px}
+#alla svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){header{gap:6px;padding:8px 10px}header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header div{position:absolute;left:14px;top:57px}header button{padding:4px 9px;white-space:nowrap;font-size:14px}#alla{margin-right:auto}p#rad{top:82px}}
 footer{position:fixed;inset:auto 0 0;max-width:620px;margin:auto;padding:0 12px 12px;display:flex;gap:8px}footer button{flex:1;font-size:15px;padding:4px 6px;min-height:50px}footer small{display:block;font-size:13px;font-weight:600}
 #rad{position:fixed;left:50%;top:64px;transform:translateX(-50%);width:max-content;max-width:min(92vw,430px);background:var(--mo);color:#fff;border-radius:14px;padding:8px 16px 6px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}#rad.pa{opacity:1}
 dialog{border:0;margin:auto;padding:24px 22px;width:min(92vw,410px);max-height:88dvh;border-radius:28px;background:var(--sno);color:var(--mo);text-align:center;box-shadow:0 24px 60px #123c4699;overflow:auto}dialog::backdrop{background:#123c4680}
@@ -32,7 +35,7 @@ dialog h2{font-size:34px}dialog p{margin:10px 0 18px}dialog .r{display:flex;gap:
 #g button{padding:10px 4px 8px;background:#e4f5f7;display:grid;justify-items:center;gap:4px;font-size:14px;box-shadow:0 3px 0 #a9d3da}#g button[aria-current]{outline:3px solid var(--ro)}#g canvas{width:70px;height:70px}#g span{font-size:13px;color:#8a5a00;min-height:1.1em}
 </style>
 <canvas id="c" aria-label="Spelplan. Tryck på en siffra för att släppa fram fågeln i den kön."></canvas>
-<header><div><h1>Näbbigt</h1><p id="namn"></p></div><button id="fort" aria-pressed="false">Fortare</button><button id="ljud"></button><button id="meny">Banor</button></header>
+<header><a id="alla" href="https://jmai80.github.io/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l7-6.5 7 6.500M5 8.500V17h10V8.500"/></svg>Alla spel</a><div><h1>Näbbigt</h1><p id="namn"></p></div><button id="fort" aria-pressed="false">Fortare</button><button id="ljud"></button><button id="meny">Banor</button></header>
 <p id="rad" role="status"></p>
 <footer><button id="tips">Ledtråd</button><button id="vissla">Vissla<small id="vn"></small></button><button id="extra">Extra pinne<small id="en"></small></button><button id="om">Börja om</button></footer>
 <dialog id="vinst"><canvas id="vb" width="420" height="220"></canvas><h2 id="vt"></h2><p id="vp"></p><div class="r"><button id="igen">Spela igen</button><button id="nasta" class="st">Nästa bana</button></div></dialog>

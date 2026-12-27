@@ -6,7 +6,7 @@
 <meta name="description" content="Flytta mässingsskruvarna så att glasrutorna svänger, faller och krossas. 36 kluriga fönster.">
 <meta name="theme-color" content="#f0935f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 30V14a12 12 0 0 1 24 0v16z' fill='%232468e6'/%3E%3Cpath d='M16 2a12 12 0 0 1 12 12v16H16z' fill='%23e3203f'/%3E%3Ccircle cx='16' cy='18' r='6' fill='%23ffd768' stroke='%238a5210' stroke-width='2'/%3E%3C/svg%3E">
-<script src="https://jmai80.github.io/hem.js" data-spel="Glasklart" defer></script>
+<script src="https://jmai80.github.io/hem.js" data-spel="Glasklart" data-knapp="nej" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Federo&display=swap">
 <style>
 :root{color-scheme:light;--ink:#46131f;--cream:#fff3dd;--brass:#d99a2b;--ruby:#c9243f;--wall:#f0935f}
@@ -27,6 +27,9 @@ header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:10px;pa
 header h1{font-size:clamp(25px,5.4vw,36px);flex:1;white-space:nowrap}
 header p{margin:0;font-weight:700;font-size:15px;line-height:1.2;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 header button{padding:0 12px}
+#alla{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 15px 0 12px;border-radius:14px;background:var(--ruby);color:#fff;font:700 15px/1 "Albert Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #7d1226,0 8px 16px #46131f40}#alla:hover{background:#b31d36}#alla:active{transform:translateY(3px);box-shadow:0 0 0 #7d1226}#alla:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#alla svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){header{gap:8px;padding:10px 12px}header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#alla{margin-right:auto}}
 #note{position:fixed;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:9px 16px;border-radius:12px;background:var(--ink);color:var(--cream);font-size:15px;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0}
 #note.on{opacity:1}
 footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px 16px}
@@ -34,7 +37,7 @@ footer button{display:flex;align-items:center;gap:8px}
 @media(max-width:560px){footer button{flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:13px;padding:6px 2px;min-height:54px}footer{gap:8px;padding-bottom:12px}}
 </style>
 <canvas id="c" tabindex="0" aria-label="Spelplan. Piltangenter väljer hål, Enter flyttar skruvar."></canvas>
-<header><h1>Glasklart</h1><p id="stat"></p>
+<header><a id="alla" href="https://jmai80.github.io/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l7-6.5 7 6.500M5 8.500V17h10V8.500"/></svg>Alla spel</a><h1>Glasklart</h1><p id="stat"></p>
 <button id="snd" aria-label="Ljud av eller på"></button>
 <button id="lvls" aria-label="Välj fönster"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10zM12 3v18M4 13h16"/></svg></button></header>
 <p id="note" role="status"></p>

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffcf1c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%231c2a78' stroke-width='7' stroke-dasharray='4.7 4.7'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ff4b2b' stroke='%231c2a78' stroke-width='2'/%3E%3Cpath d='M12 12v3M20 12v3M11 19q5 5 10 0' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
-<script src="https://jmai80.github.io/hem.js" data-spel="Kuggfråga" defer></script>
+<script src="https://jmai80.github.io/hem.js" data-spel="Kuggfråga" data-knapp="nej" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bl:#1c2a78;--ro:#ff4b2b;--gu:#ffcf1c;--gr:#00a38c;--vi:#fff}
@@ -25,6 +25,9 @@ main{min-height:100%;max-width:980px;margin:auto;padding:14px max(16px,3vw) 28px
 </style></head><body><main>
 <style>
 #topp{display:flex;align-items:center;gap:10px}#topp b{font:400 20px/1 "Bowlby One",sans-serif;flex:1}
+#alla{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 15px 4px 12px;border:3px solid var(--bl);border-radius:14px;background:var(--ro);color:#fff;font:800 15px/1.2 Outfit,system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 var(--bl)}#alla:hover{background:#e53a1b}#alla:active{transform:translateY(3px);box-shadow:0 0 0 var(--bl)}#alla:focus-visible{outline:4px solid var(--gr);outline-offset:3px}
+#alla svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){#topp b{font-size:0}#topp button{white-space:nowrap}}
 #topp button{min-height:44px;padding:4px 14px;font-size:15px;box-shadow:0 3px 0 var(--bl)}
 #maskin{display:block;width:100%;height:auto;overflow:visible}
 #maskin .h{transform-box:fill-box;transform-origin:center}
@@ -35,7 +38,7 @@ main{min-height:100%;max-width:980px;margin:auto;padding:14px max(16px,3vw) 28px
 #maskin .ny{transform-box:fill-box;transform-origin:center}
 .blink{animation:bl 4s infinite;transform-box:fill-box;transform-origin:center}@keyframes bl{0%,94%,100%{scale:1 1}97%{scale:1 .1}}
 </style>
-<div id="topp"><b id="var">Kuggfråga</b><button id="hem" hidden>Avsluta</button><button id="ljud"></button></div>
+<div id="topp"><a id="alla" href="https://jmai80.github.io/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l7-6.5 7 6.500M5 8.500V17h10V8.500"/></svg>Alla spel</a><b id="var">Kuggfråga</b><button id="hem" hidden>Avsluta</button><button id="ljud"></button></div>
 <svg id="maskin" viewBox="0 0 860 222" role="img" aria-label="Kugghjulsmaskinen"></svg>
 <style>
 #start{display:grid;gap:18px;justify-items:center;text-align:center}
