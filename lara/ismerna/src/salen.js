@@ -74,7 +74,8 @@ export function byggSalen(bilder){
       const n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion), mitt = new THREE.Vector3(0, TY, .055).applyMatrix4(g.matrixWorld.compose(g.position, g.quaternion, g.scale));
       verk.push({id, i, tavla, mat, vagg: m, n, mitt, a: vinkel(i)});
     } else {
-      text(6.4, 3.1, 1600, (x, b, h) => { x.fillStyle = blackt; x.textBaseline = 'alphabetic'; x.font = `700 ${h * .40}px ${FONT}`; x.fillText('Ismerna', 0, h * .36); x.font = `400 ${h * .096}px ${FONT}`; ['Mellan 1870 och 1940 bytte konsten skepnad gång på gång.', 'Här hänger sju av riktningarna i tidsordning.', 'Välj en tavla och kliv in i den.'].forEach((r, k) => x.fillText(r, 6, h * (.55 + k * .14))); }, 0, 2.75);
+// Lika bred som tavlorna, så att pelarna inte skymmer och texten ryms på en stående telefon
+      text(TB, 3.3, 1600, (x, b, h) => { x.fillStyle = blackt; x.textBaseline = 'alphabetic'; x.font = `700 ${b * .235}px ${FONT}`; x.fillText('Ismerna', 0, h * .29); x.font = `400 ${b * .0615}px ${FONT}`; ['Mellan 1870 och 1940 bytte konsten', 'skepnad gång på gång.', 'Här hänger sju av riktningarna i', 'tidsordning.', 'Välj en tavla och kliv in i den.'].forEach((r, k) => x.fillText(r, 6, h * (.43 + k * .095 + (k > 1 ? .035 : 0) + (k > 3 ? .035 : 0)))); }, 0, 2.7);
     }
   }
 
