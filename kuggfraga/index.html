@@ -55,7 +55,21 @@ main{min-height:100%;max-width:980px;margin:auto;padding:14px max(16px,3vw) 28px
 <p><b>Eller träna så länge du vill:</b></p>
 <div class="amn"><button data-a="tal">Tal</button><button data-a="ord">Ord</button><button data-a="fig">Figurer</button><button data-a="log">Logik</button><button data-a="lur">Kuggfrågor</button><button data-a="">Blandat</button></div>
 <label for="klocka"><input type="checkbox" id="klocka">45 sekunder per fråga</label>
-<p id="rekord"></p></section>
+<p id="rekord"></p>
+<p>Svåra frågor och snabba svar ger mest poäng.</p>
+<div class="topp" id="topplista"></div></section>
+<style>
+.topp{width:100%;max-width:560px;background:#fff;border:4px solid var(--bl);border-radius:22px;box-shadow:0 6px 0 var(--bl);padding:16px 18px;text-align:left}
+.topp h3{font:400 23px/1.1 "Bowlby One",sans-serif;margin:0 0 10px}
+.topp .flik{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.topp .flik button{min-height:44px;padding:4px 14px;font-size:15px;box-shadow:none}.topp .flik button[aria-pressed=true]{background:var(--bl);color:#fff}
+.topp ol{list-style:none;margin:0;padding:0;display:block}
+.topp ol li{all:unset;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px}
+.topp ol li:nth-child(odd){background:#eef0ff}.topp ol li.du{background:var(--gu)}.topp ol li.tom{display:block;background:none}
+.topp li b,.topp li strong{font-weight:800}.topp li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topp li small{display:block;font:500 14px/1.3 Outfit,sans-serif}
+#spar{display:grid;gap:8px;width:100%;max-width:420px}#spar div{display:flex;gap:10px}#spar input{flex:1;height:52px;padding:0 14px;border:3px solid var(--bl);border-radius:14px;font:700 18px Outfit,sans-serif;color:var(--bl);background:#fff}
+#spar input:focus-visible{outline:4px solid var(--gr);outline-offset:2px}#spar label{font-weight:700}
+#poang{font:400 clamp(30px,7vw,46px)/1 "Bowlby One",sans-serif}
+</style>
 <style>
 #fraga{background:var(--vi);border:4px solid var(--bl);border-radius:26px;box-shadow:0 8px 0 var(--bl);padding:clamp(16px,3vw,30px);display:grid;gap:18px;position:relative;overflow:hidden}
 #fraga .rubrik{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}#fraga .rubrik span:last-child{text-align:right}
@@ -80,8 +94,9 @@ main{min-height:100%;max-width:980px;margin:auto;padding:14px max(16px,3vw) 28px
 </style>
 <section id="fraga" hidden><div id="tid" hidden></div><div class="rubrik"><span id="nr"></span><span id="kvar"></span></div><p id="q"></p><div id="f"></div><div id="svar"></div>
 <div id="under"><p id="dom" role="status"></p><button id="hjalp">Ta bort två fel</button><button id="vidare" class="st" hidden>Nästa</button></div></section>
-<style>#slut{display:grid;gap:16px;justify-items:center;text-align:center}#slut h2{font-size:clamp(36px,8vw,68px)}#slut ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#slut li{width:42px;height:42px;border-radius:50%;border:3px solid var(--bl);display:grid;place-items:center;font-weight:800;background:#fff}#slut li.r{background:var(--gr);color:#fff}#slut li.f{background:var(--ro);color:#fff}</style>
-<section id="slut" hidden><h2 id="st"></h2><p id="sp"></p><ol id="sl"></ol><div class="val"><button class="st" id="om">Kör en ny</button><button id="dela">Kopiera resultat</button><button id="till">Till start</button></div></section>
+<style>#slut{display:grid;gap:16px;justify-items:center;text-align:center}#slut h2{font-size:clamp(36px,8vw,68px)}#sl{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#sl li{width:42px;height:42px;border-radius:50%;border:3px solid var(--bl);display:grid;place-items:center;font-weight:800;background:#fff}#sl li.r{background:var(--gr);color:#fff}#sl li.f{background:var(--ro);color:#fff}</style>
+<section id="slut" hidden><h2 id="st"></h2><p id="sp"></p><p id="poang"></p><ol id="sl"></ol>
+<form id="spar" autocomplete="off"><label for="namn">Namn på topplistan</label><div><input id="namn" maxlength="16" enterkeyhint="done" autocomplete="nickname" spellcheck="false"><button class="st" type="submit">Spara</button></div></form><p id="sparat" role="status"></p><div class="val"><button class="st" id="om">Kör en ny</button><button id="dela">Kopiera resultat</button><button id="till">Till start</button></div><div class="topp" id="slutlista"></div></section>
 </main>
 <script>
 // ---- Frågemotorn. Varje recept r => { q: fråga, f: figur (html), a: rätt, w: [tre fel], e: förklaring, bild: true om svaren är bilder }
@@ -284,7 +299,8 @@ const NIVÅ = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5], RESERV = 3, SEK = 45;
 let sp = { ljud: true, klocka: false, bäst: 0, dag: {}, ihop: 0, sedda: [] };
 try { sp = { ...sp, ...JSON.parse(localStorage.getItem('kuggfraga') || '{}') }; } catch {}
 const spara = () => { try { localStorage.setItem('kuggfraga', JSON.stringify(sp)); } catch {} };
-const idag = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const idag = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
+const nm = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
 // ljud
@@ -306,50 +322,94 @@ function maskin(res, nu, fest) {
   $('maskin').innerHTML = `<g class="${fest ? 'fest' : ''}">${o}</g>`;
 }
 
+// ---- Topplistan. I Claude sparas den i sidans egen databas, på sajten i Supabase som i de andra spelen
+const TOPP = (() => {
+  const SB = 'https://jisleyrtpojsfjtlbplp.supabase.co/rest/v1/kuggfraga_highscores', KEY = 'sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG', H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }; // publik nyckel: får läsa listan och lägga till rader
+  const iClaude = typeof window.claude?.use === 'function', vänta = (p, ms = 10000) => Promise.race([p, new Promise((_, nej) => setTimeout(() => nej(new Error('tidsgräns')), ms))]);
+  let dbP; const db = async () => { const d = await (dbP ??= vänta(window.claude.use('db')).catch(() => null)); if (!d) { dbP = undefined; throw new Error('ingen databas'); } return d; };
+  const lika = s => String(s).trim().toLocaleLowerCase('sv'), städa = s => [...String(s).replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
+  const ren = q => ({ id: String(q.id), namn: städa(q.namn ?? ''), poang: Math.max(0, Math.min(5250, +q.poang || 0)), ratt: +q.ratt || 0, sek: +q.sekunder || 0, dag: q.dag || null, tid: +q.tid || Date.parse(q.skapad) || 0 });
+  const bäst = L => { const sett = new Set(); return L.filter(q => q.namn && q.poang).sort((a, b) => b.poang - a.poang || a.sek - b.sek || a.tid - b.tid).filter(q => !sett.has(lika(q.namn)) && sett.add(lika(q.namn))); };
+  const vecka = () => Date.now() - 7 * 864e5;
+  const hämta = async f => {
+    if (iClaude) { const s = await vänta((await db()).collection('resultat').limit(1000).get()); return bäst(s.docs.map(x => ren({ ...x.data(), id: x.id })).filter(q => f === 'dag' ? q.dag === idag() : f === 'vecka' ? q.tid > vecka() : true)); }
+    const v = await vänta(fetch(`${SB}?select=id,namn,poang,ratt,sekunder,dag,skapad&order=poang.desc,sekunder.asc&limit=1000${f === 'dag' ? `&dag=eq.${idag()}` : f === 'vecka' ? `&skapad=gte.${new Date(vecka()).toISOString()}` : ''}`, { headers: H })); if (!v.ok) throw new Error('HTTP ' + v.status); return bäst((await v.json()).map(ren));
+  };
+  const lägg = async q => {
+    if (iClaude) return String((await vänta((await db()).collection('resultat').add({ ...q, dag: q.dag || '', tid: Date.now() }))).id);
+    const v = await vänta(fetch(SB, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify(q) })); if (!v.ok) throw new Error('HTTP ' + v.status); return String((await v.json())[0].id);
+  };
+  return { hämta, lägg, städa, lika };
+})();
+const nyEl = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
+async function topplista(h, flik, mig) {
+  const nr = h.nr = (h.nr || 0) + 1, fl = nyEl('div', 'flik'), ol = nyEl('ol');
+  for (const [k, t] of [['dag', 'Dagens tolv'], ['vecka', 'Veckan'], ['alla', 'Alla tider']]) { const b = nyEl('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(k === flik)); b.onclick = () => topplista(h, k, mig); fl.append(b); }
+  ol.append(nyEl('li', 'tom', 'Hämtar listan …')); h.replaceChildren(nyEl('h3', '', 'Topplistan'), fl, ol);
+  let T; try { T = await TOPP.hämta(flik); } catch (e) { console.warn(e); if (h.nr === nr) ol.replaceChildren(nyEl('li', 'tom', 'Topplistan går inte att nå just nu.')); return null; }
+  if (h.nr !== nr) return T; ol.replaceChildren(); if (!T.length) ol.append(nyEl('li', 'tom', 'Här är det tomt än. Bli först!'));
+  let min = T.findIndex(q => q.id === mig); if (min < 0 && sp.namn) min = T.findIndex(q => TOPP.lika(q.namn) === TOPP.lika(sp.namn));
+  const V = seq(Math.min(10, T.length), i => i); if (min >= 10) V.push(min);
+  for (const i of V) { const q = T[i], li = nyEl('li', i === min ? 'du' : ''), b = nyEl('b', '', q.namn); b.append(nyEl('small', '', `${q.ratt} rätt på ${q.sek < 60 ? q.sek + ' s' : Math.round(q.sek / 60) + ' min'}`)); li.append(nyEl('span', '', i + 1), b, nyEl('strong', '', nm(q.poang))); ol.append(li); }
+  return T;
+}
+// rätt svar ger 100 poäng gånger frågans nivå, och upp till hälften till om man är snabbare än en minut
+const värde = (nivå, sek) => Math.round(100 * nivå * (1 + .5 * Math.max(0, 1 - sek / 60)));
+let sek = 0, sist = Date.now(); setInterval(() => { const t = Date.now(), d = Math.min(1, (t - sist) / 1000); sist = t; if (L && !klar && !document.hidden) sek += d; }, 200);
+
 // ---- Spelets gång
 let L = null, F = null, klar = false, kvarT = 0, ur; // L = { läge, ämne, frö, i, res, reserv, hjälp, nivå, svit }
 const visa = id => { for (const s of ['start', 'fraga', 'slut']) $(s).hidden = s !== id; $('hem').hidden = id !== 'fraga'; $('var').textContent = id === 'start' ? '' : 'Kuggfråga'; $('maskin').toggleAttribute('hidden', false); };
 const lista = frö => { const r = rng(frö), ut = [], sort = r.sh(['tal', 'ord', 'fig', 'log', 'lur', 'tal', 'fig', 'log', 'ord', 'lur', 'fig', 'log']); NIVÅ.forEach((n, i) => { const m = välj(r, n, sort[i], ut.map(x => x[0])); ut.push([m, n, r.i(1, 2e9)]); }); return ut; };
-const börja = (läge, ämne) => { L = { läge, ämne: ämne || '', frö: läge === 'dag' ? hash('dag' + idag()) : Math.floor(Math.random() * 2e9), i: 0, res: [], reserv: RESERV, hjälp: läge === 'träna' ? 99 : 1, nivå: 1, svit: 0, rätt: 0 }; fråga(); };
+const börja = (läge, ämne) => { const q = sp.pågår; if (läge === 'dag' && q && q.datum === idag()) { L = q.L; L.i < 12 && L.reserv >= 0 ? fråga() : slut(); return; } // dagens omgång går att fortsätta men inte att börja om
+  L = { datum: läge === 'dag' ? idag() : null, första: läge !== 'dag' || !(idag() in sp.dag), poäng: 0, sek: 0, läge, ämne: ämne || '', frö: läge === 'dag' ? hash('dag' + idag()) : Math.floor(Math.random() * 2e9), i: 0, res: [], reserv: RESERV, hjälp: läge === 'träna' ? 99 : 1, nivå: 1, svit: 0, rätt: 0 }; fråga(); };
 function fråga() {
   if (L.läge === 'träna') { const r = rng(L.frö + L.i * 7907); let m, z = 0; do m = välj(r, Math.floor(L.nivå), L.ämne); while (sp.sedda.includes(m) && z++ < 30); F = göra(m, Math.floor(L.nivå), r.i(1, 2e9)); if (F.ämne === 'lur') { sp.sedda = [...sp.sedda, m].slice(-45); spara(); } }
   else { L.lista ??= lista(L.frö); F = göra(...L.lista[L.i]); }
-  klar = false; rita(); visa('fraga'); clearInterval(ur); $('tid').hidden = !sp.klocka;
+  klar = false; sek = 0; rita(); visa('fraga'); clearInterval(ur); $('tid').hidden = !sp.klocka;
   if (sp.klocka) { kvarT = SEK; const t0 = Date.now(); $('tid').style.transform = ''; ur = setInterval(() => { kvarT = SEK - (Date.now() - t0) / 1000; $('tid').style.transform = `scaleX(${Math.max(0, kvarT / SEK)})`; if (kvarT <= 0) svara(-1); }, 100); }
 }
 function rita() {
   const t = L.läge === 'träna'; maskin(t ? L.res.slice(-11) : L.res, t ? Math.min(L.res.length, 11) : L.i);
   $('nr').textContent = t ? `${NAMN_[F.ämne]}, nivå ${F.nivå}` : `Fråga ${L.i + 1} av 12, ${NAMN_[F.ämne].toLowerCase()}`;
-  $('kvar').textContent = t ? `${L.rätt} rätt av ${L.i}` : `${L.reserv} ${L.reserv === 1 ? 'reservhjul' : 'reservhjul'} kvar`;
+  $('kvar').textContent = t ? `${L.rätt} rätt av ${L.i}` : `${nm(L.poäng)} poäng, ${L.reserv} reservhjul kvar`;
   $('q').textContent = F.q; $('f').innerHTML = F.f || ''; $('svar').className = 'svar' + (F.bild ? ' bild' : '');
   $('svar').innerHTML = F.svar.map((s, i) => `<button data-i="${i}" ${F.bild ? `aria-label="Alternativ ${i + 1}"` : ''}>${s}</button>`).join('');
   $('dom').textContent = ''; $('vidare').hidden = true; $('hjalp').hidden = L.hjälp < 1;
 }
 function svara(i) {
-  if (klar) return; klar = true; clearInterval(ur); const ok = i === F.rätt, t = L.läge === 'träna'; L.res.push(ok ? 'r' : 'f'); L.i++;
-  if (ok) { L.rätt++; L.svit++; L.nivå = Math.min(5, L.nivå + .34); RÄTT(Math.min(12, L.svit)); } else { L.svit = 0; L.nivå = Math.max(1, L.nivå - .5); FEL(); if (!t) L.reserv--; }
+  if (klar) return; klar = true; clearInterval(ur); const ok = i === F.rätt, t = L.läge === 'träna'; L.res.push(ok ? 'r' : 'f'); const p = ok && !t ? värde(NIVÅ[L.i], sek) : 0; L.poäng += p; L.sek += sek; L.i++;
+  if (ok) { L.rätt++; L.svit++; L.nivå = Math.min(5, L.nivå + .34); RÄTT(Math.min(12, L.svit)); } else { L.svit = 0; L.nivå = Math.max(1, L.nivå - .5); FEL(); if (!t) L.reserv--; } if (L.läge === 'dag') { sp.pågår = { datum: L.datum, L }; spara(); }
   $('svar').querySelectorAll('button').forEach((b, k) => { b.disabled = true; if (k === F.rätt) b.classList.add('ratt'); else if (k === i) b.classList.add('fel'); });
-  const slut = !t && (L.i === 12 || L.reserv < 0); $('dom').innerHTML = '<b></b><span></span>'; $('dom').firstChild.textContent = ok ? ['Rätt!', 'Där satt den!', 'Klockrent!', 'Snyggt tänkt!'][L.i % 4] : i < 0 ? 'Tiden tog slut' : L.reserv < 0 ? 'Kuggad!' : 'Inte riktigt'; $('dom').lastChild.textContent = F.e;
+  const slut = !t && (L.i === 12 || L.reserv < 0); $('dom').innerHTML = '<b></b><span></span>'; $('dom').firstChild.textContent = ok ? ['Rätt!', 'Där satt den!', 'Klockrent!', 'Snyggt tänkt!'][L.i % 4] : i < 0 ? 'Tiden tog slut' : L.reserv < 0 ? 'Kuggad!' : 'Inte riktigt'; $('dom').lastChild.textContent = F.e; if (p) $('dom').firstChild.textContent += ` +${p}`;
   $('hjalp').hidden = true; $('vidare').hidden = false; $('vidare').textContent = slut ? 'Se resultatet' : 'Nästa'; $('vidare').focus({ preventScroll: true });
-  maskin(t ? L.res.slice(-12) : L.res, -1); $('kvar').textContent = t ? `${L.rätt} rätt av ${L.i}` : `${Math.max(0, L.reserv)} reservhjul kvar`;
+  maskin(t ? L.res.slice(-12) : L.res, -1); $('kvar').textContent = t ? `${L.rätt} rätt av ${L.i}` : `${nm(L.poäng)} poäng, ${Math.max(0, L.reserv)} reservhjul kvar`;
   $('under').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function vidare() { if (!klar) return; if (L.läge !== 'träna' && (L.i === 12 || L.reserv < 0)) return slut(); fråga(); scrollTo(0, 0); }
 function slut() {
-  const n = L.rätt, hel = L.i === 12 && L.reserv >= 0; sp.bäst = Math.max(sp.bäst, n); if (L.läge === 'dag' && !(idag() in sp.dag)) sp.dag = { ...sp.dag, [idag()]: n }; spara(); klar = true; L.slut = true;
+  const n = L.rätt, hel = L.i === 12 && L.reserv >= 0; sp.bäst = Math.max(sp.bäst, n); if (L.läge === 'dag') { if (!(L.datum in sp.dag)) sp.dag = { ...sp.dag, [L.datum]: n }; delete sp.pågår; } const rek = L.poäng > (sp.topp || 0); if (rek) sp.topp = L.poäng; spara(); klar = true; L.slut = true;
   $('st').textContent = n === 12 ? 'Fullt kuggverk!' : hel ? 'Maskinen snurrar!' : 'Maskinen stannade'; if (hel) FEST();
   $('sp').textContent = `${n} av 12 rätt. ${n === 12 ? 'Inte en enda reservkugge behövdes.' : hel ? 'Reservhjulen höll hela vägen.' : `Du kom till fråga ${L.i}. Reservhjulen tog slut.`}`;
   $('sl').innerHTML = seq(12, i => `<li class="${L.res[i] || ''}">${i + 1}</li>`).join(''); $('om').textContent = L.läge === 'dag' ? 'Kör tolv nya' : 'Kör en ny'; $('dela').textContent = 'Kopiera resultat'; maskin(L.res, -1, hel); visa('slut'); scrollTo(0, 0);
+  $('poang').textContent = `${nm(L.poäng)} poäng`; $('spar').hidden = !L.första || !L.poäng || !!L.id; $('spar').querySelector('button').disabled = false; $('namn').value = sp.namn || ''; $('sparat').textContent = L.första ? (rek && L.poäng ? 'Nytt personbästa!' : '') : 'Dagens tolv räknas bara första gången.'; topplista($('slutlista'), L.läge === 'dag' ? 'dag' : 'vecka', L.id);
 }
-function start() { clearInterval(ur); L = null; visa('start'); const d = sp.dag[idag()]; $('dagtext').textContent = d === undefined ? 'Samma frågor för alla' : `Klar: ${d} av 12 rätt`; $('rekord').textContent = sp.bäst ? `Ditt rekord är ${sp.bäst} av 12.` : ''; $('klocka').checked = sp.klocka; maskin(seq(12, () => 'r'), -1); }
+function start() { clearInterval(ur); L = null; visa('start'); const d = sp.dag[idag()]; $('dagtext').textContent = d === undefined ? 'Samma frågor för alla' : `Klar: ${d} av 12 rätt`; if (sp.pågår?.datum === idag()) $('dagtext').textContent = `Fortsätt på fråga ${Math.min(12, sp.pågår.L.i + 1)}`; $('rekord').textContent = sp.bäst ? `Ditt rekord är ${sp.bäst} av 12 rätt${sp.topp ? ` och ${nm(sp.topp)} poäng` : ''}.` : ''; topplista($('topplista'), 'vecka'); $('klocka').checked = sp.klocka; maskin(seq(12, () => 'r'), -1); }
 const ljud = () => $('ljud').textContent = sp.ljud ? 'Ljud på' : 'Ljud av';
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => börja(b.dataset.l)); document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => börja('träna', b.dataset.a));
 $('svar').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) svara(+b.dataset.i); };
 const hjälp = () => { if (klar || L.hjälp < 1) return; L.hjälp--; const w = rng(Date.now()).n([0, 1, 2, 3].filter(i => i !== F.rätt), 2); w.forEach(i => { const b = $('svar').children[i]; b.disabled = true; b.classList.add('bort'); }); $('hjalp').hidden = true; };
 $('hjalp').onclick = hjälp; $('vidare').onclick = vidare; $('om').onclick = () => börja('kor'); $('till').onclick = $('hem').onclick = start;
+$('spar').onsubmit = async e => {
+  e.preventDefault(); const O = L, namn = TOPP.städa($('namn').value), b = $('spar').querySelector('button'); if (!O || O.id) return; if (!namn) { $('sparat').textContent = 'Skriv ett namn först.'; $('namn').focus(); return; }
+  b.disabled = true; $('sparat').textContent = 'Sparar …';
+  try { O.id = await TOPP.lägg({ namn, poang: O.poäng, ratt: O.rätt, sekunder: Math.max(1, Math.round(O.sek)), svar: O.res.join(''), dag: O.datum }); sp.namn = namn; spara(); if (L !== O) return; $('spar').hidden = true;
+    const T = await topplista($('slutlista'), O.läge === 'dag' ? 'dag' : 'vecka', O.id), i = T ? T.findIndex(q => q.id === O.id) : -1; if (L === O) $('sparat').textContent = i >= 0 ? `Sparat! Plats ${i + 1} av ${T.length}.` : 'Sparat! Listan visar ditt bästa resultat.'; }
+  catch (x) { console.warn(x); b.disabled = false; $('sparat').textContent = 'Det gick inte att spara just nu. Försök igen om en stund.'; }
+};
 $('ljud').onclick = () => { sp.ljud = !sp.ljud; spara(); ljud(); ton(520, .15, .15); }; $('klocka').onchange = e => { sp.klocka = e.target.checked; spara(); };
-$('dela').onclick = async () => { const t = `Kuggfråga${L.läge === 'dag' ? ' ' + idag() : ''}: ${L.rätt} av 12\n${seq(12, i => ({ r: '🟢', f: '🔴' }[L.res[i]] || '⚪')).join('')}`; try { await navigator.clipboard.writeText(t); $('dela').textContent = 'Kopierat!'; } catch { $('sp').textContent = t; } };
-addEventListener('keydown', e => { if ($('fraga').hidden || e.ctrlKey || e.metaKey) return; const n = +e.key; if (n >= 1 && n <= 4) { const b = $('svar').children[n - 1]; if (b && !b.disabled) svara(n - 1); } });
+$('dela').onclick = async () => { const t = `Kuggfråga${L.läge === 'dag' ? ' ' + idag() : ''}: ${L.rätt} av 12, ${nm(L.poäng)} poäng\n${seq(12, i => ({ r: '🟢', f: '🔴' }[L.res[i]] || '⚪')).join('')}`; try { await navigator.clipboard.writeText(t); $('dela').textContent = 'Kopierat!'; } catch { $('sp').textContent = t; } };
+addEventListener('keydown', e => { if (e.target.matches?.('input') || $('fraga').hidden || e.ctrlKey || e.metaKey) return; const n = +e.key; if (n >= 1 && n <= 4) { const b = $('svar').children[n - 1]; if (b && !b.disabled) svara(n - 1); } });
 const igång = d => { ljud(); if (d && d.L && !d.L.slut) { L = d.L; if (d.klar) L.i < 12 && L.reserv >= 0 || L.läge === 'träna' ? fråga() : slut(); else fråga(); } else start(); };
 window.claude?.hot?.snapshot(() => ({ L, klar })); if (window.claude?.hot?.ready) window.claude.hot.ready(igång); else igång(window.claude?.hot?.data);
 }
