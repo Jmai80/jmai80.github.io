@@ -1,0 +1,173 @@
+:root{color-scheme:light;--blackt:#191613;--papper:#fffdf8;--vagg:#e9e4da;--skugga:0 1px 2px rgba(20,14,8,.22),0 10px 28px rgba(20,14,8,.20)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#e9e4da;color:var(--blackt);font:400 16px/1.5 'Familjen Grotesk',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.dold{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#duk{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab;transition:filter .5s}
+#duk:active{cursor:grabbing}
+#duk.val{cursor:pointer}
+.kisar #duk{filter:blur(calc(4px + .55vh))}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blackt);outline-offset:3px;box-shadow:0 0 0 3px var(--papper)}
+
+/* Knappar som ligger direkt på bilden */
+#knappar button,#hogerknappar button,#hogerknappar a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:3px;background:var(--papper);color:var(--blackt);text-decoration:none;box-shadow:var(--skugga);font-weight:600}
+#knappar button:hover,#hogerknappar button:hover,#hogerknappar a:hover{background:#fff;text-decoration:underline;text-underline-offset:4px}
+#knappar{position:fixed;top:16px;left:16px;display:flex;gap:8px;flex-wrap:wrap}
+#hogerknappar{position:fixed;top:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Vad som syns när */
+#knappar,#skylt,#simulator,#punkter,#topp,#fot,#om,#alla{transition:opacity .45s,visibility .45s}
+[data-lage=start] :is(#knappar,#skylt,#simulator,#punkter,#topp,#fot,#hogerknappar,#ga),
+[data-lage=flyg] :is(#knappar,#skylt,#simulator,#punkter,#topp,#fot,#om,#alla,#ga),
+[data-lage=sal] :is(#knappar,#skylt,#simulator,#punkter),
+[data-lage=varld] :is(#topp,#fot,#om,#alla){opacity:0;visibility:hidden;pointer-events:none}
+[data-lage=varld] :is(#om,#alla){display:none}
+.igang #topp{opacity:0;visibility:hidden}
+
+/* Salen */
+#topp{position:fixed;top:18px;left:24px;max-width:min(400px,calc(100% - 48px));pointer-events:none}
+#topp h1{margin:0;font-size:clamp(38px,4.6vw,56px);line-height:1;font-weight:700;letter-spacing:-.02em}
+#topp p{margin:8px 0 0;font-size:18px;line-height:1.35;max-width:30ch}
+#fot{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px 14px;pointer-events:none}
+#fot>*{pointer-events:auto}
+#tips{margin:0;padding:6px 14px;background:rgba(25,22,19,.78);color:#fffdf8;border-radius:3px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center}
+#tips.syns{opacity:1}
+#klivin{min-height:52px;padding:0 26px;border:0;border-radius:3px;background:var(--blackt);color:#fffdf8;font-size:19px;font-weight:600;box-shadow:var(--skugga)}
+#klivin:hover{background:#3a332c}
+#tidslinje{width:min(1040px,100%);overflow-x:auto;scrollbar-width:none;background:var(--papper);border-radius:3px;box-shadow:var(--skugga);padding:8px 14px 4px}
+#tidslinje::-webkit-scrollbar{display:none}
+#axel{position:relative;height:124px;min-width:860px;--rad:35px}
+#axel em{position:absolute;top:calc(var(--rad) * var(--r));line-height:32px;font-style:normal;font-size:15px;color:#5b5249;white-space:nowrap}
+#axel button{position:absolute;left:var(--a);width:var(--b);top:calc(var(--rad) * var(--r));height:32px;padding:0 9px;border:0;border-radius:2px;background:var(--f);color:var(--t);font-weight:600;font-size:16px;text-align:left;white-space:nowrap;overflow:hidden}
+#axel button:hover{text-decoration:underline;text-underline-offset:3px}
+#axel button[aria-current=true]{box-shadow:0 0 0 2px var(--papper),0 0 0 4px var(--blackt)}
+#axel span{position:absolute;bottom:0;transform:translateX(-50%);font-size:14px;line-height:18px;color:#5b5249;font-variant-numeric:tabular-nums}
+
+/* Skylten: samma färg som väggen tavlan hängde på */
+#skylt{position:fixed;z-index:3;left:16px;bottom:16px;width:min(384px,calc(100% - 32px));max-height:calc(100% - 92px);overflow:auto;overscroll-behavior:contain;padding:16px 20px 10px;background:var(--vagg);color:var(--blackt);border-radius:3px;box-shadow:var(--skugga);scrollbar-width:thin;user-select:text;-webkit-user-select:text}
+.mork #skylt{color:#fdfaf3}
+#rubrik{margin:0;font-size:38px;line-height:1.12;font-weight:700;outline:none}
+#rubrik canvas{display:block;margin:-6px 0 -10px -2px;max-width:100%}
+#rubrik i{display:inline-block;font-style:normal}
+.r-impressionism{font-family:'Old Standard TT',serif;font-style:italic;font-weight:400!important;font-size:44px!important}
+.r-symbolism{font-family:Federant,serif;font-weight:400!important;font-size:42px!important}
+.r-svensk-symbolism{font-family:Federo,sans-serif;font-weight:400!important;font-size:37px!important}
+.r-postimpressionism{font-size:37px!important;letter-spacing:-.02em}.r-futurism{font-size:46px!important;transform:skewX(-14deg);transform-origin:0 100%;letter-spacing:.01em;text-shadow:-5px 0 rgba(25,22,19,.34),-10px 0 rgba(25,22,19,.18),-15px 0 rgba(25,22,19,.09)}
+.r-expressionism{filter:url(#huggen);letter-spacing:-.01em;font-size:43px!important}
+.r-kubism{font-family:'Stardos Stencil',serif;font-size:46px!important}
+.r-surrealism{font-family:'Old Standard TT',serif;font-weight:400!important;font-size:44px!important;padding:6px 0 4px}
+.storst{margin:4px 0 0;font-size:19px;font-weight:600}
+.aren{position:relative;height:28px;margin:10px 0 0;border-top:2px solid color-mix(in srgb,currentColor 34%,transparent)}
+.aren i{position:absolute;top:-6px;height:10px;background:currentColor}
+.aren span{position:absolute;top:8px;transform:translateX(-50%);font-size:13px;line-height:18px;opacity:.86;font-variant-numeric:tabular-nums}
+#skylttext p{margin:6px 0 0;line-height:1.45}
+#skylttext h3{margin:10px 0 0;font-size:16px;font-weight:700}
+#skylttext h3+p{margin-top:1px}
+.hopfalld #skylttext{display:none}
+#skylt button{min-height:44px;border:0;border-radius:3px;font-weight:600}
+.skyltfot{position:sticky;bottom:0;background:var(--vagg)}
+#vik{background:none;padding:0;margin-top:2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#vik:hover{text-decoration-thickness:2px}
+#skylt .vidare{display:block;width:100%;margin-top:12px;padding:10px 14px;background:#fdfaf3;color:var(--blackt);text-align:left;font-size:17px}
+#skylt .vidare:hover{background:#fff;text-decoration:underline;text-underline-offset:4px}
+#skylt :focus-visible{outline-color:currentColor;box-shadow:none}
+
+/* Reglagen */
+#simulator{position:fixed;z-index:3;right:16px;bottom:16px;width:min(332px,calc(100% - 32px));padding:16px 18px 14px;background:var(--papper);border-radius:3px;box-shadow:var(--skugga);display:flex;flex-direction:column;gap:12px}
+#simulator p{margin:0}
+.regltext{font-size:15px;line-height:1.42;color:#4a4239}
+.mote{font-family:'Old Standard TT',serif;font-size:23px;line-height:1.2}
+.skala{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.skala label{grid-column:1/-1;font-weight:700;font-size:17px}
+.skala input{grid-column:1/-1}
+.skala span{font-size:14px;color:#4a4239;line-height:1.2}
+.skala span:last-child{text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:-4px 0 -8px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blackt) var(--v),#d5cbbb var(--v))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blackt) var(--v),#d5cbbb var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--vagg);border:3px solid var(--blackt)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--vagg);border:3px solid var(--blackt)}
+#simulator button{min-height:44px;border:2px solid var(--blackt);border-radius:3px;background:none;font-weight:600;padding:0 14px}
+#simulator button:hover{background:#efe8db}
+#simulator button[aria-pressed=true]{background:var(--blackt);color:var(--papper)}
+#simulator .stor{font-size:17px}
+.steg span{font-weight:700;font-size:17px;display:block;margin-bottom:6px}
+.steg div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.val{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#simulator :is(.steg,.val) button{padding:0 4px;font-size:16px}
+#lupp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lupp div{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.2;font-weight:600}
+#lupp canvas,#lupp i{width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--blackt);background:#ddd;image-rendering:auto}
+
+/* Klickbara platser i världen */
+.punkt{position:fixed;left:0;top:0;will-change:transform;color:#fffdf8}
+.punkt button{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;min-width:44px;min-height:44px;padding:4px 8px;border:0;background:none;color:inherit;font-weight:600;font-size:16px;line-height:1.1;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 9px rgba(0,0,0,.9)}
+.punkt button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #fffdf8;background:radial-gradient(circle,#fffdf8 0 3.5px,rgba(20,16,30,.45) 4.5px);box-shadow:0 1px 8px rgba(0,0,0,.6)}
+.punkt button:hover::before,.punkt button[aria-expanded=true]::before{background:#fffdf8}
+.punkt.port button{font-size:19px;gap:8px}
+.punkt.port button::before{width:26px;height:26px;background:radial-gradient(circle,#fffdf8 0 6px,rgba(30,70,170,.75) 7px)}
+.punkt p{display:none;position:absolute;top:30px;left:0;transform:translateX(calc(-50% + var(--dx,0px)));width:min(272px,calc(100vw - 32px));margin:0;padding:12px 15px;background:var(--papper);color:var(--blackt);border-radius:3px;box-shadow:var(--skugga);font-size:16px;line-height:1.42;user-select:text;-webkit-user-select:text}
+.punkt canvas{display:block;width:100%;margin:0 0 10px}.punkt.bred p{width:min(320px,calc(100vw - 32px))}
+.punkt.oppen{z-index:4}.punkt.oppen p{display:block}
+.punkt.oppen.upp p{top:auto;bottom:30px}
+
+/* Gå-knappar för pekskärmar */
+#ga{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px}
+#ga button{width:56px;height:56px;border:0;border-radius:50%;background:rgba(255,253,248,.88);box-shadow:var(--skugga);display:grid;place-items:center;touch-action:none}
+#ga svg{width:28px;height:28px;fill:none;stroke:var(--blackt);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){#ga{display:flex}}
+
+#status{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);margin:0;padding:8px 16px;background:rgba(25,22,19,.82);color:#fffdf8;border-radius:3px;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+#status.syns,[data-lage=start] #status{opacity:1}
+[data-lage=varld] #status{bottom:auto;top:20px;max-width:calc(100% - 590px)}
+#status button{pointer-events:auto;margin-left:10px;min-height:40px;border:0;border-radius:3px;padding:0 14px;background:#fffdf8;color:var(--blackt);font-weight:600}
+
+dialog[open]{display:flex;flex-direction:column}
+#omtext{overflow:auto;overscroll-behavior:contain;margin:0 -8px 16px 0;padding-right:8px}
+dialog{width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);padding:26px 28px;border:0;border-radius:3px;background:var(--papper);color:var(--blackt);box-shadow:0 20px 60px rgba(20,14,8,.4);user-select:text;-webkit-user-select:text}
+dialog::backdrop{background:rgba(25,22,19,.5)}
+dialog h2{margin:0;font-size:30px;line-height:1.1}
+dialog h3{margin:18px 0 0;font-size:17px}
+dialog p{margin:10px 0 0}
+dialog ul{margin:4px 0 0;padding-left:20px}
+dialog li{margin:3px 0}
+dialog a{text-underline-offset:3px}
+#stangom{align-self:flex-start;flex:none;min-height:44px;padding:0 20px;border:2px solid var(--blackt);border-radius:3px;background:none;font-weight:600}
+#stangom:hover{background:#efe8db}
+
+@media (max-width:1060px){[data-lage=varld] #status{top:72px;left:auto;right:16px;transform:none;max-width:calc(100% - 432px)}}
+@media (max-width:900px){#skylt{width:min(330px,calc(100% - 32px))}#simulator{width:min(290px,calc(100% - 32px))}}
+@media (max-width:640px){
+  #topp{top:66px;left:16px}#topp h1{font-size:34px}#topp p{font-size:16px;margin-top:4px}
+  #hogerknappar{top:12px;right:12px}#knappar{top:12px;left:12px}
+  #knappar button,#hogerknappar button,#hogerknappar a{padding:0 12px;font-size:15px}
+  #fot{padding:0 10px 10px;gap:10px}
+  #skylt{left:10px;right:10px;width:auto;bottom:auto;top:66px;max-height:calc(100% - 78px);padding:12px 16px 6px}
+  #rubrik{font-size:30px}.r-impressionism,.r-symbolism,.r-expressionism,.r-surrealism,.r-kubism{font-size:34px!important}.r-svensk-symbolism,.r-postimpressionism{font-size:30px!important}.r-futurism{font-size:36px!important}
+  .hopfalld .aren{display:none}#vik{margin-top:0}[data-lage=varld] #status{top:44%;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 32px)}
+  #simulator{left:10px;right:10px;bottom:10px;width:auto;padding:10px 14px 10px;gap:8px}
+  .regltext{font-size:14px;line-height:1.35}.mote{font-size:20px}
+  #lupp canvas,#lupp i{width:48px;height:48px}
+  #ga{top:60%;right:12px}#ga button{width:50px;height:50px}
+  [data-lage=varld].laser :is(#ga,#simulator){opacity:0;visibility:hidden}      /* texten får hela skärmen medan man läser */
+}
+@media (max-width:640px) and (max-height:700px){#topp p{display:none}#ga{top:49%}}
+@media (max-height:780px) and (min-width:641px){#topp{top:14px}#topp h1{font-size:38px}#topp p{font-size:16px;margin-top:5px;line-height:1.3}}
+@media (max-height:640px) and (min-width:641px){#skylt{max-height:calc(100% - 84px)}.aren{display:none}}
+/* Smalt fönster: man står nära en tavla, så rubriken får en egen skylt */
+@media (max-aspect-ratio:1/1){#topp{top:16px;left:16px;padding:7px 14px;background:var(--papper);border-radius:3px;box-shadow:var(--skugga)}#topp h1{font-size:28px!important}#topp p{display:none}}
+@media (max-aspect-ratio:1/1) and (max-width:640px){#topp{top:66px;left:12px}}
+/* Liggande mobil */
+@media (max-height:500px){
+  #skylt{left:10px;right:auto;top:auto;bottom:10px;width:min(330px,46vw);max-height:calc(100% - 74px);padding:10px 14px 4px}
+  #simulator{left:auto;right:10px;bottom:10px;width:min(300px,42vw);padding:8px 14px;gap:6px}
+  .regltext,.aren{display:none}#rubrik,.r-impressionism,.r-postimpressionism,.r-futurism,.r-symbolism,.r-svensk-symbolism,.r-expressionism,.r-kubism,.r-surrealism{font-size:28px!important}
+  #topp h1{font-size:30px}#fot{gap:6px;padding-bottom:6px}#klivin{min-height:44px;font-size:16px}
+  #topp p{display:none}#axel{height:98px;--rad:27px}#axel button{height:25px;font-size:14px}#axel em{line-height:25px;font-size:14px}
+  #ga{top:44%}#ga button{width:48px;height:48px}[data-lage=varld] #ga{top:64px;right:16px;transform:none;flex-direction:row}
+  dialog{padding:16px 22px;max-height:calc(100% - 20px)}dialog h2{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
