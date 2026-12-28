@@ -284,28 +284,6 @@ const GAMES = [
   {id:'office-space', name:'Office Space', desc:'Gå runt och utforska en kontorsvåning i 3D.', cats:['kreativ'], img:1, b:['d3'], date:'2026-07-26'},
 ];
 
-// De 18 Tisdagsspelen: varje spel öppnas direkt med ?spel=Scennamn
-const MINIS = [
-  ['OrderGame','Räknestegen','Tryck på talen i rätt ordning, från minst till störst.',['matte']],
-  ['SumGame','Summaspelet','Välj tal som tillsammans blir tio.',['matte']],
-  ['ColorGame','Färgfesten','Rösten säger en färg, du trycker på rätt ballong.',['sprak']],
-  ['PuzzleGame','Pussel','Lägg pusselbitarna på rätt plats.',[]],
-  ['MemoryGame','Memory','Vänd brickorna och hitta alla par.',[]],
-  ['SoundGame','Ljudjakten','Lyssna på ljudet och tryck på rätt bild.',['sprak']],
-  ['WordGame','Ordspelet','Läs ordet och välj bilden som passar.',['sprak']],
-  ['StarGame','Stjärnsamlaren','Fånga stjärnorna innan de försvinner.',[]],
-  ['RhymeGame','Rimraketen','Vilket ord rimmar? Välj rätt och skjut iväg raketen.',['sprak']],
-  ['PatternGame','Mönstermagin','Vad kommer sen i mönstret?',['matte']],
-  ['TicTacToe','Tre i rad','Kryss mot ring för två spelare.',['party']],
-  ['FruitCatcher','Fruktfångaren','Fånga frukten i korgen.',['action']],
-  ['MazeGame','Labyrinten','Hjälp musen hem genom labyrinten.',[]],
-  ['SpinnerGame','Spinnern','Stoppa hjulet på rätt bild.',[]],
-  ['PacManGame','Pac-Man','Ät alla prickar och undvik spökena.',['action']],
-  ['ClockGame','Klockspelet','Vad är klockan? Välj rätt tid.',['matte']],
-  ['JumpGame','Hoppspelet','Hoppa över hindren och slå ditt rekord.',['action']],
-  ['WordBuilder','Ordbyggaren','Bygg ordet av bokstäverna som faller ner.',['sprak']],
-].map(([scene,name,desc,cats]) => ({id:'tp-'+scene, name, desc, cats:['barn',...cats], img:1, b:[], date:'2026-06-08', tp:1, path:'Tuesday-Phaser/?spel='+scene}));
-GAMES.push(...MINIS);
 
 const BADGE_TXT = {new:'NY!', hot:'HETT 🔥', d3:'3D', code:'Kod', mp:'Flera spelare'};
 const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-gnesta','riksvag7','megamemory'];
@@ -406,16 +384,6 @@ function tillsammansSection(){
   return sec;
 }
 
-function miniSection(){
-  // En ram utan rubrik med alla Tisdagsspel som egna rutor
-  const sec = document.createElement('section');
-  sec.className = 'frame';
-  sec.setAttribute('aria-label', 'Tisdagsspelen, 18 små spel för barn');
-  const grid = document.createElement('div'); grid.className = 'grid mini';
-  MINIS.forEach((g,i) => grid.appendChild(tile(g,i)));
-  sec.appendChild(grid);
-  return sec;
-}
 
 function show(id){
   current = id; q.value = '';
@@ -432,7 +400,6 @@ function show(id){
     ROWS.forEach((r,i) => {
       const lista = inCat(r).filter(g => !g.tp && !arFler(g));
       if (lista.length) main.appendChild(rowEl(r, lista, null, ROW_TEXT[r]));
-      if (i === 4) main.appendChild(miniSection());
     });
   } else {
     const c = CATS.find(c => c.id === id);
