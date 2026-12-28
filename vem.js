@@ -229,4 +229,27 @@
     };
   };
   window.VemSpelar.likhet = likhet;
+  window.VemSpelar.storst = (a, b) => { const ut = { ...a }; for (const k in b) ut[k] = Math.max(ut[k] || 0, b[k]); return ut; }; // { nyckel: tal }
+  // Ett id för enheten, till saker som räknas ihop från flera enheter (se glimmergalopp)
+  window.VemSpelar.enhet = () => { let e = las('spelare-enhet'); if (!e) skriv('spelare-enhet', e = Math.random().toString(36).slice(2, 10)); return e; };
+
+  // För spel där varje enhet bara har en sparning. Sköter knappen "Byt spelare" och frågan vid start.
+  //   const vem = window.VemSpelar?.enkel?.({ spel, sammanfoga, beskriv, tema,
+  //     las: () => data | null,        // det som är sparat på enheten utan namn
+  //     har: data => true,             // finns det något avklarat?
+  //     satt: (data, bytt) => {},      // använd de här framstegen. bytt = ny spelare, annars bara nytt från en annan enhet. data kan vara {}.
+  //     knapp: b => {},                // lägg in knappen i menyn
+  //     kort: true,                    // bara figur och namn på knappen, där det är trångt
+  //     fore: () => {} });             // innan frågan visas, till exempel stäng en dialog
+  //   if (!vem?.spara(data)) …         // false = ingen har valt namn, spara på enheten som vanligt
+  //   vem?.valj()                      // fråga vem som spelar
+  window.VemSpelar.enkel = opt => {
+    let s = null; const har = d => { try { return !!d && !!opt.har(d); } catch (e) { return false; } };
+    const v = window.VemSpelar({ ...opt, beskriv: d => har(d) ? opt.beskriv(d) : '', lokala: () => { const d = opt.las(); return har(d) ? [{ id: 'har', data: d }] : []; }, andrad: d => opt.satt(d, false) });
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'vem';
+    const rita = () => { b.textContent = s ? `${s.figur} ${s.namn}${opt.kort ? '' : '. Byt spelare'}` : 'Vem spelar?'; if (s && opt.kort) b.setAttribute('aria-label', `${s.namn}. Byt spelare`); else b.removeAttribute('aria-label'); };
+    async function valj() { b.blur(); opt.fore?.(); s = await v.valj(); rita(); opt.satt((s ? s.data : opt.las()) || {}, true); }
+    rita(); b.onclick = valj; opt.knapp(b);
+    return { valj, spara: d => { if (!s) return false; v.spara(d); return true; }, get namn() { return s?.namn || ''; } };
+  };
 })();

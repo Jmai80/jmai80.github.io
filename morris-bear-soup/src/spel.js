@@ -8,7 +8,7 @@ import { Ljud } from './ljud.js';
 import { Styr } from './styr.js';
 import { Skarm } from './skarm.js';
 import { ritaTitel, ritaSaga, SAGA, ritaKort, ritaSlutkort, ritaPaus, ritaFynd, ritaFinal, ritaHjalp, ritaSvep, ritaToppkort } from './scener.js';
-import { Topplista, tal, finns } from './topp.js';
+import { Topplista, tal, finns, satSpelare } from './topp.js';
 import { PAL, duk as nyDuk } from './pixlar.js';
 
 const $ = id => document.getElementById(id), skarm = $('duk'), ut = skarm.getContext('2d', { alpha: false }), buf = nyDuk(VB, VH), g = buf.getContext('2d', { alpha: false }); g.imageSmoothingEnabled = false;
@@ -18,7 +18,15 @@ const ljud = new Ljud(), part = new Partiklar();
 /* ---------- sparat ---------- */
 const NYCKEL = 'morrisbearsoup'; let spar = { hogst: 0, rekord: 0, klarat: false, ljud: true, sett: false };
 try { spar = { ...spar, ...JSON.parse(localStorage.getItem(NYCKEL) || '{}') }; } catch (e) {}
-const spara = () => { try { localStorage.setItem(NYCKEL, JSON.stringify(spar)); } catch (e) {} };
+// Med ett valt namn (vem.js) sparas framstegen hos spelaren, och här bara ljud och tips
+const lokalt = () => { try { const o = JSON.parse(localStorage.getItem(NYCKEL)); return o && { hogst: o.hogst || 0, rekord: o.rekord || 0, klarat: !!o.klarat }; } catch (e) { return null; } };
+const vem = window.VemSpelar?.enkel?.({ spel: 'morris-bear-soup', las: lokalt, har: d => d.hogst || d.rekord,
+  beskriv: d => d.klarat ? 'Har räddat soppan' : `Bana ${ORDNING[Math.min(d.hogst || 0, ORDNING.length - 1)]}`,
+  sammanfoga: (a, b) => ({ hogst: Math.max(a.hogst || 0, b.hogst || 0), rekord: Math.max(a.rekord || 0, b.rekord || 0), klarat: !!(a.klarat || b.klarat) }),
+  satt: (d, bytt) => { Object.assign(spar, { hogst: 0, rekord: 0, klarat: false }, d); if (bytt) { satSpelare(vem.namn); stark = false; } if (scen === 'titel') { valdBana = Math.min(spar.hogst, ORDNING.length - 1); byt('titel'); } },
+  knapp: b => $('uppe').prepend(b), kort: true,
+  tema: { bg: '#1a1220', ink: '#fff4dc', acc: '#ffd23f', paAcc: '#1a1220', kort: '#35273f', kant: '#6d5480', font: 'system-ui,sans-serif', rund: '10px' } });
+const spara = () => { try { const namn = vem?.spara({ hogst: spar.hogst, rekord: spar.rekord, klarat: spar.klarat }); localStorage.setItem(NYCKEL, JSON.stringify(namn ? { ...spar, hogst: 0, rekord: 0, klarat: false, ...lokalt() } : spar)); } catch (e) {} };
 
 /* ---------- läget ---------- */
 const prov = { fro: 0, inmat: null }; // används bara av testerna
@@ -236,7 +244,7 @@ function ruta(t) {
 let stopp = false;
 addEventListener('resize', storlek); addEventListener('orientationchange', () => { for (const ms of [200, 600, 1200]) setTimeout(storlek, ms); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); ljud.vila(true); } else { ljud.vila(false); sist = 0; } });
 $('ljud').onclick = () => { ljud.start(); vaxlaLjud(); $('ljud').blur(); }; $('paus').addEventListener('pointerup', e => { e.preventDefault(); ljud.start(); pausa(); }); $('paus').addEventListener('click', e => { if (e.detail === 0) pausa(); });
-ljud.pa = spar.ljud; knapptext(); byt('titel'); lat('titel'); storlek(); $('laddar').remove(); requestAnimationFrame(ruta);
+ljud.pa = spar.ljud; knapptext(); byt('titel'); lat('titel'); storlek(); $('laddar').remove(); requestAnimationFrame(ruta); vem?.valj();
 
 // för provspelaren i test/
 window.__m = { prov, get W() { return W; }, get scen() { return scen; }, get S() { return S; }, get f() { return f; }, satt: o => { if (o.f !== undefined) f = o.f; if (o.spar) Object.assign(spar, o.spar); if (o.valdBana !== undefined) valdBana = o.valdBana; }, stopp: v => { stopp = v; }, tick, rita, tryck, skarmen, kortruta: n => { kortf = n; ritaKortet(); }, starta: (bana, o = {}) => { stark = !!o.stark; S = { antal: o.antal || 1, tur: 0, stark, l: [] }; for (let i = 0; i < S.antal; i++) S.l.push({ ...nySpelare(i, bana), stor: o.stor || 0, kontroll: o.kontroll || null }); kort(); }, borja, byt, part, styr, ljud, BANOR, ORDNING };

@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid var(--ruby);outline-offset:3px}button:dis
 button.main{background:var(--ruby);color:#fff;box-shadow:0 3px 0 #7d1226,0 8px 16px #46131f40}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script src="../vem.js?2"></script></head><body>
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;outline:0}
 header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:900px;margin:auto}
@@ -65,7 +65,7 @@ dialog .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
 <dialog id="win"><div><h2 id="wt"></h2><div id="stars"></div><p id="wp"></p><div class="row"><button id="re">Spela igen</button><button id="next" class="main">Nästa fönster</button></div></div></dialog>
 <dialog id="lost"><div><h2>Tiden är ute</h2><p>Börja om samma fönster, eller stäng av klockan och tänk i lugn och ro.</p><div class="row"><button id="calm">Utan klocka</button><button id="retry" class="main">Försök igen</button></div></div></dialog>
-<dialog id="menu"><div><div class="top"><h2>Välj fönster</h2><button id="timed"></button><button id="shut" class="main">Stäng</button></div><div id="grid"></div></div></dialog>
+<dialog id="menu"><div><div class="top"><h2>Välj fönster</h2><button id="timed"></button><button id="shut" class="main">Stäng</button></div><div id="vemrad" style="margin:4px 0 16px;text-align:center"></div><div id="grid"></div></div></dialog>
 <script>
 {
 // ---- Rules shared by the game and the level solver. Units: 1 = one grid step, y points down.
@@ -224,7 +224,15 @@ const rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a
 const ease = t => t * t * (3 - 2 * t);
 let save = { stars: {}, lv: 0, snd: true, timed: false };
 try { save = { ...save, ...JSON.parse(localStorage.getItem('glasklart') || '{}') }; } catch {}
-const keep = () => { try { localStorage.setItem('glasklart', JSON.stringify(save)); } catch {} };
+// Med ett valt namn (vem.js) sparas framstegen hos spelaren, och här bara ljud och klocka
+const lokalt = () => { try { const o = JSON.parse(localStorage.getItem('glasklart')); return o && { stars: o.stars || {}, lv: o.lv || 0 }; } catch { return null; } };
+const vem = window.VemSpelar?.enkel?.({ spel: 'glasklart', las: lokalt, har: d => Object.keys(d.stars || {}).length,
+  beskriv: d => `${Object.values(d.stars).reduce((s, v) => s + v, 0)} av ${LEVELS.length * 3} ★`,
+  sammanfoga: (a, b) => ({ ...((b.t || 0) >= (a.t || 0) ? b : a), stars: VemSpelar.storst(a.stars, b.stars) }),
+  satt: (d, bytt) => { save.stars = { ...d.stars }; if (bytt) open(d.lv || 0); },
+  knapp: b => $('vemrad').append(b), fore: () => $('menu').close(),
+  tema: { bg: '#f0935f', ink: '#46131f', acc: '#b51c36', kort: '#fff3dd', kant: '#b8683f', font: '"Albert Sans",system-ui,sans-serif', rund: '14px' } });
+const keep = () => { try { const namn = vem?.spara({ stars: save.stars, lv: save.lv, t: Date.now() }); localStorage.setItem('glasklart', JSON.stringify(namn ? { ...save, stars: {}, lv: 0, ...lokalt() } : save)); } catch {} };
 
 // ---- Sound, all synthesised
 let ac;
@@ -463,7 +471,7 @@ addEventListener('keydown', e => {
   else if ((e.key === 'Enter' || e.key === ' ') && kb >= 0 && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); tap(kb); }
   else if (e.key === 'z') undo(); else if (e.key === 'r') again(); else if (e.key === 'h') hint(); else if (e.key === 'Escape') sel = -1;
 });
-const start = d => { d ||= {}; sndIcon(); size(); open(d.lv ?? save.lv, d.path || [], d.drilled); addEventListener('resize', size); requestAnimationFrame(frame); };
+const start = d => { d ||= {}; sndIcon(); size(); open(d.lv ?? save.lv, d.path || [], d.drilled); addEventListener('resize', size); requestAnimationFrame(frame); vem?.valj(); };
 window.claude?.hot?.snapshot(() => ({ lv, path, drilled }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }

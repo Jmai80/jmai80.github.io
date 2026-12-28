@@ -29,7 +29,8 @@ async function skicka(rad) {
   return (await vanta(r.json()))[0];
 }
 const mening = t => { const s = document.createElement('span'); s.textContent = t; return s; }; // radbryts hellre mellan meningarna än mitt i
-const minns = plats => { try { return localStorage.getItem('morris_namn' + plats) || ''; } catch (e) { return ''; } };
+let spelare = ''; export const satSpelare = n => { spelare = n; }; // den som valt sitt namn i "Vem spelar?"
+const minns = plats => { if (plats === 0 && spelare) return spelare; try { return localStorage.getItem('morris_namn' + plats) || ''; } catch (e) { return ''; } };
 const kom = (plats, namn) => { try { localStorage.setItem('morris_namn' + plats, namn); } catch (e) {} };
 
 export class Topplista {

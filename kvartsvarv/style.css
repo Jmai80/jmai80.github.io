@@ -10,6 +10,7 @@ h1{font-size:clamp(52px,16vw,104px);line-height:.86;font-weight:800;letter-spaci
 #fyrar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,560px);background:rgba(20,28,66,.62);border-radius:14px;padding:12px 6px}
 #fyrar button{padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}#fyrar b{font-size:18px;line-height:1.1;font-weight:600}
 #fyrar i{width:16px;height:32px;background:#7f8cc4;clip-path:polygon(50% 0,85% 18%,85% 36%,70% 36%,90% 100%,10% 100%,30% 36%,15% 36%,15% 18%)}#fyrar .tand i{background:linear-gradient(#fff3c2 36%,#e8b84a 36%)}#fyrar .tand{color:var(--ljus)}#fyrar .nasta i{background:#fff}#fyrar button:disabled{opacity:.42;cursor:default}
+#vem{margin-top:14px;padding:9px 20px;border-radius:12px;background:rgba(20,28,66,.8);border:2px solid var(--ljus)}
 #allaspel{color:#fff;margin-top:10px;padding:6px 12px;text-underline-offset:4px}
 #uppe{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}#uppe button{pointer-events:auto;background:rgba(20,28,66,.6);border-radius:10px;padding:6px 13px;font-size:16px}
 #mitt{text-align:center;text-shadow:0 1px 6px var(--natt)}#flugor{display:flex;gap:6px;justify-content:center;margin-top:3px}#flugor i{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.65)}#flugor i.har{background:var(--ljus);border-color:var(--ljus);box-shadow:0 0 10px var(--ljus)}

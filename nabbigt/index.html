@@ -17,7 +17,7 @@ button{font:800 16px/1.1 Grandstander,system-ui,sans-serif;color:var(--mo);backg
 button:active{transform:translateY(4px);box-shadow:0 0 0 #4f98a5}button:hover{background:#eefbfc}button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid var(--ro);outline-offset:3px}button.st{background:var(--ro);color:#fff;box-shadow:0 4px 0 #8e1622}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script src="../vem.js?2"></script></head><body>
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 header{position:fixed;inset:0 0 auto;max-width:860px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:8px}
@@ -40,7 +40,7 @@ dialog h2{font-size:34px}dialog p{margin:10px 0 18px}dialog .r{display:flex;gap:
 <footer><button id="tips">Ledtråd</button><button id="vissla">Vissla<small id="vn"></small></button><button id="extra">Extra pinne<small id="en"></small></button><button id="om">Börja om</button></footer>
 <dialog id="vinst"><canvas id="vb" width="420" height="220"></canvas><h2 id="vt"></h2><p id="vp"></p><div class="r"><button id="igen">Spela igen</button><button id="nasta" class="st">Nästa bana</button></div></dialog>
 <dialog id="fast"><h2>Fullt på pinnarna!</h2><p id="fp"></p><div class="r"><button id="fv">Vissla hem en</button><button id="fe">Extra pinne</button><button id="fo" class="st">Börja om</button></div></dialog>
-<dialog id="banor"><h2>Välj bana</h2><div id="g"></div><button id="stang" class="st">Stäng</button></dialog>
+<dialog id="banor"><h2>Välj bana</h2><p id="vemrad" style="margin:12px 0 0"></p><div id="g"></div><button id="stang" class="st">Stäng</button></dialog>
 <script>
 {
 // ---- Reglerna, samma för spelet och för datorn som provar banorna.
@@ -93,7 +93,15 @@ const FRÖ = [['#df2f3c', '#a51526', '#ff8a86'], ['#f9c92c', '#cf8f0a', '#ffec9b
 // kropp, mage, hätta, vinge, näbb, kind
 const FÅGEL = [['Domherren', '#df2f3c', '#f2635f', '#20252f', '#77808f', '#20252f', '#df2f3c'], ['Gulsparven', '#f9c92c', '#ffe27a', '#e0a512', '#9a6428', '#6b5a4a', '#ffe88f'], ['Blåmesen', '#2f78d8', '#ffe066', '#1b4f9f', '#1b4f9f', '#20252f', '#fff'], ['Grönfinken', '#43a94e', '#9ad672', '#2f8640', '#2a6b38', '#f3cfa6', '#7cc865'], ['Koltrasten', '#37404f', '#4d586b', '#262d39', '#1f2530', '#ff9d1c', '#37404f'], ['Rödhaken', '#f27c22', '#fff0dc', '#8a5f3f', '#8a5f3f', '#4a3a30', '#f27c22'], ['Stjärtmesen', '#f49bb7', '#fff', '#fff', '#5a4450', '#2c2630', '#ffe3ec']];
 let sp = { stj: {}, bana: 0, ljud: true, fort: false }; try { sp = { ...sp, ...JSON.parse(localStorage.getItem('nabbigt') || '{}') }; } catch {}
-const spara = () => { try { localStorage.setItem('nabbigt', JSON.stringify(sp)); } catch {} };
+// Med ett valt namn (vem.js) sparas framstegen hos spelaren, och här bara ljud och fart
+const lokalt = () => { try { const o = JSON.parse(localStorage.getItem('nabbigt')); return o && { stj: o.stj || {}, bana: o.bana || 0 }; } catch { return null; } };
+const vem = window.VemSpelar?.enkel?.({ spel: 'nabbigt', las: lokalt, har: d => Object.keys(d.stj || {}).length,
+  beskriv: d => `${Object.values(d.stj).reduce((s, v) => s + v, 0)} av ${BANOR.length * 3} ★`,
+  sammanfoga: (a, b) => ({ ...((b.t || 0) >= (a.t || 0) ? b : a), stj: VemSpelar.storst(a.stj, b.stj) }),
+  satt: (d, bytt) => { sp.stj = { ...d.stj }; if (bytt) öppna(d.bana || 0); },
+  knapp: b => $('vemrad').append(b), fore: () => $('banor').close(),
+  tema: { bg: '#8fd0d8', ink: '#123c46', acc: '#c92533', kort: '#fff', kant: '#4f98a5', font: 'Grandstander,system-ui,sans-serif', rund: '16px' } });
+const spara = () => { try { const namn = vem?.spara({ stj: sp.stj, bana: sp.bana, t: Date.now() }); localStorage.setItem('nabbigt', JSON.stringify(namn ? { ...sp, stj: {}, bana: 0, ...lokalt() } : sp)); } catch {} };
 
 // ljud: varje färg har sin egen ton, så skivan blir en liten speldosa
 let ac; const ton = (f, l, v, t = 0, ty = 'sine', till = f) => { if (!sp.ljud || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t; o.type = ty; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(till, n + l); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v, n + .006); g.gain.exponentialRampToValueAtTime(.0001, n + l); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + l + .02); };
@@ -219,7 +227,7 @@ $('fv').onclick = () => { $('fast').close(); slut = false; vissla(); }; $('fe').
 $('stang').onclick = () => $('banor').close();
 $('meny').onclick = () => { $('g').innerHTML = BANOR.map((b, i) => `<button data-i="${i}" ${i === bana ? 'aria-current="true"' : ''}><canvas width="140" height="140"></canvas>${i + 1}. ${b.namn}<span>${'★'.repeat(sp.stj[i] || 0)}</span></button>`).join(''); $('g').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), B = nyBana(BANOR[i]).c, K = B.length; g.translate(70, 70); B.forEach((r, y) => r.forEach((v, s) => { g.fillStyle = FRÖ[v % 10][0]; g.beginPath(); const a = 68 - y * 50 / K, b = 68 - (y + 1) * 50 / K; g.arc(0, 0, a, s * D12, (s + 1.06) * D12); g.arc(0, 0, b, (s + 1.06) * D12, s * D12, true); g.fill(); })); }); $('banor').showModal(); };
 $('g').onclick = e => { const b = e.target.closest('button'); if (b) { $('banor').close(); öppna(+b.dataset.i); } };
-const igång = d => { lj(); E = nyBana(BANOR[0]); mått(); öppna(d?.bana ?? sp.bana, d?.E && !d.slut ? d.E : null); addEventListener('resize', mått); requestAnimationFrame(ruta); };
+const igång = d => { lj(); E = nyBana(BANOR[0]); mått(); öppna(d?.bana ?? sp.bana, d?.E && !d.slut ? d.E : null); addEventListener('resize', mått); requestAnimationFrame(ruta); vem?.valj(); };
 window.claude?.hot?.snapshot(() => ({ bana, E, slut })); if (window.claude?.hot?.ready) window.claude.hot.ready(igång); else igång(window.claude?.hot?.data);
 }
 </script></body></html>

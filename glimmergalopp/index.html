@@ -38,7 +38,7 @@ svg{display:block;overflow:visible}h1,h2,p{margin:0}[hidden]{display:none!import
 #start{justify-content:space-between;padding-block:clamp(14px,4vh,40px) clamp(14px,3vh,30px)}
 h1{font-size:clamp(46px,12vmin,104px);line-height:.95;font-weight:800;color:#fff;paint-order:stroke;-webkit-text-stroke:13px #a63fae;text-shadow:0 8px 0 #7d2a8d}
 #start .ner{display:flex;flex-direction:column;align-items:center;gap:11px;width:100%}
-.upp{display:grid;justify-items:center;gap:14px}.upp .pill{height:44px;font-size:24px}
+.upp{display:grid;justify-items:center;gap:14px}.upp .pill{height:44px;font-size:24px}#vemrad .pill{font-size:19px;height:40px}
 #pa{width:58px;height:58px}#hud svg{flex:none}
 .val .las{background:#e9d3f6!important}
 .val{display:flex;gap:7px;justify-content:center}
@@ -67,10 +67,11 @@ h1{font-size:clamp(46px,12vmin,104px);line-height:.95;font-weight:800;color:#fff
 <canvas id="c" tabindex="-1" aria-label="Spelplan"></canvas>
 <div id="hud" hidden><div class="pill" id="hj" aria-label="Hjärtan"></div><div class="pill" id="stj"></div><span class="sp"></span><button class="round" id="pa" aria-label="Paus"></button></div>
 <div id="pw"></div><div id="pop" role="status"></div><div id="tips" hidden></div>
-<section class="sc" id="start"><div class="upp"><h1>Glimmergalopp</h1><div class="rad"><div class="pill" id="tot"></div><button class="pill" id="visa">Topplista</button></div></div><div class="ner"><div class="val" id="vu" role="group" aria-label="Välj enhörning"></div><div class="val" id="vh" role="group" aria-label="Välj pynt"></div><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="big" id="play" disabled>Laddar</button><button class="round snd" aria-label="Ljud"></button></div></div></section>
+<section class="sc" id="start"><div class="upp"><h1>Glimmergalopp</h1><div class="rad"><div class="pill" id="tot"></div><button class="pill" id="visa">Topplista</button></div><div class="rad" id="vemrad"></div></div><div class="ner"><div class="val" id="vu" role="group" aria-label="Välj enhörning"></div><div class="val" id="vh" role="group" aria-label="Välj pynt"></div><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="big" id="play" disabled>Laddar</button><button class="round snd" aria-label="Ljud"></button></div></div></section>
 <section class="sc" id="paus" hidden><div class="kort"><h2>Paus</h2><div class="rad"><button class="round mus" aria-label="Musik"></button><button class="round snd" aria-label="Ljud"></button></div><button class="big" id="fort">Fortsätt</button><button class="big two" id="hem2">Till början</button></div></section>
 <section class="sc" id="slut" hidden><div class="kort"><h2>Bra galopperat!</h2><div class="st"></div><p id="rek"></p><div class="ny" hidden></div><form class="spara" id="spara"><input id="namn" maxlength="16" placeholder="Ditt smeknamn" aria-label="Ditt smeknamn till topplistan" autocomplete="off"><button>Spara</button></form><p id="lbm" role="status"></p><ol class="lista" id="lb5" hidden></ol><button class="big" id="igen">Spela igen</button><button class="big two" id="hem">Till början</button></div></section>
 <section class="sc" id="topp" hidden><div class="kort"><h2>Topplista</h2><p id="lbt" role="status"></p><ol class="lista" id="lb20"></ol><button class="big" id="stang">Stäng</button></div></section>
+<script src="../vem.js?2"></script>
 <script>
 /* Figurer från Glimmerskolan */
 const COATS=[['#ffffff','#ecd9f7'],['#ffd3e8','#f7aed2'],['#e2d0ff','#c5a8f2'],['#d3ecff','#a9d0f3'],['#fff0c9','#f6d592'],['#d5f7e6','#a4e2c5']];
@@ -192,7 +193,18 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedi
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.random()*n|0,pick=a=>a[ri(a.length)],mixa=a=>{for(let i=a.length;i-->1;){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- Tillstånd ---------- */
 let S={u:0,h:'krans',tot:0,rek:0,n:0,snd:true,mus:true};
-const KEY='glimmergalopp1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY='glimmergalopp1',save=()=>{const namn=vem?.spara(framsteg());try{localStorage.setItem(KEY,JSON.stringify(namn?{...S,u:0,h:'krans',tot:0,rek:0,n:0,...lokalt(),per:undefined}:S))}catch(e){}};
+/* Med ett valt namn (vem.js) följer enhörning, pynt och stjärnor med spelaren. Varje enhet räknar sina egna stjärnor i per, så att allt
+   man samlar räknas även när två enheter används samtidigt. */
+const lokalt=()=>{try{const{u=0,h='krans',tot=0,rek=0,n=0}=JSON.parse(localStorage.getItem(KEY));return{u,h,tot,rek,n}}catch(e){return null}};
+const summa=p=>Object.values(p||{}).reduce((s,v)=>s+v,0);
+const framsteg=()=>{const e=VemSpelar.enhet(),per={...S.per};delete per[e];per[e]=Math.max(0,S.tot-summa(per));return{u:S.u,h:S.h,rek:S.rek,n:S.n,per,t:Date.now()}};
+const vem=window.VemSpelar?.enkel?.({spel:'glimmergalopp',har:d=>summa(d.per)>0,beskriv:d=>summa(d.per)+' stjärnor',
+ las:()=>{const l=lokalt();if(!l)return null;const{tot,...o}=l;return{...o,per:tot?{['forr-'+VemSpelar.enhet()]:tot}:{}}},
+ sammanfoga:(a,b)=>({...((b.t||0)>=(a.t||0)?b:a),rek:Math.max(a.rek||0,b.rek||0),n:Math.max(a.n||0,b.n||0),per:VemSpelar.storst(a.per,b.per)}),
+ satt:(d,bytt)=>{S.per={...d.per};S.tot=summa(d.per);S.rek=d.rek||0;S.n=d.n||0;if(bytt){S.u=d.u||0;S.h=d.h||'krans';newUni()}if(st==='menu')menu()},
+ knapp:b=>{b.className='pill';$('#vemrad').append(b)},
+ tema:{bg:'linear-gradient(#c79bf2,#ffd9ee)',ink:'#5a1f6e',acc:'#d42a80',kort:'#fff3fb',kant:'#a678e8',font:'"Baloo 2","Comic Sans MS",system-ui,sans-serif'}});
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const HATS=[['krans',0,'Blomkrans'],['rosett',60,'Rosett'],['krona',150,'Krona'],['hatt',300,'Trollhatt'],['vingar',500,'Vingar']];
 /* ---------- Ljud och musik ---------- */
@@ -445,7 +457,7 @@ let run=null;
 async function lb(q,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(LB+q,{...o,signal:c.signal,headers:{apikey:LK,Authorization:'Bearer '+LK,...o.headers}});if(!r.ok)throw Error(r.status);return r}finally{clearTimeout(t)}}
 const lbTop=async n=>(await lb('?select=id,name,score&order=score.desc,created_at.asc&limit='+n)).json();
 const lbShow=(e,rows,id)=>{e.replaceChildren(...rows.map((r,i)=>{const l=document.createElement('li');if(r.id===id)l.className='jag';for(const [t,v] of[['b',i+1],['span',r.name],['em',r.score]]){const x=document.createElement(t);x.textContent=v;l.append(x)}return l}));e.hidden=!rows.length};
-function lbRun(score,sec){run={score,seconds:Math.max(1,Math.ceil(sec))};$('#spara').hidden=score<1;$('#spara button').disabled=false;$('#lbm').textContent='';$('#lb5').hidden=true;try{$('#namn').value=localStorage.getItem('glimmergalopp-namn')||''}catch(e){}}
+function lbRun(score,sec){run={score,seconds:Math.max(1,Math.ceil(sec))};$('#spara').hidden=score<1;$('#spara button').disabled=false;$('#lbm').textContent='';$('#lb5').hidden=true;try{$('#namn').value=vem?.namn||localStorage.getItem('glimmergalopp-namn')||''}catch(e){}}
 $('#spara').onsubmit=async e=>{e.preventDefault();const m=$('#lbm'),b=$('#spara button'),me=run,name=$('#namn').value.replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!me||b.disabled)return;if(!name){m.textContent='Skriv ett smeknamn först.';$('#namn').focus();return}
  try{localStorage.setItem('glimmergalopp-namn',name)}catch(e){}b.disabled=true;m.textContent='Sparar …';$('#namn').blur();
  let row;try{row=(await(await lb('',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name,...me})})).json())[0]}catch(e){if(run===me){b.disabled=false;m.textContent='Det gick inte att spara. Kolla nätet och försök igen.'}return}
@@ -472,7 +484,7 @@ let last=0,slow=0;function loop(t){if(window.__spel.hold)return;requestAnimation
  step(dt);R3.render(scene,cam)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 window.__spel={hold:false,step,move,go,P,pow,scene,get act(){return act},get st(){return st},get dist(){return dist},set dist(v){dist=v},get got(){return got},get hp(){return hp},set hp(v){hp=v},set el(v){el=v},get el(){return el},get inv(){return inv},render:()=>R3.render(scene,cam),info:R3.info};
-const boot=d=>{if(d?.S)Object.assign(S,d.S);icons();newUni();size();reset();menu();camera(.1,1);const b=$('#play');b.disabled=false;b.textContent='Spela';requestAnimationFrame(loop)};
+const boot=d=>{if(d?.S)Object.assign(S,d.S);icons();newUni();size();reset();menu();camera(.1,1);const b=$('#play');b.disabled=false;b.textContent='Spela';requestAnimationFrame(loop);vem?.valj()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

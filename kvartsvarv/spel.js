@@ -2,7 +2,7 @@
 /* Kvartsvarv: skärmar, styrning, ljud och slinga */
 const $ = id => document.getElementById(id), cb = $('bak'), cg = $('torn'), cf = $('fram'), kb = cb.getContext('2d'), kf = cf.getContext('2d');
 const las = (k, d) => { try { return JSON.parse(localStorage.getItem('kvartsvarv_' + k)) ?? d; } catch (e) { return d; } }, skriv = (k, v) => { try { localStorage.setItem('kvartsvarv_' + k, JSON.stringify(v)); } catch (e) {} };
-const klarade = las('klara', {}); let tyst = las('tyst', false), S = null, nr = 0, lage = 'meny', T = 0, W = 0, H = 0, D = 1, K = { x: 0, my: 5, u: 30 }, damm = [], ver = -1, tand = 0, klarT = 0, extra = 0, skak = 0;
+let klarade = las('klara', {}); let tyst = las('tyst', false), S = null, nr = 0, lage = 'meny', T = 0, W = 0, H = 0, D = 1, K = { x: 0, my: 5, u: 30 }, damm = [], ver = -1, tand = 0, klarT = 0, extra = 0, skak = 0;
 const lugn = matchMedia('(prefers-reduced-motion:reduce)').matches, glOk = startaGl(cg);
 
 /* ljud */
@@ -33,6 +33,10 @@ let svep = null; cf.addEventListener('pointerdown', e => { svep = { x: e.clientX
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('touchmove', e => { if (lage === 'spel') e.preventDefault(); }, { passive: false });
 
 /* skärmar */
+const vem = window.VemSpelar?.enkel?.({ spel: 'kvartsvarv', las: () => ({ klara: las('klara', {}) }), har: d => Object.keys(d.klara || {}).length,
+  beskriv: d => `${Object.keys(d.klara).length} av ${BANOR.length} fyrar`, sammanfoga: (a, b) => ({ klara: { ...a.klara, ...b.klara } }),
+  satt: d => { klarade = { ...d.klara }; if (lage === 'meny') meny(); }, knapp: b => $('fyrar').after(b),
+  tema: { bg: '#141c42', ink: '#fff', acc: '#ffe08a', paAcc: '#141c42', kort: '#26315f', kant: '#5c6aa8', font: "'Baloo 2','Trebuchet MS',system-ui,sans-serif", rund: '12px' } });
 function meny() {
   lage = 'meny'; $('meny').hidden = false; $('hud').hidden = $('slut').hidden = true; const nasta = BANOR.findIndex((_, j) => !klarade[j]); nr = nasta < 0 ? 7 : nasta; laddaTorn(nr);
   $('fyrar').replaceChildren(...BANOR.map((b, j) => { const k = document.createElement('button'), last = nasta >= 0 && j > nasta; k.disabled = last; k.className = klarade[j] ? 'tand' : j === nasta ? 'nasta' : ''; k.innerHTML = `<i></i><b>${j + 1}</b>`; k.setAttribute('aria-label', `${b.namn}, ${klarade[j] ? 'tänd' : last ? 'låst' : 'släckt'}`); k.onclick = () => starta(j); return k; })); $('borja').textContent = Object.keys(klarade).length ? 'Fortsätt' : 'Börja';
@@ -68,6 +72,6 @@ function bild(ms) {
 function handelse(h) {
   const [x, y] = skarm(S.g.s, S.g.y); if (h.typ === 'landa' && h.kraft > 7) puff(x, y, 6, 'rgba(255,255,255,.6)', 50); if (h.typ === 'fluga') { puff(x, y - K.u * .6, 16, '#ffe88a', 130); flugrad(); if (S.flugor.every(f => f.tagen)) sag('Alla eldflugor är här. Upp till fyren!', 4); }
   if (h.typ === 'rasar') { const [s] = tillVy(S.v, h.x, h.z), q = skarm(s, h.y + .5); puff(q[0], q[1], 9, FARG[nr][4], 80); } if (h.typ === 'plums') { const q = skarm(h.s, -.4); puff(q[0], q[1], 18, 'rgba(230,240,255,.8)', 190); if (!(sagT > 0)) sag('Plask! Du är tillbaka där du stod.', 2.5); }
-  if (h.typ === 'saknas') { const n = S.flugor.filter(f => !f.tagen).length; sag(n === 1 ? 'En eldfluga saknas. Titta på alla fyra sidorna.' : `${n} eldflugor saknas. Titta på alla fyra sidorna.`, 4); } if (h.typ === 'klar') { klarade[nr] = 1; skriv('klara', klarade); i.v = i.h = i.upp = false; fing.clear(); $('tips').classList.remove('pa'); }
+  if (h.typ === 'saknas') { const n = S.flugor.filter(f => !f.tagen).length; sag(n === 1 ? 'En eldfluga saknas. Titta på alla fyra sidorna.' : `${n} eldflugor saknas. Titta på alla fyra sidorna.`, 4); } if (h.typ === 'klar') { klarade[nr] = 1; if (!vem?.spara({ klara: klarade })) skriv('klara', klarade); i.v = i.h = i.upp = false; fing.clear(); $('tips').classList.remove('pa'); }
 }
-if (!glOk) $('meny').innerHTML = '<h1>Kvartsvarv</h1><p>Webbläsaren kan inte visa 3D-grafik. Prova en annan webbläsare eller en nyare telefon.</p>'; else { matt(); ljudikon(); meny(); requestAnimationFrame(bild); }
+if (!glOk) $('meny').innerHTML = '<h1>Kvartsvarv</h1><p>Webbläsaren kan inte visa 3D-grafik. Prova en annan webbläsare eller en nyare telefon.</p>'; else { matt(); ljudikon(); meny(); requestAnimationFrame(bild); vem?.valj(); }

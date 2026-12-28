@@ -11,6 +11,8 @@ a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:
 :focus-visible{outline:3px solid var(--gul);outline-offset:2px}
 #uppe{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .2s}
 #uppe a,#uppe button{min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:rgba(26,18,32,.82);border:1px solid var(--kant)}
+body:not([data-scen=titel]) #vem{display:none}
+@media(max-width:480px){#uppe{left:10px;flex-wrap:wrap;justify-content:flex-end}#uppe a,#uppe button{white-space:nowrap}}
 #uppe a:hover,#uppe button:hover{border-color:var(--gul)}
 body:not([data-scen=titel]):not([data-scen=paus]):not([data-scen=slut]) #uppe{opacity:0;pointer-events:none;visibility:hidden}
 #paus{display:none;position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:14px;background:rgba(26,18,32,.55)}

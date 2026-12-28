@@ -6,7 +6,15 @@ import * as L from './ljud.js';
 const $ = id => document.getElementById(id), duk = $('duk'), kropp = document.body;
 let sparat = { klar:{}, rek:{}, ljud:true };
 try { sparat = { ...sparat, ...JSON.parse(localStorage.getItem('glitterormen') || '{}') }; } catch (e) {}
-const spara = () => { try { localStorage.setItem('glitterormen', JSON.stringify(sparat)); } catch (e) {} };
+// Med ett valt namn (vem.js) sparas framstegen hos spelaren, och här bara ljudet
+const lokalt = () => { try { const o = JSON.parse(localStorage.getItem('glitterormen')); return o && { klar:o.klar || {}, rek:o.rek || {}, ovad:!!o.ovad }; } catch (e) { return null; } };
+const vem = window.VemSpelar?.enkel?.({ spel:'glitterormen', las:lokalt, har:d => Object.keys(d.klar || {}).length,
+  beskriv:d => `${Object.keys(d.klar).length} av 24 luckor`,
+  sammanfoga:(a, b) => ({ klar:VemSpelar.storst(a.klar, b.klar), rek:VemSpelar.storst(a.rek, b.rek), ovad:!!(a.ovad || b.ovad) }),
+  satt:d => { sparat.klar = { ...d.klar }; sparat.rek = { ...d.rek }; sparat.ovad = !!d.ovad; if (lage === 'meny') kalender(); },
+  knapp:b => { b.className = 'lapp'; document.querySelector('#meny nav').prepend(b); },
+  tema:{ bg:'#0d2a33', ink:'#f8ead0', acc:'#ffc62e', paAcc:'#3b1a10', kort:'#1b414c', kant:'#c9ad7c', font:'Sansita,Georgia,serif', rund:'8px' } });
+const spara = () => { try { const namn = vem?.spara({ klar:sparat.klar, rek:sparat.rek, ovad:!!sparat.ovad }); localStorage.setItem('glitterormen', JSON.stringify(namn ? { ...sparat, klar:{}, rek:{}, ovad:false, ...lokalt() } : sparat)); } catch (e) {} };
 L.satt(sparat.ljud);
 
 let G;
@@ -187,3 +195,4 @@ function bild(nu){
 tillMeny();
 window.glitterormen = { G, borja, steg, L, bana, get sim(){ return sim; }, get rot(){ return rot; }, set rot(v){ rot = v; }, sparat };
 requestAnimationFrame(bild);
+vem?.valj();
