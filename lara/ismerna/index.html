@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ismerna</title>
+<meta name="claude:search" content="Ett 3D-galleri på svenska om konsthistoria. Man går runt i en utställningssal med sju tavlor, klickar på en och kliver in i en värld som är byggd i stilen: impressionism, postimpressionism, symbolism, expressionism, kubism, futurism eller surrealism. Från postimpressionismen går det vidare till nyimpressionismen och från symbolismen till den svenska symbolismen. Varje värld har korta fakta och ett reglage som ändrar stilens grundidé.">
+<meta name="description" content="Kliv in i tavlorna: sju riktningar i konsthistorien som världar att gå runt i.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9e4da">
+<link rel="icon" type="image/png" sizes="32x32" href="../../ikoner/favicon-32.png">
+<link rel="stylesheet" href="typsnitt.css">
+<link rel="stylesheet" href="stil.css">
+<link rel="modulepreload" href="three.module.min.js">
+</head>
+<body data-lage="start">
+<canvas id="duk" tabindex="0" aria-label="Utställningen i 3D. Dra för att se dig om, använd piltangenterna för att gå."></canvas>
+
+<header id="topp">
+  <h1>Ismerna</h1>
+  <p>Sju riktningar som förändrade konsten. Välj en tavla och kliv in i den.</p>
+</header>
+
+<div id="knappar">
+  <button id="tillsalen" type="button">Till salen</button>
+  <button id="tillbaka" type="button" hidden></button>
+</div>
+<div id="hogerknappar">
+  <button id="om" type="button">Om utställningen</button>
+  <button id="helskarm" type="button" hidden>Helskärm</button>
+  <a id="alla" href="../" hidden>Fler program</a>
+</div>
+
+<div id="punkter"></div>
+
+<div id="fot">
+  <p id="tips" aria-live="polite"></p>
+  <button id="klivin" type="button" hidden></button>
+  <nav id="tidslinje" aria-label="Riktningarna i tidsordning"></nav>
+</div>
+
+<section id="skylt" aria-label="Om riktningen"></section>
+<section id="simulator" aria-label="Prova själv" hidden></section>
+
+<div id="ga" aria-hidden="true">
+  <button type="button" data-ga="1" tabindex="-1" aria-label="Gå framåt"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button type="button" data-ga="-1" tabindex="-1" aria-label="Gå bakåt"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+</div>
+
+<p id="status" role="status">Hänger tavlorna …</p>
+
+<dialog id="omruta" aria-labelledby="omrubrik">
+  <h2 id="omrubrik">Om utställningen</h2>
+  <div id="omtext"></div>
+  <button id="stangom" type="button">Stäng</button>
+</dialog>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="huggen" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".055 .11" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
+
+<script>
+// Moduler laddas inte när filen öppnas direkt från datorn. Då behövs en liten webbserver.
+if (location.protocol === 'file:') document.getElementById('status').textContent = 'Öppna mappen med Live Server i VS Code, eller lägg den på webben. Webbläsaren laddar inte sidan direkt från en fil.';
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

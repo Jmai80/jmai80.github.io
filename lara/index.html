@@ -3,64 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ismerna</title>
-<meta name="claude:search" content="Ett 3D-galleri på svenska om konsthistoria. Man går runt i en utställningssal med sju tavlor, klickar på en och kliver in i en värld som är byggd i stilen: impressionism, postimpressionism, symbolism, expressionism, kubism, futurism eller surrealism. Från postimpressionismen går det vidare till nyimpressionismen och från symbolismen till den svenska symbolismen. Varje värld har korta fakta och ett reglage som ändrar stilens grundidé.">
-<meta name="description" content="Kliv in i tavlorna: sju riktningar i konsthistorien som världar att gå runt i.">
+<title>Lära</title>
+<meta name="description" content="Program att lära sig något av, direkt i webbläsaren.">
+<!-- Sidan länkas medvetet inte från spelens startsida och ska inte dyka upp i sökmotorer. -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#e9e4da">
+<meta name="theme-color" content="#030409">
 <link rel="icon" type="image/png" sizes="32x32" href="../ikoner/favicon-32.png">
-<link rel="stylesheet" href="typsnitt.css">
-<link rel="stylesheet" href="stil.css">
-<link rel="modulepreload" href="three.module.min.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#030409;color:#f3f4f8;font:400 17px/1.5 Saira,system-ui,sans-serif}
+header{padding:clamp(24px,4vw,48px) max(4vw,16px) 24px}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+header p{margin:8px 0 0;color:#a9adbb}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding:0 max(4vw,16px) 56px}
+main a{position:relative;display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:#10121c}
+main a:first-child{grid-column:1/-1;aspect-ratio:auto;height:clamp(300px,62vh,680px)}
+img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+main a:hover img{transform:scale(1.03)}
+main div{position:absolute;inset:auto 0 0;padding:56px 20px 16px;background:linear-gradient(transparent,rgba(3,4,9,.92) 60%)}
+h2{margin:0;font-size:24px;line-height:1.2;font-weight:600}
+main p{margin:2px 0 0;color:#cfd2dd;max-width:60ch}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){img{transition:none}}
+</style>
 </head>
-<body data-lage="start">
-<canvas id="duk" tabindex="0" aria-label="Utställningen i 3D. Dra för att se dig om, använd piltangenterna för att gå."></canvas>
-
-<header id="topp">
-  <h1>Ismerna</h1>
-  <p>Sju riktningar som förändrade konsten. Välj en tavla och kliv in i den.</p>
-</header>
-
-<div id="knappar">
-  <button id="tillsalen" type="button">Till salen</button>
-  <button id="tillbaka" type="button" hidden></button>
-</div>
-<div id="hogerknappar">
-  <button id="om" type="button">Om utställningen</button>
-  <button id="helskarm" type="button" hidden>Helskärm</button>
-  <a id="alla" href="../" hidden>Fler visuella program</a>
-</div>
-
-<div id="punkter"></div>
-
-<div id="fot">
-  <p id="tips" aria-live="polite"></p>
-  <button id="klivin" type="button" hidden></button>
-  <nav id="tidslinje" aria-label="Riktningarna i tidsordning"></nav>
-</div>
-
-<section id="skylt" aria-label="Om riktningen"></section>
-<section id="simulator" aria-label="Prova själv" hidden></section>
-
-<div id="ga" aria-hidden="true">
-  <button type="button" data-ga="1" tabindex="-1" aria-label="Gå framåt"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-  <button type="button" data-ga="-1" tabindex="-1" aria-label="Gå bakåt"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-</div>
-
-<p id="status" role="status">Hänger tavlorna …</p>
-
-<dialog id="omruta" aria-labelledby="omrubrik">
-  <h2 id="omrubrik">Om utställningen</h2>
-  <div id="omtext"></div>
-  <button id="stangom" type="button">Stäng</button>
-</dialog>
-
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="huggen" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".055 .11" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
-
+<body>
+<header><h1>Lära</h1><p>Program där du går in, tittar runt och provar dig fram.</p></header>
+<main id="lista"></main>
 <script>
-// Moduler laddas inte när filen öppnas direkt från datorn. Då behövs en liten webbserver.
-if (location.protocol === 'file:') document.getElementById('status').textContent = 'Öppna mappen med Live Server i VS Code, eller lägg den på webben. Webbläsaren laddar inte sidan direkt från en fil.';
+// Nytt program: lägg det i en egen mapp här i lara/, en bild i bilder/ och en rad överst i listan.
+const PROGRAM = [
+  {namn:'Ismerna', text:'Kliv in i tavlorna och gå runt i konsthistorien, från impressionism till surrealism.', lank:'ismerna/', bild:'bilder/ismerna.webp'},
+];
+document.getElementById('lista').innerHTML = PROGRAM.map(p =>
+  `<a href="${p.lank}"><img src="${p.bild}" alt=""><div><h2>${p.namn}</h2><p>${p.text}</p></div></a>`).join('');
 </script>
-<script type="module" src="src/main.js"></script>
 </body>
 </html>

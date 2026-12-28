@@ -150,7 +150,7 @@ addEventListener('keydown', e => { if (e.key !== 'Escape' || $('omruta').open) r
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (lage === 'flyg' || lage === 'start') return; if (RIKTNINGAR[h]) kliv(h); else if (lage === 'varld') salen(); });
 
 const granssnitt = skapaGranssnitt({kliv, salen, vidare, vand, rort(){ granssnitt.tips(''); }});
-{ const a = $('alla'); a.hidden = !/\/visuellt\//.test(location.pathname); const f = $('helskarm'); f.hidden = !document.fullscreenEnabled; f.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => f.hidden = true); document.addEventListener('fullscreenchange', () => f.textContent = document.fullscreenElement ? 'Avsluta helskärm' : 'Helskärm'); }
+{ const a = $('alla'); a.hidden = !/\/lara\//.test(location.pathname); const f = $('helskarm'); f.hidden = !document.fullscreenEnabled; f.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => f.hidden = true); document.addEventListener('fullscreenchange', () => f.textContent = document.fullscreenElement ? 'Avsluta helskärm' : 'Helskärm'); }
 duk.addEventListener('webglcontextlost', e => { e.preventDefault(); const s = $('status'); s.textContent = 'Datorns grafik startade om och bilden försvann.'; const k = document.createElement('button'); k.textContent = 'Ladda om'; k.onclick = () => location.reload(); s.append(k); s.classList.add('syns'); });
 
 /* ---------- En bild i taget ---------- */
