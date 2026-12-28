@@ -16,6 +16,8 @@ function rubrik(id, namn){
   return h;
 }
 
+const LITEN = matchMedia('(max-width:640px),(max-height:500px)');
+
 export function skapaGranssnitt(H){
   /* ---- Tidslinjen: vägvisare i salen ---- */
   const linje = $('tidslinje'), fran = 1870, till = 1942;
@@ -25,6 +27,11 @@ export function skapaGranssnitt(H){
   for (const p of PERIODER){ const e = nod('em', {}, p.namn); e.style.left = (p.ar - fran) / (till - fran) * 100 + '%'; e.style.setProperty('--r', p.rad); axel.append(e); }
   linje.append(axel);
 
+  document.querySelectorAll('#steg [data-steg]').forEach(b => b.onclick = () => H.steg(+b.dataset.steg));
+  // Mobil: text och reglage öppnas från raden i underkanten, ett i taget
+  const prova = p => { document.body.classList.toggle('provar', p); $('prova').setAttribute('aria-expanded', p); if (!p && document.body.classList.contains('kisar') && LITEN.matches) $('kisa')?.click(); };
+  $('las').onclick = () => { prova(false); if (!document.body.classList.contains('laser')) $('vik').click(); $('skylt').scrollTop = 0; $('rubrik').focus({preventScroll: true}); };
+  $('prova').onclick = () => { prova(true); $('simulator').querySelector('input,button:not(#klar)')?.focus({preventScroll: true}); };
   $('klivin').onclick = () => H.kliv(G.vald);
   $('tillsalen').onclick = () => H.salen();
   const om = $('om'), omruta = $('omruta');
@@ -48,9 +55,9 @@ export function skapaGranssnitt(H){
       const lista = namn => namn.length > 1 ? namn.slice(0, -1).join(', ') + ' och ' + namn.at(-1) : namn[0];
       const inneh = nod('div', {id: 'skylttext'}, nod('p', {html: d.text}), d.egen && nod('h3', {}, d.egen[0]), d.egen && nod('p', {html: d.egen[1]}), nod('h3', {}, 'Konstnärer'), nod('p', {}, lista(d.konstnarer) + '.'), d.sverige && nod('h3', {}, 'Svenska konstnärer'), d.sverige && nod('p', {}, d.sverige));
       const skala = nod('div', {class: 'aren', 'aria-hidden': 'true'}, nod('i')); skala.firstChild.style.cssText = `left:${(d.ar[0] - fran) / (till - fran) * 100}%;width:${(d.ar[1] - d.ar[0]) / (till - fran) * 100}%`; skala.append(...[1880, 1900, 1920, 1940].map(y => { const t = nod('span', {}, y); t.style.left = (y - fran) / (till - fran) * 100 + '%'; return t; }));
-      const vik = nod('button', {id: 'vik', type: 'button', 'aria-expanded': 'true', 'aria-controls': 'skylttext', onclick(){ const h = s.classList.toggle('hopfalld'); document.body.classList.toggle('laser', !h); G.stangPunkter(); vik.setAttribute('aria-expanded', !h); vik.textContent = h ? 'Visa text' : 'Dölj text'; }}, 'Dölj text');
+      const vik = nod('button', {id: 'vik', type: 'button', 'aria-expanded': 'true', 'aria-controls': 'skylttext', onclick(){ const h = s.classList.toggle('hopfalld'); document.body.classList.toggle('laser', !h); G.stangPunkter(); vik.setAttribute('aria-expanded', !h); $('las').setAttribute('aria-expanded', !h); vik.textContent = h ? 'Visa text' : 'Dölj text'; if (h && LITEN.matches && document.activeElement === vik) $('las').focus(); }}, 'Dölj text');
       s.replaceChildren(...[rubrik(id, d.namn), nod('p', {class: 'storst'}, d.storst), skala, inneh, nod('div', {class: 'skyltfot'}, d.vidare && nod('button', {class: 'vidare', type: 'button', onclick: () => H.vidare()}, d.vidare.namn), vik)].filter(Boolean));
-      if (matchMedia('(max-width:640px),(max-height:500px)').matches) vik.click();
+      if (LITEN.matches) vik.click(); prova(false); $('las').firstElementChild.textContent = d.namn;
       r.replaceChildren(); const text = nod('p', {class: 'regltext', role: 'status'});
       for (const g of varld.reglage || []){
         const t = d.reglage[g.id]; if (!t) continue;
@@ -62,7 +69,7 @@ export function skapaGranssnitt(H){
         if (g.typ === 'lupp'){ const c = nod('canvas', {width: 96, height: 96}), o = nod('i'), l = nod('div', {id: 'lupp', 'aria-hidden': 'true'}, nod('div', {}, c, nod('span', {}, t.duk)), nod('div', {}, o, nod('span', {}, t.oga))); r.append(l); G.lupp = {x: c.getContext('2d', {willReadFrequently: true}), o}; }
       }
       if (varld.titel){ const m = nod('p', {class: 'mote', role: 'status'}, varld.titel()); varld.vidTitel(v => m.textContent = v); r.prepend(m); }
-      r.append(text); r.hidden = false;
+      r.append(text, nod('button', {id: 'klar', type: 'button', 'aria-label': 'Stäng reglagen', onclick(){ prova(false); $('prova').focus(); }})); r.hidden = false;
       // Klickbara platser i världen
       const pl = $('punkter'); pl.replaceChildren(); G.punktNoder = (varld.punkter || []).map(p => { const [n, tx] = d.punkter[p.id], b = nod('button', {type: 'button', 'aria-expanded': 'false', onclick(e){ e.stopPropagation(); const pa = b.getAttribute('aria-expanded') !== 'true'; G.stangPunkter(); b.setAttribute('aria-expanded', pa); w.classList.toggle('oppen', pa); H.rort(); }}, nod('span', {}, n)), kort = nod('p', {html: tx}), w = nod('div', {class: 'punkt'}, b, kort); if (d.illustration?.[p.id]){ const c = apelsin(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.illustration[p.id]); kort.prepend(c); w.classList.add('bred'); } pl.append(w); return {...p, w}; });
       if (varld.port){ const w = nod('div', {class: 'punkt port'}, nod('button', {type: 'button', onclick: () => H.vidare()}, nod('span', {}, RIKTNINGAR[varld.port.mal].namn))); pl.append(w); G.punktNoder.push({pos: varld.port.pos, w, port: true}); }

@@ -11,6 +11,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../ikoner/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../ikoner/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Ismerna">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="typsnitt.css">
 <link rel="stylesheet" href="stil.css">
 <link rel="modulepreload" href="three.module.min.js">
@@ -28,17 +30,27 @@
   <button id="tillbaka" type="button" hidden></button>
 </div>
 <div id="hogerknappar">
-  <button id="om" type="button">Om utställningen</button>
-  <button id="helskarm" type="button" hidden>Helskärm</button>
-  <a id="alla" href="../" hidden>Fler program</a>
+  <button id="om" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1"/><circle cx="12" cy="12" r="9.5"/></svg><span>Om utställningen</span></button>
+  <button id="helskarm" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Helskärm</span></button>
+  <a id="alla" href="../" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Fler program</span></a>
 </div>
 
 <div id="punkter"></div>
 
 <div id="fot">
   <p id="tips" aria-live="polite"></p>
-  <button id="klivin" type="button" hidden></button>
+  <div id="steg">
+    <button type="button" data-steg="-1" aria-label="Föregående tavla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="klivin" type="button" hidden></button>
+    <button type="button" data-steg="1" aria-label="Nästa tavla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <nav id="tidslinje" aria-label="Riktningarna i tidsordning"></nav>
+</div>
+
+<!-- Mobil: en smal rad i underkanten. Text och reglage öppnas därifrån. -->
+<div id="rad">
+  <button id="las" type="button" aria-controls="skylt" aria-expanded="false"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button id="prova" type="button" aria-controls="simulator" aria-expanded="false">Prova</button>
 </div>
 
 <section id="skylt" aria-label="Om riktningen"></section>

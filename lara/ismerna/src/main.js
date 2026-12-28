@@ -121,12 +121,18 @@ async function salen(){
   gang.stall({x: ut.x, z: ut.z, gir: -v.a, lut: .06}, sal); gang.pa = true; lage = 'sal'; granssnitt.lage('sal'); granssnitt.vald = null; document.title = 'Ismerna'; satt('salen'); duk.focus({preventScroll: true});
 }
 function fel(id){ lage = 'flyg'; tona.uniforms.uA.value = 0; granssnitt.status(`Världen för ${RIKTNINGAR[id].iBestamd} gick inte att bygga. Ladda om sidan och försök igen.`); setTimeout(() => { granssnitt.status(''); lamna(); gang.pa = true; lage = 'sal'; granssnitt.lage('sal'); }, 4500); }
+// Till tavlan bredvid, med pilarna på mobilen
+function steg(d){
+  if (lage !== 'sal') return; let i = VERK.indexOf(malId || granssnitt.vald); if (i < 0) i = sal.verk.map((v, k) => [Math.abs(Math.atan2(Math.sin(-v.a - gang.gir), Math.cos(-v.a - gang.gir))), k]).sort((a, b) => a[0] - b[0])[0][1] - (d > 0 ? 1 : 0) + (d < 0 ? 1 : 0);
+  const id = VERK[(i + d + VERK.length) % VERK.length]; vand(id); malId = id;
+}
+let malId = null;                                           // dit man är på väg, så att flera snabba tryck räknas
 // Gå fram till en tavla i salen
 // På en smal skärm ställer man sig på andra sidan bänken, så att hela tavlan får plats.
 const utsikt = v => { const t = Math.tan(anpassa(FOV) * Math.PI / 360), behov = Math.max((TB + .7) / 2 / (t * B / H), 2.2 / t), r = R - behov; return Math.min(2.5, r < 1.5 ? -1.55 : r); };
 function vand(id){
   if (lage !== 'sal') return; const v = sal.verk.find(x => x.id === id), r1 = utsikt(v), a1 = r1 < 0 ? v.a + Math.PI : v.a, a0 = Math.atan2(gang.x, -gang.z), r0 = Math.hypot(gang.x, gang.z), d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), g0 = gang.gir, g1 = -v.a, dg = Math.atan2(Math.sin(g1 - g0), Math.cos(g1 - g0)), l0 = gang.lut;
-  gang.stanna(); gang.markera(); malGir = {t: 0, T: lugnt.matches ? .01 : .7 + Math.abs(d) * .45, f(k){ const e = mjuk(0, 1, k), a = a0 + d * e, r = Math.max(1.5, blanda(r0, Math.abs(r1), e)); gang.x = Math.sin(a) * r; gang.z = -Math.cos(a) * r; gang.gir = g0 + dg * e; gang.lut = blanda(l0, .06, e); }};
+  malId = null; gang.stanna(); gang.markera(); malGir = {t: 0, T: lugnt.matches ? .01 : .7 + Math.abs(d) * .45, f(k){ const e = mjuk(0, 1, k), a = a0 + d * e, r = Math.max(1.5, blanda(r0, Math.abs(r1), e)); gang.x = Math.sin(a) * r; gang.z = -Math.cos(a) * r; gang.gir = g0 + dg * e; gang.lut = blanda(l0, .06, e); }};
 }
 
 /* ---------- Pekaren ---------- */
@@ -149,8 +155,8 @@ duk.addEventListener('keydown', e => { if (e.key === 'Enter' && lage === 'sal' &
 addEventListener('keydown', e => { if (e.key !== 'Escape' || $('omruta').open) return; if (granssnitt.punktNoder.some(p => p.w.classList.contains('oppen'))) granssnitt.stangPunkter(); else if (lage === 'varld' && !document.fullscreenElement) salen(); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (lage === 'flyg' || lage === 'start') return; if (RIKTNINGAR[h]) kliv(h); else if (lage === 'varld') salen(); });
 
-const granssnitt = skapaGranssnitt({kliv, salen, vidare, vand, rort(){ granssnitt.tips(''); }});
-{ const a = $('alla'); a.hidden = !/\/lara\//.test(location.pathname); const f = $('helskarm'); f.hidden = !document.fullscreenEnabled; f.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => f.hidden = true); document.addEventListener('fullscreenchange', () => f.textContent = document.fullscreenElement ? 'Avsluta helskärm' : 'Helskärm'); }
+const granssnitt = skapaGranssnitt({steg, kliv, salen, vidare, vand, rort(){ granssnitt.tips(''); }});
+{ const a = $('alla'); a.hidden = !/\/lara\//.test(location.pathname); const f = $('helskarm'); f.hidden = !document.fullscreenEnabled; f.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => f.hidden = true); document.addEventListener('fullscreenchange', () => f.lastElementChild.textContent = document.fullscreenElement ? 'Avsluta helskärm' : 'Helskärm'); }
 duk.addEventListener('webglcontextlost', e => { e.preventDefault(); const s = $('status'); s.textContent = 'Datorns grafik startade om och bilden försvann.'; const k = document.createElement('button'); k.textContent = 'Ladda om'; k.onclick = () => location.reload(); s.append(k); s.classList.add('syns'); });
 
 /* ---------- En bild i taget ---------- */
@@ -171,7 +177,7 @@ function rita(dt){
   tid += dt; if (toning){ toning.t += dt; const k = Math.min(1, toning.t / toning.T); tona.uniforms.uA.value = blanda(toning.fran, toning.till, k); if (k >= 1){ const r = toning.klar; toning = null; r(); } }
   if (flykt){ flykt.t += dt; const k = Math.min(1, flykt.t / flykt.T); flykt.steg(k); kam.updateProjectionMatrix(); if (k >= 1){ const r = flykt.klar; flykt = null; r(); } }
   const plats = varld || sal; if (!plats) return;
-  if (malGir && lage === 'sal'){ malGir.t += dt; const k = Math.min(1, malGir.t / malGir.T); malGir.f(k); if (k >= 1 || gang.pekare.size) malGir = null; }
+  if (malGir && lage === 'sal'){ malGir.t += dt; const k = Math.min(1, malGir.t / malGir.T); malGir.f(k); if (k >= 1 || gang.pekare.size) malGir = malId = null; }
   if (lage === 'sal' || lage === 'varld'){
     gang.uppdatera(dt, plats); let f = anpassa(varld ? varld.start.fov : FOV);
     if (varld && tackFov){ tackFov.t += dt; const k = Math.min(1, tackFov.t / 1.7); f = blanda(tackFov.fran, f, mjuk(0, 1, k)); if (k >= 1) tackFov = null; }
@@ -204,7 +210,7 @@ function ram(nu){
   await Promise.race([sal.klar, vanta(2500)]); const h = location.hash.slice(1);
   requestAnimationFrame(ram); granssnitt.status(''); lage = 'sal'; granssnitt.lage('sal');
   if (RIKTNINGAR[h]) return byt(h);
-  setTimeout(() => { if (!gang.rort && lage === 'sal') granssnitt.tips(pek ? 'Dra med fingret för att se dig om. Tryck på golvet för att gå.' : 'Dra för att se dig om. Klicka på golvet för att gå.'); }, 1200);
+  setTimeout(() => { if (!gang.rort && lage === 'sal') granssnitt.tips(pek ? 'Dra med fingret för att se dig om. Tryck på en tavla för att kliva in.' : 'Dra för att se dig om. Klicka på golvet för att gå.'); if (pek) setTimeout(() => granssnitt.tips(''), 6000); }, 1200);
   setTimeout(() => VERK.forEach(id => import(`./varldar/${id}.js`)), 2500);   // hämta världarnas kod i lugn och ro
 })();
 
