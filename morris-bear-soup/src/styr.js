@@ -4,7 +4,7 @@ export class Styr {
   constructor({ pad, tryck, vakna }) {
     this.t = {}; this.p = {}; this.gp = {}; this.pek = false; this.riktTid = 0; this.tryck = tryck; this.vakna = vakna; this.pad = pad; this.fingrar = new Map();
     addEventListener('keydown', e => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return; const n = T[e.code]; if (e.target.closest && e.target.closest('a,button') && (n === 'ok' || n === 'hopp')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.target.tagName === 'INPUT') { if (e.code === 'Escape') e.target.blur(); else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { e.preventDefault(); tryck(T[e.code], 'tangent'); } return; } const n = T[e.code]; if (e.target.closest && e.target.closest('a,button') && (n === 'ok' || n === 'hopp')) return;
       if (n) { e.preventDefault(); this.vakna(); if (this.pek) this.satPek(false); if (!e.repeat) { this.t[e.code] = n; tryck(n, 'tangent'); } } else if (e.code === 'KeyM') tryck('ljud'); else if (e.code === 'KeyF') tryck('helskarm');
     });
     addEventListener('keyup', e => { delete this.t[e.code]; }); addEventListener('blur', () => { this.t = {}; this.slapp(); });

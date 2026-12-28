@@ -79,7 +79,7 @@ export function ritaFinal(g, f, S) { // kalaset
   [[22, 'igel1'], [46, 'klump1'], [70, 'ekorre1'], [96, 'sugga1'], [120, 'lammel1'], [262, 'krafta1'], [292, 'klump2'], [352, 'igel2'], [376, 'ekorre2']].forEach(([x, n], i) => { const c = SP[n][x < 200 ? 'h' : 'v'], h = Math.round(Math.abs(Math.sin(f * .09 + i * 1.3)) * 5); g.drawImage(c, x - 8, 192 - c.height - h + (n.startsWith('sugga') || n.startsWith('igel') ? 3 : 0)); g.fillStyle = PAL.k; g.fillRect(x - 6, 189, 11, 4); g.fillStyle = '#7a3f9e'; g.fillRect(x - 5, 189, 9, 1); g.fillStyle = PAL.w; g.fillRect(x - 5, 190, 9, 2); });
   ritaBoss(g, { t: 'greve', w: 40, h: 40, n2: 2, tid: f, rikt: -1, skydd: 0, lage: '', mark: true, vy: 0, tt: 99 }, 306, 152, null, f); if (f > 150 && f < 420) bubbla(g, f < 280 ? 'Hrmpf ... jag smakar väl lite då.' : 'Inte så dumt! Finns det mer?', 316, 128, 150);
   if (f < 420) textrad(g, f < 150 ? 'Stora Grytan är hemma igen, och hela skogen är bjuden.' : f < 280 ? 'Till och med Greve Gröt fick en skål.' : 'Så blev det soppa på onsdagar och gröt på torsdagar.', f < 150 ? f - 10 : f < 280 ? f - 155 : f - 285);
-  else { const u = Math.min(1, (f - 420) / 40); g.fillStyle = `rgba(26,18,32,${.62 * u})`; g.fillRect(0, 0, VB, VH); if (f > 450) { text(g, 'Tack för maten!', 200, 40, '#fff0a0', { lage: 'm', sk: 2 }); text(g, 'Poäng ' + S.poang, 200, 74, '#fff6dc', { lage: 'm' }); if (S.nytt) text(g, 'Nytt rekord!', 200, 88, (f >> 4) & 1 ? '#f9cb3c' : '#fff0a0', { lage: 'm' }); if (f > 520) { text(g, 'Ny rätt på menyn: extra stark soppa', 200, 112, '#f07a68', { lage: 'm' }); text(g, 'Snabbare fiender, fler korkar. Vågar du?', 200, 126, '#fff6dc', { lage: 'm' }); } if (f > 600 && (f >> 5) & 1) text(g, 'Tryck för att gå till menyn', 200, 206, '#f9cb3c', { lage: 'm' }); } }
+  else { const u = Math.min(1, (f - 420) / 40); g.fillStyle = `rgba(26,18,32,${.62 * u})`; g.fillRect(0, 0, VB, VH); if (f > 450) { text(g, 'Tack för maten!', 200, 40, '#fff0a0', { lage: 'm', sk: 2 }); text(g, 'Poäng ' + S.poang, 200, 74, '#fff6dc', { lage: 'm' }); if (S.nytt) text(g, 'Nytt rekord!', 200, 88, (f >> 4) & 1 ? '#f9cb3c' : '#fff0a0', { lage: 'm' }); if (f > 520) { text(g, 'Ny rätt på menyn: extra stark soppa', 200, 112, '#f07a68', { lage: 'm' }); text(g, 'Snabbare fiender, fler korkar. Vågar du?', 200, 126, '#fff6dc', { lage: 'm' }); } if (f > 600 && (f >> 5) & 1) text(g, 'Tryck för att gå vidare', 200, 206, '#f9cb3c', { lage: 'm' }); } }
 }
 /* ---------- kortet som ber om ett svep uppåt på iPhone ---------- */
 let minibild = null;
@@ -102,11 +102,13 @@ export function ritaSvep(g, f) {
   text(g, 'Tips: lägg spelet på hemskärmen,', VB / 2, 185, '#b9a9bd', { lage: 'm' }); text(g, 'så slipper du dem helt.', VB / 2, 198, '#b9a9bd', { lage: 'm' });
 }
 
-/* ---------- så spelar du ---------- */
+/* ---------- bakom topplistan, och så spelar du ---------- */
+export function ritaToppkort(g, f, rubrik) { g.fillStyle = '#1a1220'; g.fillRect(0, 0, VB, VH); ram(g, VARLDAR[1], f); text(g, rubrik, VB / 2, 40, '#fff0a0', { lage: 'm', sk: 2 }); storGryta(g, VB / 2 + 18, 182, f); anga(g, VB / 2 + 18, 136, f); slev(g, VB / 2 + 6 + Math.sin(f * .07) * 6, 112, Math.sin(f * .07) * .22); morris(g, VB / 2 - 12, 183, 'kast', false); }
 export function ritaHjalp(g, f, pek) {
   g.fillStyle = '#1a1220'; g.fillRect(0, 0, VB, VH); ram(g, VARLDAR[1], f); text(g, 'Så spelar du', 200, 22, '#fff0a0', { lage: 'm', sk: 2 });
   const k = pek ? [['Vänster tumme', 'gå, håll kvar för att springa'], ['Hopp', 'håll längre för högre hopp'], ['Bulle', 'kasta köttbullar när du har sleven'], ['Pil ner', 'ducka och kryp ner i rör']] : [['Piltangenter', 'gå, pil ner för att ducka och åka rör'], ['Z eller mellanslag', 'hoppa, håll inne för högre hopp'], ['X eller skift', 'spring och kasta köttbullar'], ['P paus   M ljud', 'handkontroll funkar också']];
   k.forEach(([a, b], i) => { text(g, a, 154, 48 + i * 13, '#f9cb3c', { lage: 'h' }); text(g, b, 164, 48 + i * 13, PAL.w); });
   [['honung', 'Honung', 'Morris blir stor'], ['slev', 'Slev', 'kasta köttbullar'], ['stjarna1', 'Stjärnanis', 'inget biter på dig'], ['liv', 'Pepparkaka', 'ett extra liv'], ['bar1', 'Bär', '100 ger ett liv'], ['knacke', 'Knäckebröd', 'går sönder om du är stor']].forEach(([s, a, b], i) => { const x = i % 2 ? 214 : 40, y = 110 + Math.floor(i / 2) * 25; g.drawImage(SP[s], x + 8 - SP[s].width / 2, y + 7 - SP[s].height / 2); text(g, a, x + 24, y, '#fff0a0'); text(g, b, x + 24, y + 11, PAL.w); });
-  if ((f >> 5) & 1) text(g, pek ? 'Tryck för att gå tillbaka' : 'Enter för att gå tillbaka', 200, 194, '#f9cb3c', { lage: 'm' });
+  text(g, 'Lägerelden sparar din plats och dina poäng.', 200, 186, '#ffd9a0', { lage: 'm' });
+  if ((f >> 5) & 1) text(g, pek ? 'Tryck för att gå tillbaka' : 'Enter för att gå tillbaka', 200, 203, '#f9cb3c', { lage: 'm' });
 }

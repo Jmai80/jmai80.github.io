@@ -539,7 +539,7 @@ export function steg(W, inp) {
   // lägereld, klocka, arena
   if (p.lage === 'spel') {
     for (const k of R.d.eldar) if (Math.abs(p.x + p.w / 2 - k.x * RUTA - 8) < 12 && Math.abs(p.y + p.h - k.y * RUTA) < 48 && !(W.kontroll && W.kontroll.nr >= k.nr)) {
-      W.kontroll = { rum: W.ri, x: k.x * RUTA, y: k.y * RUTA, nr: k.nr }; ev(W, 'kontroll', k.x * RUTA, k.y * RUTA - 16); poang(W, 500, k.x * RUTA, k.y * RUTA - 24);
+      W.kontroll = { rum: W.ri, x: k.x * RUTA, y: k.y * RUTA, nr: k.nr, poang: W.poang + 500 }; ev(W, 'kontroll', k.x * RUTA, k.y * RUTA - 16); poang(W, 500, k.x * RUTA, k.y * RUTA - 24);
     }
     const k = R.d.klocka;
     if (k && p.x + p.w / 2 >= k.x * RUTA + 6 && p.y + p.h <= k.y * RUTA + 4) {

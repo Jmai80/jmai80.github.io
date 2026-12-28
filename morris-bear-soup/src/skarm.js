@@ -23,7 +23,7 @@ export class Skarm {
     addEventListener('touchstart', e => { this.nere = true; y0 = e.touches[0].clientY; }, { passive: true, capture: true });
     for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { this.nere = e.touches.length > 0; strax(260); }, { passive: true, capture: true });
     // Svep uppåt gömmer menyerna, svep nedåt tar fram dem igen. Därför släpps bara uppåt fram, och under spelet inget alls.
-    addEventListener('touchmove', e => { if (!this.pa || !e.cancelable) return; const upp = e.touches.length === 1 && e.touches[0].clientY - y0 <= 2; if (!upp || !(this.synligt || this.fri())) e.preventDefault(); }, { passive: false });
+    addEventListener('touchmove', e => { const l = e.target.closest && e.target.closest('#toppLista'); if (!this.pa || !e.cancelable || (l && l.scrollHeight > l.clientHeight + 2)) return; const upp = e.touches.length === 1 && e.touches[0].clientY - y0 <= 2; if (!upp || !(this.synligt || this.fri())) e.preventDefault(); }, { passive: false });
     addEventListener('scroll', () => { andrad(); strax(180); }, { passive: true });
     if (window.visualViewport) for (const n of ['resize', 'scroll']) visualViewport.addEventListener(n, andrad);
     for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (arHel()) this.var = true; else if (this.var) this.lamnat = true; andrad(); });

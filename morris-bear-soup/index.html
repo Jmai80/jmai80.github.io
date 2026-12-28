@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" type="image/png" href="ikon-192.png">
-<link rel="stylesheet" href="style.css?3">
+<link rel="stylesheet" href="style.css?4">
 <script src="https://jmai80.github.io/hem.js" data-spel="Morris Bear Soup" data-knapp="nej" defer></script>
 </head>
 <body data-scen="titel">
@@ -26,7 +26,17 @@
 </div>
 <nav id="meny" aria-label="Meny"></nav>
 <div id="svep" hidden><canvas id="svepbild" width="400" height="224" role="img" aria-label="Svep uppåt så försvinner webbläsarens menyer och spelet får hela skärmen."></canvas><button id="svepnej">Spela ändå</button></div>
+<section id="topp" aria-labelledby="toppRubrik" hidden>
+  <div id="toppInfo">
+    <h2 id="toppRubrik">Topplista</h2>
+    <p id="toppText"></p>
+    <form id="toppForm"><input id="toppNamn" maxlength="16" placeholder="Ditt namn" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ditt namn"><button id="toppSpara">Spara</button></form>
+    <p id="toppStatus" role="status"></p>
+    <div id="toppKnappar"></div>
+  </div>
+  <ol id="toppLista"></ol>
+</section>
 <p id="sag" role="status"></p>
-<script src="spel.js?3"></script>
+<script src="spel.js?4"></script>
 </body>
 </html>

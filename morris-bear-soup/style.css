@@ -1,14 +1,15 @@
+@font-face{font-family:Morris;src:url(morris.woff2) format('woff2');font-display:block}
 :root{--hel:100vh;--topp:max(58px,calc(env(safe-area-inset-top) + 52px),calc((var(--hel) - 290px - 56vw) * .4));--natt:#1a1220;--kant:#4a3440;--gul:#f9cb3c;--gradde:#fff6dc;color-scheme:dark}
 @supports (height:1dvh){:root{--hel:100dvh}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--natt);color:var(--gradde);font:700 15px/1.3 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--natt);color:var(--gradde);font:400 20px/1.2 Morris,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 main{position:fixed;inset:0 0 auto;height:var(--hel);display:grid;place-items:center}
 #duk{display:block;background:var(--natt)}
 #laddar{position:absolute}
 #sag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 a,button{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--gul);outline-offset:2px}
-#uppe{position:fixed;z-index:3;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .2s}
+#uppe{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .2s}
 #uppe a,#uppe button{min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:rgba(26,18,32,.82);border:1px solid var(--kant)}
 #uppe a:hover,#uppe button:hover{border-color:var(--gul)}
 body:not([data-scen=titel]):not([data-scen=paus]):not([data-scen=slut]) #uppe{opacity:0;pointer-events:none;visibility:hidden}
@@ -25,18 +26,18 @@ body:not([data-scen=titel]):not([data-scen=paus]):not([data-scen=slut]) #uppe{op
 .kors [data-k=v]{grid-area:1/1;border-radius:22px 12px 12px 12px}.kors [data-k=h]{grid-area:1/2;border-radius:12px 22px 12px 12px}.kors [data-k=ner]{grid-area:2/1/3/3;border-radius:12px 12px 22px 22px}.kors [data-k=ner] svg{width:26px}
 .knappar{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:178px;height:150px}
 .knappar i{position:absolute;border-radius:50%}
-.knappar [data-k=hopp]{width:100px;height:100px;right:0;bottom:34px;font-size:18px}
-.knappar [data-k=spring]{width:74px;height:74px;left:0;bottom:0;font-size:15px}
+.knappar [data-k=hopp]{width:100px;height:100px;right:0;bottom:34px}
+.knappar [data-k=spring]{width:74px;height:74px;left:0;bottom:0}
 /* mobil på höjden: spelet överst och knapparna under */
 .pek.hojd main{align-items:start;padding-top:var(--topp)}
 #meny{display:none}
-.pek.hojd:not([data-scen=spel]) #meny{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;z-index:3;left:20px;right:20px;top:calc(var(--topp) + 56vw + 18px)}
+.pek.hojd:not([data-scen=spel]) #meny{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;z-index:3;left:20px;right:20px;top:calc(var(--topp) + 56vw + 18px);max-height:calc(var(--hel) - var(--topp) - 56vw - 26px);overflow-y:auto;touch-action:pan-y}
 #meny>div{display:flex;gap:8px;width:min(100%,320px)}
-#meny button{flex:1;min-height:46px;border-radius:14px;background:#2f2238;border:2px solid var(--kant);font-size:17px}
+#meny button{flex:1;min-height:46px;border-radius:14px;background:#2f2238;border:2px solid var(--kant)}
 #meny button.vald{border-color:var(--gul);color:#fff0a0}
-#meny button.pil{flex:0 0 54px;font-size:22px}
-#meny p{color:#b9a9bd;font-size:14px;font-weight:600;margin-top:6px}
-.nyss #uppe,.nyss #meny{pointer-events:none}
+#meny button.pil{flex:0 0 54px;font-size:30px;line-height:1}
+#meny p{color:#cbbdd0;margin-top:6px;text-align:center}
+.nyss #uppe,.nyss #meny,.nyss #topp{pointer-events:none}
 .pek.hojd .kors{grid-template-columns:86px 86px;grid-template-rows:86px 58px;bottom:max(26px,env(safe-area-inset-bottom))}
 .pek.hojd .knappar{width:184px;bottom:max(34px,env(safe-area-inset-bottom))}
 /* iPhone på tvären: sidan går att rulla så att webbläsarens menyer kan åka undan. Spelet ligger fast, och under spelet rör sig ingenting. */
@@ -46,7 +47,55 @@ body:not([data-scen=titel]):not([data-scen=paus]):not([data-scen=slut]) #uppe{op
 .svep #paus{top:18px}
 .svep .kors,.svep .knappar{bottom:max(20px,env(safe-area-inset-bottom))}
 #svep{position:absolute;z-index:9;left:0;right:0;top:0;height:var(--hel);display:grid;place-items:center;background:var(--natt)}
-[hidden]{display:none!important}
 #svep.ut{transform:translateY(-40%);opacity:0;transition:transform .22s ease-in,opacity .22s;pointer-events:none}
 #svepbild{display:block}
 #svepnej{position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;min-height:44px;padding:0 16px;border-radius:10px;background:#2f2238;border:1px solid var(--kant)}
+
+/* topplistan */
+[hidden]{display:none!important}
+[data-scen=topp] #meny{display:none!important}
+#topp{position:fixed;z-index:5;left:50%;top:calc(var(--hel) / 2);transform:translate(-50%,-50%);width:min(94vw,600px);max-height:min(calc(var(--hel) * .94),calc(var(--hel) - 16px));padding:18px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:var(--natt);border:solid var(--gul);border-width:2px 0}
+#toppInfo{display:contents}
+#topp h2{font-size:40px;line-height:1.1;font-weight:400;color:#fff0a0}
+#topp p{text-wrap:balance}
+#toppText span{display:inline-block}
+#topp p:empty{display:none}
+#toppStatus{color:#f7a89c}
+#toppForm{display:flex;gap:10px;width:min(100%,400px)}
+#toppNamn{flex:1;min-width:0;font:inherit;color:#1a1220;background:var(--gradde);border:0;border-radius:10px;padding:10px 14px;min-height:46px;user-select:text;-webkit-user-select:text;touch-action:auto;outline:none}
+#toppNamn:focus{box-shadow:0 0 0 3px var(--gul)}
+#toppNamn::placeholder{color:#6f5f74;opacity:1}
+#topp button{min-height:46px;padding:8px 18px;border-radius:10px;background:#3a2a45;border:2px solid var(--kant)}
+#topp button:hover{border-color:var(--gul)}
+#topp #toppSpara{background:var(--gul);border-color:var(--gul);color:#1a1220}
+#topp button:disabled{opacity:.55;cursor:default}
+#toppKnappar{order:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#toppLista{order:1;flex:0 1 auto;min-height:0;list-style:none;width:100%;text-align:left;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--kant) transparent}
+#toppLista li{display:grid;grid-template-columns:36px minmax(0,1fr) auto 96px;gap:12px;align-items:baseline;padding:3px 10px;border-radius:6px}
+#toppLista li:nth-child(odd){background:#251a2d}
+#toppLista .nr,#toppLista .p{text-align:right;white-space:nowrap}
+#toppLista .p{color:#fff0a0}
+#toppLista .langt{color:#cbbdd0;white-space:nowrap}
+#toppLista .vem{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toppLista .du{background:#6b3f1c!important}
+#toppLista .stark .langt{color:#f79a90}
+#toppLista .tom,#toppLista .glapp{display:block;text-align:center;background:none!important}
+/* telefon på höjden: under bilden, där knapparna annars sitter */
+.pek.hojd #topp{top:calc(var(--topp) + 56vw + 8px);height:calc(var(--hel) - var(--topp) - 56vw - 8px - max(8px,env(safe-area-inset-bottom)));transform:translateX(-50%);max-height:none;width:calc(100vw - 16px);padding:10px 8px 4px;border:0}
+.pek.hojd #topp h2{display:none}
+.pek.hojd #toppKnappar{gap:6px}
+.pek.hojd #toppKnappar button{padding-inline:9px}
+.pek.hojd #toppLista{flex:1 1 0}
+.pek.hojd #toppLista li{grid-template-columns:30px minmax(0,1fr) auto 78px;gap:8px;padding:4px 6px}
+.pek.hojd #toppLista .till{display:none}
+@media (max-width:359px){#toppLista .ord{display:none}}
+/* liggande telefon: listan bredvid */
+@media (max-height:470px) and (min-width:560px){
+#topp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:center;width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px,860px);height:calc(var(--hel) - 12px);max-height:none;padding:10px 12px}
+#toppInfo{display:flex;flex-direction:column;align-items:center;gap:10px}
+#topp h2{font-size:30px}
+#toppLista{max-height:calc(var(--hel) - 36px)}
+#toppLista li{gap:8px;padding:2px 8px;grid-template-columns:30px minmax(0,1fr) auto 84px}
+#toppLista .till{display:none}
+#topp button,#toppNamn{min-height:42px;padding-block:6px}
+}
