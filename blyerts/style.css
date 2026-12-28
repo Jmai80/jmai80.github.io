@@ -15,6 +15,7 @@ a{color:inherit}
 #meny{position:fixed;inset:0;overflow-y:auto;padding:calc(282px + env(safe-area-inset-top)) 18px 40px;-webkit-overflow-scrolling:touch}
 #meny>*{max-width:620px;margin-inline:auto}
 #ingress{font-size:23px;text-align:center;max-width:24em;margin-bottom:22px;text-wrap:balance}
+#vem{text-align:center;margin-bottom:20px}#vem button{padding:6px 16px}#vem b{font-weight:400}
 #blad{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}
 #blad button{width:100%;aspect-ratio:210/235;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:4px 14px 5px 11px/12px 4px 14px 5px;line-height:1.05}
 #blad li:nth-child(3n+1) button{rotate:-1.4deg}#blad li:nth-child(3n) button{rotate:1.2deg}

@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="../ikoner/favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="https://jmai80.github.io/hem.js" data-spel="Glimmerskolan" defer></script>
+<script src="../vem.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -157,7 +158,7 @@ h1,h2,p{margin:0}
 .world .disc{padding:14%;aspect-ratio:1;display:grid;align-items:center}.world button{width:min(100%,25vh)}@media(max-aspect-ratio:1/1){.world button{width:min(100%,17vh);font-size:18px}}.world button{white-space:nowrap;display:grid;justify-items:center}.world .disc{width:100%}.world button:disabled{opacity:1;cursor:default}.world .disc svg{width:100%}.world .lock .disc{filter:grayscale(.7);opacity:.6}
 .who>div{position:relative;width:min(100%,30vh)}.who>div>button:first-child{width:100%}.who .pen{position:absolute;right:0;top:0;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #e3a3dc}.who .pen svg{width:28px}
 .form{position:absolute;inset:88px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}.form input{font:800 34px "Baloo 2",sans-serif;color:var(--ink);text-align:center;width:min(84vw,380px);height:72px;border:0;border-radius:36px;background:#fff;user-select:text;-webkit-user-select:text}.form .lv{display:flex;gap:10px}.form .lv button{width:min(28vw,130px);background:#fff;border-radius:24px;padding:12px 4px;font-weight:800;font-size:19px;border:5px solid #fff}.form .lv [aria-pressed=true]{border-color:var(--het);background:#ffe3f2}.form .lv div{display:flex;justify-content:center;height:30px}.form .lv svg{width:28px}.form .del{min-height:44px;padding:0 20px;text-decoration:underline;font-weight:700}
-.foot{position:fixed;left:0;right:0;bottom:12px;display:grid;place-items:center;pointer-events:none}.foot .big{pointer-events:auto;min-height:54px;font-size:20px}
+.foot{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;pointer-events:none}.foot .big{pointer-events:auto;min-height:54px;font-size:20px}
 .hasfoot{bottom:76px!important}
 /* värld 7-16 */
 #tips{left:12px;top:84px}
@@ -527,16 +528,32 @@ function speak(t){t=fill(t);if(!snd()||!voice)return;try{hush();const u=new Spee
 function say(t){$('#cap').textContent=fill(t);$('#cap').hidden=false;speak(t)}
 
 /* ---------- Tillstånd ---------- */
+/* Den som valt sitt namn i listan (vem.js) är GP, och då sparas allt även på nätet. Annars gäller spelarna i G på den här enheten. */
+let GP=null;
 const fresh=()=>({u:null,name:'',coat:0,mane:0,wear:{},have:2,done:[],lvl:{},w:0});
 let S=fresh(),G={p:[],ljud:true},cur='p1',halsat=false;
-const cp=()=>G.p.find(p=>p.id===cur)||G.p[0]||{name:'',svar:1},ez=()=>cp().svar===0;
+const cp=()=>GP||G.p.find(p=>p.id===cur)||G.p[0]||{name:'',svar:1},ez=()=>cp().svar===0;
 const KEY='glimmerskolan1';
 const kf=id=>KEY+'-'+id,mem={};
-const save=()=>{mem[cur]=JSON.stringify(S);try{localStorage.setItem(kf(cur),mem[cur])}catch(e){}};
+const save=()=>{if(GP){S.t=Date.now();vem.spara(S);return}mem[cur]=JSON.stringify(S);try{localStorage.setItem(kf(cur),mem[cur])}catch(e){}};
 const saveG=()=>{try{localStorage.setItem('glimmerskolan-spelare',JSON.stringify(G))}catch(e){}};
 const peek=id=>{let r=mem[id];try{r=localStorage.getItem(kf(id))||r}catch(e){}try{return Object.assign(fresh(),JSON.parse(r||'{}'))}catch(e){return fresh()}};
-const load=id=>{cur=id;S=peek(id);migrate()};
+const load=id=>{GP=null;cur=id;S=peek(id);migrate()};
 const migrate=()=>{if(!S.d){S.d=[S.done||[],[],[]];S.k=[!!S.klar||S.have>=7,false,false];S.w=0}while(S.d.length<WN.length){S.d.push([]);S.k.push(false)}if(!S.v16){S.v16=1;if(S.k[5]&&!S.k[6]&&!S.d[6].length)oppna(7)}delete S.done;delete S.klar};
+/* Två sparningar blir en: allt avklarat finns kvar, och utseendet tas från den senaste. varv räknas upp när man börjar om efter sista världen. */
+const slaIhop=(a,b)=>{const ny=(b.t||0)>=(a.t||0)?b:a,ga=ny===b?a:b,u={...fresh(),...ny};if(!a.d||!b.d)return a.d?a:b.d?b:ny;
+ const n=Math.max(a.d.length,b.d.length),va=a.varv||0,vb=b.varv||0;u.varv=Math.max(va,vb);u.have=Math.max(a.have||0,b.have||0);u.k=[];u.d=[];
+ for(let i=0;i<n;i++){u.k.push(!!(a.k[i]||b.k[i]));const p=va>=vb?a.d[i]||[]:[],q=vb>=va?b.d[i]||[]:[];u.d.push([...new Set([...p,...q])])}
+ u.lvl={...ga.lvl};for(const k in ny.lvl)u.lvl[k]=Math.max(u.lvl[k]||0,ny.lvl[k]);if(u.u===null&&ga.u!==null)for(const k of['u','name','coat','mane','wear'])u[k]=ga[k];if(u.svar===undefined&&ga.svar!==undefined)u.svar=ga.svar;
+ const ny1=ny.k.lastIndexOf(true),alla=u.k.lastIndexOf(true);if(alla>ny1)u.w=Math.min(n-1,alla+1);delete u.done;return u};
+const vem=window.VemSpelar?.({spel:'glimmerskolan',sammanfoga:slaIhop,
+ beskriv:d=>{if(!d.d||d.u===null)return'';let n=0;d.k.forEach((k,i)=>{if(k)n=Math.min(d.k.length-1,i+1)});return d.k.every(Boolean)?'Alla världar klara':`Värld ${n+1}, ${d.d[n].length}\u00a0av\u00a05`},
+ lokala:()=>G.p.map(p=>{const o=GP,c=cur,s=S;load(p.id);const d=S.u===null?null:{...S,svar:p.svar};S=s;cur=c;GP=o;return{id:p.id,namn:p.name,data:d}}),
+ andrad:d=>{S=d;migrate();if(GP&&S.svar!==undefined)GP.svar=S.svar;if(scene==='karta'||scene==='resa')go(scene)},
+ tema:{bg:'linear-gradient(#c79bf2,#ffd9ee)',ink:'#5a1f6e',acc:'#d42a80',kort:'#fff3fb',kant:'#a678e8',font:'"Baloo 2","Comic Sans MS",system-ui,sans-serif'}});
+const valjSpelare=async()=>{hush();clear();const p=await vem.valj();
+ if(!p){load(G.p.some(x=>x.id===cur)?cur:G.p[0]?.id||'p1');go(G.p.length?'vem':'spelare');return}
+ GP={id:p.id,name:p.namn,svar:1};S=Object.assign(fresh(),p.data||{});migrate();halsat=false;if(S.svar===undefined){edit=null;go('spelare');return}GP.svar=S.svar;fanfar();go(S.u===null?'valj':'karta')};
 /* Öppnar världarna till och med nummer n och ställer spelaren i den sista. */
 const oppna=n=>{S.have=Math.max(S.have,Math.min(ACC.length,2+5*(n-1)));for(let i=0;i<n-1;i++){S.k[i]=true;S.d[i]=[0,1,2,3,4]}S.w=n-1},antalOppna=()=>{let n=1;S.k.forEach((k,i)=>{if(k)n=Math.max(n,Math.min(WN.length,i+2))});return n};
 const OLD=/^(labyrint|monster|par|finnfel|torn|pussel|dans|magi|tarta)$/,L=id=>ez()?0:(S.lvl[id]||0)+(cp().svar===2?2:0)+(S.w>5&&OLD.test(id)?2:0),shake=e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')},nej=e=>{tone(170,.3,0,'sine');if(e)shake(e)},setbar=f=>$('.bar i').style.width=f*100+'%',BAR='<div class="bar"><i></i></div>',arr=n=>Array.from({length:n},(_,i)=>i),any=a=>a[Math.floor(Math.random()*a.length)];
@@ -571,32 +588,32 @@ let edit=null;
 const SC={
 start(){
  stage.innerHTML=sky('#c79bf2','#ffd0e8')+rainbow(5)+`<div class="title"><div class="hero float">${S.u===null?uni(UNIS[0],{huvud:'krans'}):my()}</div><h1>Glimmerskolan</h1><p>Skolan för magiska enhörningar</p><button class="big">Spela</button></div>`;
- $('.big').onclick=()=>{fanfar();go(G.p.length?'vem':'spelare')}},
+ $('.big').onclick=()=>{fanfar();if(vem)return valjSpelare();go(G.p.length?'vem':'spelare')}},
 
 vem(){
- stage.innerHTML=sky('#c79bf2','#ffd9ee')+`<div class="pick who">${G.p.map((p,i)=>{const s=peek(p.id),u=UNIS[s.u===null?(i*2+2)%6:s.u];return `<div><button data-id="${p.id}"><span class="disc" style="background:${u.bg}">${s.u===null?uni(u):uni({coat:s.coat,mane:s.mane},s.wear)}</span>${esc(p.name)}</button><button class="pen" data-e="${p.id}" aria-label="Ändra ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M4 28l2-9L21 4l7 7L13 26Z" fill="#8f5fd6"/><path d="M4 28l2-9 7 7Z" fill="#e0368c"/></svg></button></div>`}).join('')}${G.p.length<6?`<div><button data-ny="1"><span class="disc" style="background:#ffffffb0;padding:24%"><svg viewBox="0 0 100 100"><path d="M50 12V88M12 50H88" stroke="#e0368c" stroke-width="20" stroke-linecap="round"/></svg></span>Ny spelare</button></div>`:''}</div>`;
+ stage.innerHTML=sky('#c79bf2','#ffd9ee')+`<div class="pick who${vem?' hasfoot':''}">${G.p.map((p,i)=>{const s=peek(p.id),u=UNIS[s.u===null?(i*2+2)%6:s.u];return `<div><button data-id="${p.id}"><span class="disc" style="background:${u.bg}">${s.u===null?uni(u):uni({coat:s.coat,mane:s.mane},s.wear)}</span>${esc(p.name)}</button><button class="pen" data-e="${p.id}" aria-label="Ändra ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M4 28l2-9L21 4l7 7L13 26Z" fill="#8f5fd6"/><path d="M4 28l2-9 7 7Z" fill="#e0368c"/></svg></button></div>`}).join('')}${G.p.length<6?`<div><button data-ny="1"><span class="disc" style="background:#ffffffb0;padding:24%"><svg viewBox="0 0 100 100"><path d="M50 12V88M12 50H88" stroke="#e0368c" stroke-width="20" stroke-linecap="round"/></svg></span>Ny spelare</button></div>`:''}</div>${vem?`<div class="foot"><button class="big">Alla spelare</button></div>`:''}`;if(vem)$('.foot .big').onclick=()=>{pling();valjSpelare()};
  say('Vem ska spela?');
  $$('[data-id]').forEach(b=>b.onclick=()=>{load(b.dataset.id);halsat=false;fanfar();go(S.u===null?'valj':'karta')});
  $$('[data-e]').forEach(b=>b.onclick=()=>{edit=b.dataset.e;pling();go('spelare')});
  const n=$('[data-ny]');if(n)n.onclick=()=>{edit=null;pling();go('spelare')}},
 
 spelare(){
- const p=G.p.find(x=>x.id===edit);let sv=p?p.svar:1,sure=false;
+ const p=GP||G.p.find(x=>x.id===edit);let sv=p?p.svar:1,sure=false;
  stage.innerHTML=sky('#c79bf2','#ffd9ee')+`<div class="form"><input id="spelarnamn" maxlength="12" placeholder="Skriv ditt namn" aria-label="Spelarens namn" autocomplete="off" spellcheck="false"><div class="lv">${['Lätt','Lagom','Klurigt'].map((t,i)=>`<button data-i="${i}"><div>${sym('stjarna').repeat(i+1)}</div>${t}</button>`).join('')}</div>${p?'<div class="hopp"><button data-h="-1" aria-label="Färre">−</button><span></span><button data-h="1" aria-label="Fler">+</button></div>':''}<button class="big">Klar</button>${p&&G.p.length>1?'<button class="del">Ta bort spelaren</button>':''}</div>`;
- const inp=$('#spelarnamn');inp.value=p?p.name:'';const draw=()=>$$('.lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===sv));draw();
- say(p?'Ändra namn eller nivå.':'Vad heter du?');
+ const inp=$('#spelarnamn');inp.value=p?p.name:'';if(GP){inp.hidden=true;$('.del')?.remove()}const draw=()=>$$('.lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===sv));draw();
+ say(GP?'Hej {n}! Hur klurigt ska det vara?':p?'Ändra namn eller nivå.':'Vad heter du?');
  $$('.lv button').forEach(b=>b.onclick=()=>{sv=+b.dataset.i;draw();pling()});
- let min=1,upp=1;if(p){load(p.id);min=upp=antalOppna();const rh=()=>$('.hopp span').innerHTML=`Öppen till värld ${upp}<small>${WN[upp-1].n}</small>`;rh();$$('.hopp button').forEach(b=>b.onclick=()=>{upp=Math.max(min,Math.min(WN.length,upp+ +b.dataset.h));rh();pling()})}
+ let min=1,upp=1;if(p){if(!GP)load(p.id);min=upp=antalOppna();const rh=()=>$('.hopp span').innerHTML=`Öppen till värld ${upp}<small>${WN[upp-1].n}</small>`;rh();$$('.hopp button').forEach(b=>b.onclick=()=>{upp=Math.max(min,Math.min(WN.length,upp+ +b.dataset.h));rh();pling()})}
  const ok=()=>{const n=inp.value.trim();if(!n){nej(inp);inp.focus();return}
-  if(p){p.name=n;p.svar=sv;if(upp>min){oppna(upp);save()}}else{const id='s'+Date.now().toString(36);G.p.push({id,name:n,svar:sv});cur=id}saveG();if(p)cur=p.id;fanfar();const hej=`Hej ${n}!`;go('vem');later(()=>say(hej+' Tryck på din bild.'),50)};
+  if(GP){GP.svar=S.svar=sv;if(upp>min)oppna(upp);save();fanfar();go(S.u===null?'valj':'karta');return}if(p){p.name=n;p.svar=sv;if(upp>min){oppna(upp);save()}}else{const id='s'+Date.now().toString(36);G.p.push({id,name:n,svar:sv});cur=id}saveG();if(p)cur=p.id;fanfar();const hej=`Hej ${n}!`;go('vem');later(()=>say(hej+' Tryck på din bild.'),50)};
  $('.form .big').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};
  const d=$('.del');if(d)d.onclick=()=>{if(!sure){sure=true;d.textContent='Säker? Allt som är sparat försvinner. Tryck igen.';return}G.p=G.p.filter(x=>x!==p);delete mem[p.id];try{localStorage.removeItem(kf(p.id))}catch(e){}saveG();load(G.p[0].id);go('vem')}},
 
 resa(){
- stage.innerHTML=sky('#c79bf2','#ffd9ee')+`<div class="pick world hasfoot">${WN.map((o,w)=>{const open=!w||S.k[w-1]||S.k[w];return `<button data-w="${w}" class="${open?'':'lock'}"><span class="disc" style="background:linear-gradient(${o.sky[0]},${o.sky[1]})"><svg viewBox="${PL[w][0][3]}">${PL[w][0][2]}</svg></span>${o.n}<small>${open?S.k[w]&&!S.d[w].length?'Klar!':`${S.d[w].length} av 5`:'Låst'}</small></button>`}).join('')}</div><div class="foot"><button class="big">Byt spelare</button></div>`;
+ stage.innerHTML=sky('#c79bf2','#ffd9ee')+`<div class="pick world hasfoot">${WN.map((o,w)=>{const open=!w||S.k[w-1]||S.k[w];return `<button data-w="${w}" class="${open?'':'lock'}"><span class="disc" style="background:linear-gradient(${o.sky[0]},${o.sky[1]})"><svg viewBox="${PL[w][0][3]}">${PL[w][0][2]}</svg></span>${o.n}<small>${open?S.k[w]&&!S.d[w].length?'Klar!':`${S.d[w].length} av 5`:'Låst'}</small></button>`}).join('')}</div><div class="foot">${GP?'<button class="big niva">Ändra nivå</button>':''}<button class="big byt">Byt spelare</button></div>`;if(GP)$('.niva').onclick=()=>{pling();go('spelare')};
  say('Vart vill du resa, {n}?');$(`.world [data-w="${S.w}"]`).classList.add('har');$('.world').scrollTop=$('.world .har').offsetTop-innerHeight*.3;
  $$('.world button').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock')){nej(b);say('Den världen är låst än. Gör färdigt världen innan först!');return}S.w=+b.dataset.w;save();fanfar();go('karta')});
- $('.foot .big').onclick=()=>{pling();go('vem')}},
+ $('.foot .byt').onclick=()=>{pling();GP?valjSpelare():go('vem')}},
 
 
 valj(){
@@ -988,7 +1005,7 @@ fest(){
  stage.innerHTML=wsky()+goal(w,5)+`<div class="moln float" style="left:50%;top:${w?36:32}%;width:min(${w?'34vw,27vh':'46vw,30vh'})">${o.v(true)}</div>${w===WN.length-1?[cat,dragon,octo,troll].map((f,i)=>`<div class="moln float" style="left:${[13,31,69,87][i]}%;top:${i%3?30:39}%;width:min(17vw,14vh);animation-delay:-${i}s">${f(true)}</div>`).join(''):''}<div class="party">${UNIS.map((u,i)=>`<div><div class="dance" style="animation-delay:-${i*.17}s">${i===S.u?my():uni(u,{huvud:['krans','rosett','krona'][i%3]})}</div></div>`).join('')}</div><div class="center"><button class="big">${o.next}</button></div>`;
  say(o.fest);fanfar();
  const pop=()=>{burst(rnd(.1,.9)*innerWidth,rnd(.15,.7)*innerHeight,any(['hjarta','stjarna','blomma','fjaril']),9);later(pop,650)};pop();
- $('.big').onclick=()=>{if(w<WN.length-1)S.w++;else{S.w=0;S.d=S.d.map(()=>[])}save();go('karta')}}
+ $('.big').onclick=()=>{if(w<WN.length-1)S.w++;else{S.w=0;S.d=S.d.map(()=>[]);S.varv=(S.varv||0)+1}save();go('karta')}}
 };
 
 /* ---------- Spel i värld 7–16 ----------
@@ -1261,7 +1278,7 @@ DEC2.forEach((f,i)=>DECO[6+i]=f);
 /* ---------- Start ---------- */
 const icon=()=>{$('#snd').innerHTML=`<svg viewBox="0 0 32 32"><path d="M4 12h6l8-7v22l-8-7H4Z" fill="#8f5fd6"/>${snd()?'<path d="M22 11q4 5 0 10M25 7q7 9 0 18" fill="none" stroke="#e0368c" stroke-width="3" stroke-linecap="round"/>':'<path d="M22 12l8 8M30 12l-8 8" stroke="#e0368c" stroke-width="3" stroke-linecap="round"/>'}</svg>`};
 $('#snd').onclick=()=>{G.ljud=!snd();saveG();icon();if(snd())pling();else hush()};
-$('#home').onclick=()=>{pling();go(scene==='spelare'?'vem':'karta')};
+$('#home').onclick=()=>{pling();go(scene==='spelare'?GP?S.u===null?'valj':'karta':'vem':'karta')};
 $('#tips').onclick=()=>{const e=tip&&tip();if(!e){nej($('#tips'));return}tone(880,.2);tone(1175,.3,.1);e.classList.remove('tipp');void e.getBoundingClientRect();e.classList.add('tipp');setTimeout(()=>e.classList.remove('tipp'),2600)};
 $('#cap').onclick=()=>speak($('#cap').textContent);
 const start=d=>{

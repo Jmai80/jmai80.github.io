@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d');
 const lugn = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lager = { las(k, d) { try { const v = localStorage.getItem('blyerts_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, skriv(k, v) { try { localStorage.setItem('blyerts_' + k, JSON.stringify(v)); } catch (e) {} } };
-const sparat = lager.las('stjarnor', {}); let tyst = lager.las('tyst', false);
+let sparat = lager.las('stjarnor', {}); let tyst = lager.las('tyst', false);
 let lage = 'meny', nr = 0, V = null, aktiv = null, fort = false, T = 0, S = 1, ox = 0, oy = 0, D = 1, W = 0, H = 0, fasta = [], smul = [], vantar = 0, pekare = [420, 300], fjaderT = 0, klarT = 0;
 const forbrukat = () => V.linjer.reduce((s, l) => s + l.langd, 0) / CM, komma = v => v.toFixed(1).replace('.', ',');
 
@@ -67,17 +67,28 @@ function penna_() { const b = BANOR[nr], k = Math.max(0, b.cm - forbrukat()); $(
 /* ---------- skärmar ---------- */
 let rt; function rott(t) { const e = $('rott'); e.textContent = t; e.classList.remove('pa'); void e.offsetWidth; e.classList.add('pa'); }
 const antal = s => s ? s.filter(Boolean).length : 0;
+/* Vem spelar? Den som har ett namn i listan får med sig stjärnorna mellan enheter. Utan namn sparas de bara här. */
+let spelare = null; const allaStj = d => Object.values(d).reduce((s, v) => s + antal(v), 0);
+const vem = window.VemSpelar?.({
+  spel: 'blyerts', beskriv: d => `${allaStj(d)} av ${BANOR.length * 3} ★`,
+  sammanfoga: (a, b) => { const ut = { ...a }; for (const i in b) ut[i] = [0, 1, 2].map(j => !!(a[i]?.[j] || b[i][j])); return ut; },
+  lokala: () => { const d = lager.las('stjarnor', {}); return allaStj(d) ? [{ id: 'har', data: d }] : []; },
+  andrad: d => { sparat = d; if (lage === 'meny') meny(); },
+  tema: { bg: '#fff', ink: '#2d2d33', acc: '#c92f28', kort: '#fff', kant: '#2d2d33', font: "'Patrick Hand','Segoe Print',cursive", rund: '255px 18px 225px 18px/18px 225px 18px 255px' },
+});
+async function valjSpelare() { const s = await vem.valj(); spelare = s; sparat = s ? s.data || {} : lager.las('stjarnor', {}); meny(); }
 function meny() {
   lage = 'meny'; V = null; finger = aktiv = null; $('meny').hidden = false; $('spel').hidden = $('klart').hidden = true; const upp = BANOR.findIndex((_, i) => !sparat[i]);
   $('blad').replaceChildren(...BANOR.map((b, i) => { const li = document.createElement('li'), k = document.createElement('button'), last = upp >= 0 && i > upp; k.disabled = last; if (i === upp) k.className = 'nasta'; const n = antal(sparat[i]); k.innerHTML = `<b>${i + 1}</b><span></span><em>${last ? '' : '★'.repeat(n) + '☆'.repeat(3 - n)}</em>`; k.querySelector('span').textContent = b.namn; k.setAttribute('aria-label', `Blad ${i + 1}, ${b.namn}, ${last ? 'låst' : n + ' av 3 stjärnor'}`); k.onclick = () => starta(i); li.append(k); return li; }));
-  const tot = Object.values(sparat).reduce((s, v) => s + antal(v), 0); $('summa').textContent = tot ? `${tot} av ${BANOR.length * 3} stjärnor.` : '';
+  if (vem) { const k = document.createElement('button'); k.textContent = spelare ? `${spelare.figur} ${spelare.namn}. Byt spelare` : 'Vem spelar?'; k.onclick = valjSpelare; $('vem').replaceChildren(k); }
+  const tot = allaStj(sparat); $('summa').textContent = tot ? `${tot} av ${BANOR.length * 3} stjärnor.` : '';
 }
 function starta(i) { vack(); nr = i; lage = 'spel'; V = new Varld(BANOR[i]); smul = []; vantar = 0; $('meny').hidden = $('klart').hidden = true; $('spel').hidden = false; matt(); penna_(); knappText(); document.activeElement?.blur(); }
 function knappText() { $('ga').textContent = V.gar ? 'Stopp' : 'Gå!'; penna_(); }
 function ga() { if (lage !== 'spel' || V.klar || V.dod) return; vack(); if (V.gar) { V.nollstall(); byggFast(); } else { V.gar = true; ton(520, 700, .08); } knappText(); }
 const DOD = { fall: ['Aj!', 'För högt!', 'Oj, oj!'], ut: ['Hoppsan!', 'Var tog han vägen?'], tagg: ['Aj! Vasst!'], monster: ['Mums, sa klottret'], black: ['Bläck!', 'Usch, blött!'], kula: ['Pang!', 'Se upp för kulan!'] };
 function klart() {
-  const b = BANOR[nr], cm = forbrukat(), s = [true, V.stjarna, cm <= b.guld + .001], n = antal(s), f = sparat[nr] || []; sparat[nr] = s.map((v, i) => v || !!f[i]); lager.skriv('stjarnor', sparat); lage = 'klart';
+  const b = BANOR[nr], cm = forbrukat(), s = [true, V.stjarna, cm <= b.guld + .001], n = antal(s), f = sparat[nr] || []; sparat[nr] = s.map((v, i) => v || !!f[i]); if (spelare) vem.spara(sparat); else lager.skriv('stjarnor', sparat); lage = 'klart';
   $('betyg').textContent = n === 3 ? ['Toppen!', 'Utmärkt!', 'Mästerligt!'][nr % 3] : n === 2 ? 'Snyggt ritat!' : 'Godkänt!'; $('cmtext').textContent = cm <= b.guld + .001 ? `Du ritade bara ${komma(cm)} cm` : `Du ritade ${komma(cm)} cm. Klara det på ${komma(b.guld)}!`;
   document.querySelectorAll('#klart li').forEach((e, i) => { e.classList.toggle('ja', !!s[i]); }); $('nasta').textContent = nr < BANOR.length - 1 ? 'Nästa blad' : 'Alla blad'; if (b.start[0].length) document.querySelector('#klart li').lastChild.textContent = 'Båda kom hem'; else document.querySelector('#klart li').lastChild.textContent = 'Sture kom hem'; $('klart').hidden = false; $('klart').focus();
 }
@@ -130,4 +141,4 @@ function ritaMeny() {
   rubrik(c, 'BLYERTS', x0 + 6, y, s); streck(c, [[x0, mark], [x0 + B, mark]], { farg: BLA, b: 3.6 }); for (let i = 0; i * 14 < B - 8; i++) streck(c, [[x0 + 10 + i * 14, mark + 5], [x0 + 3 + i * 14, mark + 14]], { farg: BLA, b: 1.7, dubbel: false, alfa: .5, fro: i });
   if (!lugn) { mg.fas += 1 / 60; mg.x += mg.d * 1.1; } if (mg.x > B - 18) mg.d = -1; if (mg.x < 18) mg.d = 1; gubbe(c, { x: x0 + Math.min(mg.x, B), y: mark - 1, d: mg.d, fas: mg.fas }, { t: T, lage: lugn ? 'star' : 'gar' });
 }
-ljudIkon(); matt(); meny(); requestAnimationFrame(bild);
+ljudIkon(); matt(); meny(); requestAnimationFrame(bild); if (vem) valjSpelare();
