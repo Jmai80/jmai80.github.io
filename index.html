@@ -230,6 +230,8 @@ const CATS = [
 
 // img: thumbnail in thumbs/, otherwise a drawn card (emo + c1/c2)
 const GAMES = [
+  {id:'camino-de-la-sombra', name:'Camino de la Sombra', desc:'Ödlan Lola går bara där det är skugga. Flytta lampan och sakerna på bordet så att hon kommer hem. 24 banor!', cats:['ord','nytt'], img:1, b:['new'], date:'2026-12-29'},
+  {id:'refigerator', name:'Refigerator', desc:'Sätt linjaler, gem och magneter på kylskåpet och släpp kulan. Den ska hela vägen ner i skålen. 24 banor!', cats:['ord','barn','nytt'], img:1, b:['new'], date:'2026-12-29'},
   {id:'vridmoment', name:'Vridmoment', desc:'Tankespel för vuxna. Bygg skuggor av klossar, hitta knuten, vik papper och undvik tankefällorna. Tio uppgifter per prov, nytt prov varje dag. Med topplista!', cats:['ord','matte','nytt'], img:1, b:['new','d3'], date:'2026-12-28'},
   {id:'nabbigt', name:'Näbbigt', desc:'Släpp fram vinterfåglarna i rätt ordning så att de äter upp hela den snurrande fröskivan. Tjugo banor som blir svårare och svårare!', cats:['ord','barn','nytt'], img:1, b:['new'], date:'2026-12-26'},
   {id:'kuggfraga', name:'Kuggfråga', desc:'Talserier, bokstavsknep, figurer, logik och rena kuggfrågor. Sätt tolv kugghjul på plats och få maskinen att snurra. Nya frågor varje gång! Med topplista!', cats:['ord','matte','nytt'], img:1, b:['new'], date:'2026-12-26'},
@@ -290,7 +292,7 @@ const HERO_FAST = ['crazy-sander','gta7','neonroads','nattskiftet','valve','epa-
 // Spel som kräver flera spelare visas i en egen ram på startsidan, inte bland visningsspelen eller i raderna.
 const arFler = g => g.b.includes('mp');
 // Den stora rutan högst upp lottas fram vid varje besök (aldrig samma två gånger i rad).
-const STORA = ['glimmergalopp','glimmerskolan','morris-bear-soup','spankoping','artag','frosjon','pulkabacken','glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
+const STORA = ['camino-de-la-sombra','refigerator','glimmergalopp','glimmerskolan','morris-bear-soup','spankoping','artag','frosjon','pulkabacken','glitterormen','kartpilen','crazy-sander','gta7','epa-gnesta','riksvag7','nattskiftet','megamemory','tuta-kor','valve','runvaktaren',
   'bajskorvspelet','neonroads','Doom2026','koppla','basic-jumper','helicopter','office-space','planetarium'];
 const HERO = (() => {
   let senast = null; try { senast = localStorage.getItem('jmai_storspel'); } catch (e) {}

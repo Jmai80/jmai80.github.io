@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refigerator</title>
+<meta name="description" content="Sätt linjaler, gem och magneter på kylskåpsdörren och släpp kulan. Den ska hela vägen ner i skålen.">
+<meta name="theme-color" content="#a9dccb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='1' width='20' height='30' rx='4' fill='%23a9dccb' stroke='%2322454a' stroke-width='2'/%3E%3Cpath d='M6 12h20' stroke='%2322454a' stroke-width='2'/%3E%3Cpath d='M10 5v4M10 16v7' stroke='%23e2452f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://jmai80.github.io/hem.js" data-spel="Refigerator" data-knapp="nej" defer></script>
+</head>
+<body>
+<canvas id="c" aria-label="Kylskåpsdörren"></canvas>
+<main id="meny">
+  <h1>Refigerator</h1>
+  <p id="ingress">Sätt linjaler, gem och magneter på kylskåpet. Släpp sedan kulan och hoppas att den hamnar i skålen.</p>
+  <p id="vem"></p>
+  <ol id="banor"></ol>
+  <p class="fot"><span id="summa"></span> <a href="https://jmai80.github.io/">Alla spel</a></p>
+</main>
+<div id="spel" hidden>
+  <div id="uppe"><button id="hem">Banor</button><p id="namn"></p><button id="ljud"></button></div>
+  <div id="nere">
+    <p id="tips"></p>
+    <div id="knappar"><button id="om">Töm dörren</button><button id="ga">Släpp kulan!</button></div>
+  </div>
+  <p id="rop" role="status"></p>
+</div>
+<section id="klart" hidden tabindex="-1">
+  <h2 id="betyg"></h2>
+  <ul><li><i></i>Kulan kom i skålen</li><li><i></i>Den tog stjärnan</li><li><i></i><span id="sakText"></span></li></ul>
+  <button id="nasta">Nästa bana</button>
+  <div><button id="igen" class="lank">Försök igen</button><button id="tillbanor" class="lank">Alla banor</button></div>
+</section>
+<p id="vand">Vänd telefonen. Kylskåpet är ju högre än det är brett.</p>
+<script src="../vem.js?2"></script><script src="sim.js"></script><script src="banor.js"></script><script src="rita.js"></script><script src="spel.js"></script>
+</body>
+</html>
