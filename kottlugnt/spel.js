@@ -8,7 +8,7 @@ const vem = window.VemSpelar?.enkel?.({ spel: 'kottlugnt', las: lokalt, har: d =
   sammanfoga: (a, b) => ({ klar: VemSpelar.storst(a.klar || {}, b.klar || {}), dag: VemSpelar.storst(a.dag || {}, b.dag || {}) }),
   satt: (d, bytt) => { spar.klar = { ...d.klar }; spar.dag = { ...d.dag }; if (bytt || $('spel').hidden) meny(); },
   knapp: b => $('vemrad').append(b),
-  tema: { bg: '#26402f', ink: '#2a1b33', acc: '#c9602f', kort: '#fff3dc', kant: '#8a6a4a', font: 'Grandstander,"Trebuchet MS",sans-serif', rund: '16px' } });
+  tema: { bg: '#f3b27c', ink: '#2a1b33', acc: '#c9602f', kort: '#fff3dc', kant: '#8a6a4a', font: 'Grandstander,"Trebuchet MS",sans-serif', rund: '16px' } });
 const spara = () => { try { const namn = vem?.spara({ klar: spar.klar, dag: spar.dag }); localStorage.setItem(NYCKEL, JSON.stringify(namn ? { ...spar, ...lokalt() } : spar)); } catch (e) {} };
 
 /* ---------- ljud ---------- */
