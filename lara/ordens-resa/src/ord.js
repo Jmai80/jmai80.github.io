@@ -3,6 +3,7 @@
 //   via = punkter på vägen dit, bryt = ordet översattes i stället för att lånas, så inga bokstäver följer med.
 // gissa: tre fel svar. slakt: samma ord i andra språk, [ord, språk, lon, lat, grupp]. Grupp 1 får en annan färg.
 import {lasLista, gissningar} from './sprak.js';
+import {SNABBT} from './snabbt.js';
 const SVE = {sprak: 'svenska', plats: 'Sverige', lon: 17, lat: 59.7};
 const KAP = [[107, -9], [80, -20], [50, -31], [19, -38], [3, -22], [-16, 2], [-20, 20], [-13, 40], [-5, 49.3]];   // sjövägen runt Afrika
 
@@ -99,7 +100,9 @@ const LANGA = [
     {ord: 'ombudsman', sprak: 'engelska', plats: 'Storbritannien', lon: -1.2, lat: 52.5, tid: '1959', bet: 'den som granskar makten', text: 'När andra länder ville göra likadant lånade de både idén och ordet. Engelskan har haft det sedan 1959.'}],
    slakt: [['ombudsman', 'franska', 2, 46.5], ['ombudsman', 'polska', 20.5, 52], ['омбудсмен', 'ryska', 38, 56], ['smörgåsbord', 'engelska', -4, 57.5, 1], ['tungsten', 'engelska', -8, 53, 1]], slakttext: 'De blå orden är andra svenska ord som har flyttat in i engelskan. Tungsten är namnet på grundämnet volfram.'},
 ];
-export const ORD = [...LANGA, ...lasLista()]; gissningar(ORD);
+const ALLA = [...LANGA, ...lasLista()]; gissningar(ALLA);
+export const ORD = ALLA.filter(o => !SNABBT[o.id]);   // de interaktiva resorna
+export const VISSTE = ALLA.filter(o => SNABBT[o.id]).map(o => ({...o, kort: SNABBT[o.id]})).sort((a, b) => a.svar.localeCompare(b.svar, 'sv'));   // snabblistan
 
 export const OM = [
   'Kartan är byggd av bokstäver från de skriftspråk som används i varje land i dag. Linjerna visar ungefär hur orden rest. Ord går från mun till mun, så ingen kan rita den exakta vägen.',

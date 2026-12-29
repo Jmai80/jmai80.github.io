@@ -1,5 +1,5 @@
 // Ordens resa. Orden och texterna finns i ord.js, kartan i karta-rita.js.
-import {ORD, OM, KALLOR} from './ord.js';
+import {ORD, VISSTE, OM, KALLOR} from './ord.js';
 import {skapaKarta, my, vag} from './karta-rita.js';
 import {AMNEN} from './sprak.js';
 import {SKRIFTER} from './karta.js';
@@ -41,24 +41,39 @@ function placera(){
 const klar = o => hemma.has(o.id), namnet = o => klar(o) ? o.svar : o.steg[0].ord;
 const enkel = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), blanda = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 let amne = null, fraga = '', urval = ORD;   // urval = de ord som startsidan visar och som Nästa ord väljer bland
-function sok(q){ q = enkel(q.trim()); if (!q) return []; const p = o => { const s = enkel(o.svar), f = o.steg.map(x => enkel(x.ord)); return s === q ? 0 : s.startsWith(q) ? 1 : f.some(x => x.startsWith(q)) ? 2 : o.steg.some(x => x.skrift?.includes(q)) ? 2 : q.length > 2 && o.steg.slice(0, -1).some(x => enkel(x.sprak).startsWith(q)) ? 3 : q.length > 2 && (s.includes(q) || f.some(x => x.includes(q))) ? 4 : 9; }; return ORD.map(o => [p(o), o]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
+function sok(q, L = ORD){ q = enkel(q.trim()); if (!q) return []; const p = o => { const s = enkel(o.svar), f = o.steg.map(x => enkel(x.ord)); return s === q ? 0 : s.startsWith(q) ? 1 : f.some(x => x.startsWith(q)) ? 2 : o.steg.some(x => x.skrift?.includes(q)) ? 2 : q.length > 2 && o.steg.slice(0, -1).some(x => enkel(x.sprak).startsWith(q)) ? 3 : q.length > 2 && (s.includes(q) || f.some(x => x.includes(q))) ? 4 : 9; }; return L.map(o => [p(o), o]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
 const slump = () => { const k = ORD.filter(o => !klar(o)), l = k.length ? k : ORD; amne = null; fraga = ''; urval = ORD; borja(l[Math.floor(Math.random() * l.length)]); };
 const orden = l => nod('ul', {class: 'lista'}, ...l.map(o => nod('li', {}, nod('button', {type: 'button', class: klar(o) ? 'hemma' : '', onclick: () => { urval = l; borja(o); }}, namnet(o)))));
 function hem(fokus){
-  lage = 'hem'; nu = null; resa = null; document.title = 'Ordens resa'; lappar.className = 'hem'; tandMal = Object.fromEntries(SKRIFTER.map(k => [k, .8])); sken.k = 0; try { history.replaceState(null, '', location.pathname + location.search); } catch {}
-  const lista = nod('div', {id: 'traff'}), n = l => l.filter(klar).length;
-  const fyll = () => { if (fraga.trim()){ urval = sok(fraga); lista.replaceChildren(urval.length ? orden(urval) : nod('p', {class: 'tomt'}, `Inget ord passar på ”${fraga.trim()}”. Prova ett språk, till exempel arabiska.`)); }
-    else { urval = ORD; lista.replaceChildren(nod('ul', {class: 'amnen'}, ...Object.entries(AMNEN).map(([k, t]) => { const l = ORD.filter(o => o.tema === k), m = n(l); return nod('li', {}, nod('button', {type: 'button', style: `--del:${m / l.length * 100}%`, onclick(){ amne = k; hem(true); }}, nod('span', {}, t), nod('small', {}, m ? `${m} av ${l.length}` : String(l.length)))); }))); } };
+  lage = 'hem'; nu = null; resa = null; vald = null; document.title = 'Ordens resa'; lappar.className = 'hem'; tandMal = Object.fromEntries(SKRIFTER.map(k => [k, .8])); sken.k = 0; try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  const lista = nod('div', {id: 'traff'}), n = l => l.filter(klar).length, framme = n(ORD);
+  const fyll = () => { if (fraga.trim()){ urval = sok(fraga); const v = sok(fraga, VISSTE); lista.replaceChildren(...(urval.length ? [orden(urval)] : []), ...(v.length ? [fakta(v)] : []), urval.length || v.length ? '' : nod('p', {class: 'tomt'}, `Inget ord passar på ”${fraga.trim()}”. Prova ett språk, till exempel arabiska.`)); }
+    else { urval = ORD; lista.replaceChildren(nod('ul', {class: 'amnen'}, ...Object.entries(AMNEN).map(([k, t]) => { const l = ORD.filter(o => o.tema === k), m = n(l); return nod('li', {}, nod('button', {type: 'button', style: `--del:${m / l.length * 100}%`, onclick(){ amne = k; hem(true); }}, nod('span', {}, t), nod('small', {}, m ? `${m} av ${l.length}` : String(l.length)))); })), nod('button', {type: 'button', class: 'visste', onclick: () => snabblista()}, nod('span', {}, 'Det här visste du inte'), nod('small', {}, `${VISSTE.length} ord som nästan inte ändrats`))); } };
   if (amne){ urval = ORD.filter(o => o.tema === amne); const m = n(urval);
     panel.replaceChildren(nod('div', {class: 'inre'}, nod('button', {class: 'lank alla', type: 'button', onclick(){ amne = null; hem(true); }}, 'Alla ämnen'), nod('h1', {class: 'mindre', tabindex: -1}, AMNEN[amne]), nod('p', {}, m === urval.length ? `Alla ${m} ord har hittat fram.` : m ? `${m} av ${urval.length} ord har hittat fram.` : 'Välj ett främmande ord. Vilket svenskt ord blir det?'), orden(urval)));
   } else {
     const falt = nod('input', {type: 'search', id: 'sok', placeholder: 'Sök ord eller språk', 'aria-label': 'Sök ord eller språk', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', oninput(){ fraga = falt.value; fyll(); kartord(); }}); falt.value = fraga; fyll();
     panel.replaceChildren(nod('div', {class: 'inre'}, nod('h1', {tabindex: -1}, 'Ordens resa'),
-      nod('p', {}, hemma.size >= ORD.length ? `Alla ${ORD.length} ord har hittat fram. Så här har de rest.` : hemma.size ? `${hemma.size} av ${ORD.length} ord har hittat fram.` : `${ORD.length} svenska ord som har rest långt. Följ dem hit genom århundradena.`),
+      nod('p', {}, framme >= ORD.length ? `Alla ${ORD.length} ord har hittat fram. Så här har de rest.` : framme ? `${framme} av ${ORD.length} ord har hittat fram.` : `${ORD.length} svenska ord som har rest långt. Följ dem hit genom århundradena.`),
       nod('div', {class: 'sokrad'}, falt, nod('button', {type: 'button', class: 'slump', onclick: slump}, 'Slumpa')), lista,
       nod('div', {class: 'rad'}, nod('button', {class: 'lank', type: 'button', onclick: () => $('omruta').showModal()}, 'Om kartan och källorna'), hemma.size > 0 && nod('button', {class: 'lank', type: 'button', onclick(){ if (confirm('Vill du glömma alla ord du har följt?')){ hemma.clear(); spara(); hem(); } }}, 'Börja om'))));
   }
   kartord(); flygTill(hemvy(), 1300); if (fokus) panel.querySelector('h1').focus({preventScroll: true});
+}
+// Snabblistan: ord som är nästan likadana som sitt ursprung. Ett tryck visar resan på kartan.
+let vald = null;
+const fakta = l => nod('ul', {class: 'fakta'}, ...l.map(o => { const s = o.steg[0]; return nod('li', {}, nod('button', {type: 'button', 'aria-pressed': 'false', 'data-id': o.id, onclick: () => valj(o)}, nod('b', {}, o.svar), nod('small', {}, `${s.sprak}: ${s.ord}`), nod('span', {}, o.kort))); }));
+function snabblista(forst){
+  amne = null; fraga = ''; hem(); lage = 'snabb'; document.title = 'Det här visste du inte – Ordens resa';
+  panel.replaceChildren(nod('div', {class: 'inre'}, nod('button', {class: 'lank alla', type: 'button', onclick: () => hem(true)}, 'Alla ämnen'), nod('h1', {class: 'mindre', tabindex: -1}, 'Det här visste du inte'), nod('p', {}, 'De här orden är nästan likadana där de kom ifrån. Tryck på ett ord för att se resan.'), fakta(VISSTE)));
+  tomLappar(); vagar = []; prickar = VISSTE.map(o => ({lon: o.steg[0].lon, lat: o.steg[0].lat, r: 4, f: '#fff'})); ritaOm = true;
+  if (forst){ valj(forst); panel.querySelector(`[data-id="${forst.id}"]`).scrollIntoView({block: 'center'}); } else panel.querySelector('h1').focus({preventScroll: true});
+}
+function valj(o, ms){
+  vald = o; for (const b of panel.querySelectorAll('.fakta button')) b.setAttribute('aria-pressed', b.dataset.id === o.id); const S = o.steg, sl = S.at(-1); tomLappar(); vagar = []; prickar = []; lappar.className = '';
+  S.forEach((s, n) => { if (n) vagar.push({p: vagFor(o, n)}); prickar.push({lon: s.lon, lat: s.lat}); if (n < S.length - 1 && !S.slice(n + 1).some(q => q.lon === s.lon && q.lat === s.lat)) lapp(s.ord, s.lon, s.lat, {klass: 'forr'}); });
+  lapp(sl.ord, sl.lon, sl.lat, {klass: 'resande'}); Object.assign(prickar.at(-1), {r: 7, f: '#d3222f'});
+  flygTill(inpassa([...S.map(s => [s.lon, my(s.lat)]), ...vagar.flatMap(v => v.p.map(q => [q[0], q[1]]))], {luft: 70}), ms ?? 1300); ritaOm = true;
 }
 // Kartan på startsidan: en prick för varje ord i urvalet, och lappar på så många som får plats
 let smak = null;
@@ -154,9 +169,9 @@ function ram(t){
   c.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; const n = [e.clientX, e.clientY]; if (P.size === 1){ K.kam.x -= (n[0] - q[0]) / K.kam.z; K.kam.y += (n[1] - q[1]) / K.kam.z; begransa(); } P.set(e.pointerId, n); if (P.size === 2){ const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (av) zooma((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / av); av = d; } });
   const upp = e => { P.delete(e.pointerId); av = 0; if (!P.size) c.classList.remove('drar'); }; c.addEventListener('pointerup', upp); c.addEventListener('pointercancel', upp);
   c.addEventListener('wheel', e => { e.preventDefault(); if (!resa) zooma(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016))); }, {passive: false}); }
-addEventListener('resize', () => { K.storlek(); ritaOm = true; if (lage === 'hem') flygTill(hemvy(), 0); else if (!resa) visa(false); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && lage === 'resa' && !$('omruta').open) hem(true); });
+addEventListener('resize', () => { K.storlek(); ritaOm = true; if (vald) valj(vald, 0); else if (lage !== 'resa') flygTill(hemvy(), 0); else if (!resa) visa(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && lage !== 'hem' && !$('omruta').open) hem(true); });
 { const d = $('omruta'); d.append(nod('h2', {id: 'omrubrik'}, 'Om kartan och källorna'), ...OM.map(t => nod('p', {}, t)), nod('h3', {}, 'Källor'), nod('ul', {}, ...KALLOR.map(([n, u]) => nod('li', {}, nod('a', {href: u, target: '_blank', rel: 'noopener'}, n)))), nod('button', {class: 'stor', type: 'button', onclick: () => d.close()}, 'Stäng')); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
 
-window.ordensresa = {K, borja, vidare, hem, ORD, get i(){ return i; }, get upptagen(){ return !!(resa || flyg); }};
-const forst = ORD.find(o => '#' + o.id === location.hash); hem(); Object.assign(K.kam, hemvy()); flyg = null; if (forst) borja(forst); requestAnimationFrame(ram);
+window.ordensresa = {K, borja, vidare, hem, snabblista, valj, ORD, VISSTE, get i(){ return i; }, get upptagen(){ return !!(resa || flyg); }};
+const adress = location.hash, forst = ORD.find(o => '#' + o.id === adress); hem(); Object.assign(K.kam, hemvy()); flyg = null; const snabb = VISSTE.find(o => '#' + o.id === adress); if (forst) borja(forst); else if (snabb) snabblista(snabb); requestAnimationFrame(ram);

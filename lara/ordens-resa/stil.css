@@ -87,3 +87,8 @@ dialog h2{font:800 32px/1.1 var(--ord);margin-bottom:10px}dialog h3{font-size:19
 @media (max-width:760px) and (orientation:portrait){h1.mindre{font-size:28px;padding-right:96px}.inre>.alla{right:16px;top:4px}.sokrad{margin:8px 0}.amnen{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.amnen button{font-size:18px;min-height:42px}.amnen li:nth-last-child(2){border-bottom:1.5px solid #c9d3e2}}
 @media (max-height:520px) and (orientation:landscape){h1.mindre{font-size:26px;padding-right:84px}.inre>.alla{right:14px;top:0}.sokrad{margin:6px 0}#sok,.slump{min-height:42px;font-size:16px}.amnen button{font-size:17px;min-height:38px}}
 .nyckel{font-size:.86em;line-height:1.3;color:var(--dov);margin-bottom:12px}.nyckel b{color:var(--rod)}.nyckel .gul{color:#a86400}
+.visste{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;width:100%;margin:14px 0 6px;padding:11px 14px 12px;border-radius:3px;background:#ffe08a;font:800 21px/1.1 var(--ord)}.visste:hover{background:#ffd35c}.visste small{font:400 16px/1.2 var(--text)}
+.fakta{list-style:none;padding:0;margin:14px 0 0}.fakta li{border-top:1.5px solid #c9d3e2}
+.fakta button{display:block;width:100%;padding:10px 12px 12px}.fakta b{font:800 24px/1.1 var(--ord);margin-right:9px}.fakta small{font-size:16px;color:var(--dov)}.fakta span{display:block;line-height:1.35;margin-top:2px}
+.fakta button:hover b{color:var(--rod)}.fakta [aria-pressed=true]{background:#ffe08a}.fakta [aria-pressed=true] b{color:var(--rod)}.fakta [aria-pressed=true] small{color:var(--blackt)}
+@media (max-width:760px),(max-height:520px){.visste{font-size:18px;padding:9px 12px 10px;margin:10px 0 4px}.visste small{font-size:15px}.fakta b{font-size:20px}.fakta button{padding:8px 8px 10px}}
