@@ -15,6 +15,7 @@ let brusB = null; function brusljud(tid, frek, vol, q = 1) { if (!ac || tyst) re
 const LJUD = {
   landa: h => brusljud(.09, 260, Math.min(.5, .1 + (h.kraft || 0) / 700)), vand: () => ton(330, 260, .08), fjader: () => { ton(150, 620, .28, 'sine', .25); fjaderT = T; }, stjarna: () => [880, 1175, 1568].forEach((f, i) => ton(f, f, .14, 'triangle', .13, i * .07)), nyckel: () => [660, 990].forEach((f, i) => ton(f, f, .12, 'square', .05, i * .08)),
   knapp: () => { ton(420, 300, .06, 'square', .07); brusljud(.4, 500, .16); byggFast(); }, klet: () => { brusljud(.25, 700, .4); ton(240, 60, .25, 'sawtooth', .08); }, plask: () => brusljud(.04, 1500, .05, 4), hal: () => ton(700, 120, .35, 'sine', .2), duns: h => brusljud(.07, 180, Math.min(.5, h.kraft / 900)), suddat: () => { if (Math.random() < .3) brusljud(.08, 2600, .07); }, dorr: () => brusljud(.12, 340, .3),
+  knak: () => brusljud(.05, 1800, .12, 3), ras: () => brusljud(.16, 520, .22), paraply: () => ton(420, 840, .14, 'sine', .16), fallihop: () => ton(620, 300, .12, 'sine', .12),
   klar: () => [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, f, .22, 'triangle', .15, i * .1)), dog: () => [330, 262, 196].forEach((f, i) => ton(f, f * .94, .16, 'triangle', .14, i * .11)),
 };
 
@@ -113,16 +114,18 @@ function bild(ms) {
   for (const p of smul) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; } smul = smul.filter(p => p.l > 0);
   ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H); if (lage === 'meny') ritaMeny(); else ritaBlad();
 }
-function handelse(h) { const m = (n, f, k = 80) => { for (let i = 0; i < n; i++) smul.push({ x: h.x, y: h.y, vx: (Math.random() - .5) * 2 * k, vy: -Math.random() * k * 1.4, l: .3 + Math.random() * .4, f }); }; if (h.typ === 'plask') m(3, BLA, 50); if (h.typ === 'stjarna') m(12, GUL, 130); if (h.typ === 'klet') m(24, ROD, 170); if (h.typ === 'suddat') m(1, ROSA, 60); if (h.typ === 'landa' && h.kraft > 60) m(5, SVAG, 60); if (h.typ === 'dog' && h.hur === 'black') m(14, BLA, 110); }
+function handelse(h) { const m = (n, f, k = 80) => { for (let i = 0; i < n; i++) smul.push({ x: h.x, y: h.y, vx: (Math.random() - .5) * 2 * k, vy: -Math.random() * k * 1.4, l: .3 + Math.random() * .4, f }); }; if (h.typ === 'plask') m(3, BLA, 50); if (h.typ === 'stjarna') m(12, GUL, 130); if (h.typ === 'ras') m(6, BLA, 60); if (h.typ === 'klet') m(24, ROD, 170); if (h.typ === 'suddat') m(1, ROSA, 60); if (h.typ === 'landa' && h.kraft > 60) m(5, SVAG, 60); if (h.typ === 'dog' && h.hur === 'black') m(14, BLA, 110); }
 function ritaBlad() {
   const b = BANOR[nr], c = ctx, f = fasta[lugn ? 0 : ruta]; if (f) c.drawImage(f, ox, oy, PB * S, PH * S); c.save(); c.translate(ox, oy); c.scale(S, S); c.beginPath(); c.rect(0, 0, PB, PH); c.clip();
   (b.hal || []).forEach(([x, y, x2, y2]) => { hal(c, x, y, false, T); hal(c, x2, y2, true, T); });
   for (const f of b.flaktar || []) flakt(c, ...f, lugn ? 0 : T);
   dorr(c, ...b.dorr, { last: !V.nyckel, oppen: V.gubbar.some(g => g.inne) });
   for (const [x, y] of b.fjadrar || []) fjader(c, x, y, T - fjaderT < .12); (b.knappar || []).forEach(([x, y, i]) => knapp(c, x, y, V.grindar.has(i)));
+  for (const p of b.pilar || []) vandpil(c, ...p); for (const s of V.skor) skorBit(c, s, T); for (const p of V.paraplyer) if (!p.tagen) paraply(c, p.x, p.y + Math.sin(T * 2.4 + 2) * 3);
   if (b.stjarna) stjarna(c, b.stjarna[0], b.stjarna[1] + Math.sin(T * 2.4) * 3, 21, V.stjarna); if (nr === 0 && !V.linjer.length && !V.gar) visaHur(c); if (b.nyckel && !V.nyckel) nyckel(c, b.nyckel[0], b.nyckel[1] + Math.sin(T * 2.4 + 1) * 3);
   for (const l of V.linjer) { let del = []; const ut = () => { if (del.length > 1) streck(c, del, { b: 5.4, fro: l.fro, darr: 1 }); del = []; }; for (const s of l.seg) { if (del.length && Math.hypot(del.at(-1)[0] - s.x1, del.at(-1)[1] - s.y1) > 2) ut(); if (!del.length) del.push([s.x1, s.y1]); del.push([s.x2, s.y2]); } ut(); }
   for (const m of V.monster) klotter(c, m, T); for (const k of V.kulor) kula(c, k);
+  for (const g of V.gubbar) if (!g.inne && g.paraply && !g.dog) paraply(c, g.x + g.d * 12, g.y - 82, 5);
   for (const g of V.gubbar) if (!g.inne) { const dx = pekare[0] - g.x, dy = pekare[1] - g.y + 50, L = Math.hypot(dx, dy) || 1; gubbe(c, g, { t: T + g.i * 2, stina: g.i === 1, blick: [dx / L, dy / L], lage: g.dog && V.dod !== 'ut' ? 'dog' : g.luft ? 'luft' : V.gar ? 'gar' : 'star', farg: g.dog && V.dod === 'black' ? BLA : GRAFIT }); }
   for (const s of b.sudd || []) { const p = V.suddPos(s), q = V.suddPos.call({ t: V.t + .02 }, s); suddgummi(c, p.x, p.y, s.b, Math.sign(q.x - p.x), Math.sign(q.y - p.y)); }
   for (const d of V.droppar) { const p = [[d.x, d.y - 13], [d.x + 5, d.y - 2], [d.x, d.y + 3], [d.x - 5, d.y - 2]]; fyll(c, p, BLA); }

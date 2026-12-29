@@ -1,7 +1,7 @@
 'use strict';
 /* Blyerts: spelets regler, helt utan grafik. Pappret är 840 x 1188 enheter, ett A4 där 40 enheter = 1 cm. y växer nedåt. */
 const PB = 840, PH = 1188, CM = 40;
-const GA = 95, TYNGD = 1400, FALL_MAX = 330, KROPP = 62, STEG_UPP = 20, STEG_NER = 14, KLIV = 16;
+const GA = 95, TYNGD = 1400, FALL_MAX = 330, KROPP = 62, STEG_UPP = 20, STEG_NER = 14, KLIV = 16, SKOR_TID = .6, SVAV = 110;
 
 class Varld {
   constructor(bana, linjer = []) {
@@ -14,7 +14,9 @@ class Varld {
     this.gubbar = (b.start[0].length ? b.start : [b.start]).map(([x, y, d = 1], i) => ({ x, y, d, i, luft: false, vx: 0, vy: 0, topp: y, fas: 0, inne: false, vand: 9, hal: 0, lut: 0 }));
     this.monster = (b.monster || []).map(([x1, x2, y]) => ({ x: (x1 + x2) / 2, x1, x2, y, d: 1, dod: 0 }));
     this.kulor = (b.kulor || []).map(([x, y]) => ({ x, y, vx: 0, vy: 0, r: 18, rot: 0 }));
-    this.droppar = []; this.fasta();
+    this.droppar = []; this.skor = []; this.paraplyer = (b.paraply || []).map(([x, y]) => ({ x, y, tagen: false }));
+    for (const [x1, x2, y] of b.skor || []) { const n = Math.max(1, Math.round((x2 - x1) / 40)), l = (x2 - x1) / n; for (let i = 0; i < n; i++) this.skor.push({ x1: x1 + i * l, y1: y, x2: x1 + (i + 1) * l, y2: y, rord: null }); }
+    this.fasta();
   }
   fasta() {
     this.fast = [];
@@ -22,7 +24,7 @@ class Varld {
     for (const p of this.bana.mark) lagg(p, {});
     (this.bana.grindar || []).forEach(([x, y1, y2], i) => { if (!this.grindar.has(i)) this.fast.push({ x1: x, y1, x2: x, y2, grind: i }); });
   }
-  *segment() { yield* this.fast; for (const l of this.linjer) yield* l.seg; }
+  *segment() { yield* this.fast; yield* this.skor; for (const l of this.linjer) yield* l.seg; }
 
   /** Högsta marken vid x mellan två höjder */
   markVid(x, yMin, yMax) {
@@ -42,6 +44,15 @@ class Varld {
     }
     return false;
   }
+  /** Perforerat golv: en bit rasar en liten stund efter att någon har satt foten på den */
+  stegSkor(dt) {
+    if (!this.skor.length) return;
+    for (const s of this.skor) {
+      if (s.rord === null && (this.gubbar.some(g => !g.luft && !g.inne && Math.abs(g.y - s.y1) < 2 && g.x >= s.x1 && g.x <= s.x2) || this.kulor.some(k => k.x > s.x1 && k.x < s.x2 && Math.abs(k.y + k.r - s.y1) < 3))) { s.rord = 0; this.sag('knak', (s.x1 + s.x2) / 2, s.y1); }
+      if (s.rord !== null) { s.rord += dt; if (s.rord > SKOR_TID) this.sag('ras', (s.x1 + s.x2) / 2, s.y1); }
+    }
+    this.skor = this.skor.filter(s => !(s.rord > SKOR_TID));
+  }
   sag(typ, x, y, extra) { this.handelser.push({ typ, x, y, ...extra }); }
   do(g, hur) { if (!this.dod && !this.klar) { this.dod = hur; g.dog = true; this.sag('dog', g.x, g.y, { hur }); } }
 
@@ -56,7 +67,7 @@ class Varld {
     this.droppar = this.droppar.filter(d => {
       const y0 = d.y; d.vy += 700 * dt; d.y += d.vy * dt; const m = this.markVid(d.x, y0, d.y);
       if (m !== null) { this.sag('plask', d.x, m); return false; }
-      for (const g of this.gubbar) if (this.gar && !g.inne && Math.abs(g.x - d.x) < 13 && d.y > g.y - KROPP - 4 && d.y < g.y) { this.do(g, 'black'); return false; }
+      for (const g of this.gubbar) if (this.gar && !g.inne && Math.abs(g.x - d.x) < 13 && d.y > g.y - KROPP - 4 && d.y < g.y) { if (g.paraply) this.sag('plask', d.x, d.y - 30); else this.do(g, 'black'); return false; }
       return d.y < PH + 20;
     });
     if (!this.gar || this.klar) return;
@@ -64,6 +75,7 @@ class Varld {
     for (const m of this.monster) this.stegMonster(m, dt);
     for (const k of this.kulor) this.stegKula(k, dt);
     for (const g of this.gubbar) if (!g.inne) this.stegGubbe(g, dt);
+    this.stegSkor(dt);
     if (this.gubbar.every(g => g.inne)) { this.klar = true; this.sag('klar', b.dorr[0], b.dorr[1]); }
   }
   /** Suddgummit går upp och ner (y1, y2) eller i sidled (x1, x2) */
@@ -74,19 +86,19 @@ class Varld {
   stegGubbe(g, dt) {
     g.fas += dt; g.vand += dt; if (g.hal > 0) g.hal -= dt;
     if (g.luft) {
-      if (this.blas(g.x, g.y - 20)) { g.vy = Math.max(-330, g.vy - 1900 * dt); g.topp = g.y; g.saker = undefined; } else g.vy = Math.min(g.vy + TYNGD * dt, 900); let nx = g.x + g.vx * dt; const ny = g.y + g.vy * dt;
+      if (this.blas(g.x, g.y - 20)) { g.vy = Math.max(-330, g.vy - 1900 * dt); g.topp = g.y; g.saker = undefined; } else g.vy = Math.min(g.vy + TYNGD * dt, g.paraply ? SVAV : 900); if (g.paraply && g.vy > 0) g.vx = g.d * 80; let nx = g.x + g.vx * dt; const ny = g.y + g.vy * dt;
       if (this.vagg(g.x, nx + Math.sign(g.vx) * 8, g.y)) { g.vx *= -.4; g.d *= -1; nx = g.x; }
       if (g.vy > 0) {
         const m = this.markVid(nx, g.y - 3, ny);
-        if (m !== null) { g.x = nx; g.y = m; if (m - (g.saker ?? g.topp) > FALL_MAX) return this.do(g, 'fall'); g.saker = undefined; g.luft = false; g.vy = 0; this.sag('landa', nx, m, { kraft: m - g.topp }); return this.traffar(g); }
+        if (m !== null) { g.x = nx; g.y = m; if (g.paraply) { if (m - g.topp > 90) { g.paraply = false; this.sag('fallihop', nx, m); } } else if (m - (g.saker ?? g.topp) > FALL_MAX) return this.do(g, 'fall'); g.saker = undefined; g.luft = false; g.vy = 0; this.sag('landa', nx, m, { kraft: m - g.topp }); return this.traffar(g); }
       }
       g.x = nx; g.y = ny; g.topp = Math.min(g.topp, g.y); if (g.saker !== undefined && g.y < g.saker) g.topp = g.saker;   // en studs är aldrig farligare än därifrån den började
       if (g.y > PH + 70) return this.do(g, 'ut');
     } else {
-      const cos = 1 / Math.sqrt(1 + g.lut * g.lut), nx = g.x + g.d * GA * cos * dt;
+      const ner = g.paraply ? 32 : STEG_NER, cos = 1 / Math.sqrt(1 + g.lut * g.lut), nx = g.x + g.d * GA * cos * dt;
       if (this.vagg(g.x, nx + g.d * 9, g.y)) { if (g.vand > .3) this.sag('vand', g.x, g.y); g.d *= -1; g.vand = 0; return this.traffar(g); }
-      let m = this.markVid(nx, g.y - STEG_UPP, g.y + STEG_NER), x = nx;
-      if (m === null) for (let k = 4; k <= KLIV && m === null; k += 4) { m = this.markVid(nx + g.d * k, g.y - STEG_UPP, g.y + STEG_NER); if (m !== null) x = nx + g.d * k; }
+      let m = this.markVid(nx, g.y - STEG_UPP, g.y + ner), x = nx;
+      if (m === null) for (let k = 4; k <= KLIV && m === null; k += 4) { m = this.markVid(nx + g.d * k, g.y - STEG_UPP, g.y + ner); if (m !== null) x = nx + g.d * k; }
       if (m === null) { g.luft = true; g.vx = g.d * 70; g.vy = 0; g.topp = g.y; g.x = nx; }
       else { const l = Math.max(-3, Math.min(3, (m - g.y) / Math.max(.2, Math.abs(x - g.x)))); g.lut += (l - g.lut) * Math.min(1, dt * 14); g.x = x; g.y = m; }
     }
@@ -99,6 +111,8 @@ class Varld {
     for (const k of this.kulor) if (Math.hypot(k.x - g.x, k.y - cy) < 36 && Math.hypot(k.vx, k.vy) > 90) return this.do(g, 'kula');
     if (b.stjarna && !this.stjarna && Math.abs(g.x - b.stjarna[0]) < 26 && b.stjarna[1] > g.y - KROPP - 22 && b.stjarna[1] < g.y + 16) { this.stjarna = true; this.sag('stjarna', ...b.stjarna); }
     if (!this.nyckel && Math.abs(g.x - b.nyckel[0]) < 26 && b.nyckel[1] > g.y - KROPP - 22 && b.nyckel[1] < g.y + 16) { this.nyckel = true; this.sag('nyckel', ...b.nyckel); }
+    for (const p of this.paraplyer) if (!p.tagen && !g.paraply && Math.abs(g.x - p.x) < 26 && p.y > g.y - KROPP - 22 && p.y < g.y + 16) { p.tagen = g.paraply = true; this.sag('paraply', p.x, p.y); }
+    for (const [x, y, d] of b.pilar || []) if (!g.luft && g.d !== d && Math.abs(g.x - x) < 8 && Math.abs(g.y - y) < 20) { g.d = d; g.vand = 0; this.sag('vand', x, y); }
     for (const [x, y, i] of b.knappar || []) if (!this.grindar.has(i) && Math.abs(g.x - x) < 26 && g.y > y - 36 && g.y < y + 20) this.oppna(i, x, y);
     for (const [x, y, kraft] of b.fjadrar || []) if (Math.abs(g.x - x) < 24 && Math.abs(g.y - y) < 14 && g.vy >= 0) { g.luft = true; g.vy = -kraft; g.vx = g.d * 105; g.topp = g.saker = g.y; g.y -= 8; this.sag('fjader', x, y); return; }
     for (const [ax, ay, bx, by] of b.hal || []) if (g.hal <= 0 && Math.hypot(g.x - ax, cy - ay) < 42) { this.sag('hal', ax, ay, { bx, by }); g.x = bx; g.y = by + 24; g.luft = true; g.vy = 0; g.vx = g.d * 40; g.topp = g.y; g.saker = undefined; g.hal = 1; return; }
