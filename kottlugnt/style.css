@@ -50,7 +50,7 @@ button:disabled{opacity:.45;cursor:default}
 #plan button{all:unset;position:relative;cursor:pointer;display:grid;place-items:center;border-radius:18%;touch-action:none}
 #plan button svg{pointer-events:none;grid-area:1/1}
 #plan button:focus-visible{outline:4px solid #fff;outline-offset:-5px}
-#plan .kotte{width:44%}#plan .auto{opacity:.42;width:36%}
+#plan .kotte,#plan .auto{width:44%}
 #plan .igel{width:97%;position:relative;z-index:1;animation:in .32s cubic-bezier(.3,1.7,.5,1)}
 @keyframes in{from{transform:scale(.3) rotate(-40deg)}}
 #plan .arg .igel{animation:skaka .4s 2}
