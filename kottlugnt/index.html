@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#33265c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kottlugnt</title>
+<meta name="description" content="Natta igelkottarna i var sin lövhög. De får inte ligga intill varandra, för de sticks! 48 banor och en ny bana varje dag.">
+<link rel="icon" type="image/png" href="../ikoner/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?1">
+<script src="https://jmai80.github.io/hem.js" data-spel="Kottlugnt" data-knapp="nej" defer></script>
+</head>
+<body>
+<div id="mane" aria-hidden="true"></div>
+
+<main id="meny">
+  <h1>Kottlugnt</h1>
+  <p class="ing">Natta igelkottarna i var sin lövhög. Men inte för nära varandra, de sticks!</p>
+  <div id="hjalte" aria-hidden="true"></div>
+  <div class="start"><button id="spela" class="stor"></button><button id="dagens"></button></div>
+  <div id="vemrad"></div>
+  <h2>Alla banor</h2>
+  <div id="banor"></div>
+  <h2>Kottboken</h2>
+  <p id="bokrad"></p>
+  <ul id="bok"></ul>
+  <nav><button id="ljud1"></button><button id="regler1">Så spelar du</button><a href="https://jmai80.github.io/">Alla spel</a></nav>
+</main>
+
+<section id="spel" hidden>
+  <header><button id="hem">Meny</button><div><strong id="titel"></strong><span id="rakna" role="status"></span></div><button id="ljud2"></button></header>
+  <div id="scen" aria-hidden="true"></div>
+  <div id="yta"><div id="plan" role="group" aria-label="Trädgården"></div></div>
+  <div id="under">
+    <p id="sag" role="status"></p>
+    <div id="verktyg"><button id="angra">Ångra</button><button id="tips">Ledtråd</button><button id="om">Börja om</button><button id="regler2">Regler</button></div>
+  </div>
+</section>
+
+<dialog id="regler" aria-labelledby="rt">
+  <h2 id="rt">Så nattar du kottar</h2>
+  <ol>
+    <li><span id="r1"></span><p><b>En i varje lövhög.</b> Varje färg är en hög.</p></li>
+    <li><span id="r2"></span><p><b>En på varje rad och i varje kolumn.</b> Inte fler, inte färre.</p></li>
+    <li><span id="r3"></span><p><b>Aldrig intill varandra.</b> Inte ens på snedden, för de sticks.</p></li>
+  </ol>
+  <p><b>Tryck en gång</b> för en kotte: här sover ingen. <b>Tryck igen</b> för en igelkott. Dra fingret för att lägga många kottar.</p>
+  <label><input type="checkbox" id="auto"> Lägg ut kottar åt mig runt varje igelkott</label>
+  <button id="regelok" class="stor">Då kör vi</button>
+</dialog>
+
+<dialog id="klart" aria-labelledby="kt">
+  <h2 id="kt"></h2><div id="stj" role="img"></div><p id="ktext"></p><div id="nyvan"></div>
+  <button id="nasta" class="stor"></button><button id="tillmeny">Till menyn</button>
+</dialog>
+<script src="../vem.js?2"></script>
+<script src="logik.js?1"></script><script src="banor.js?1"></script><script src="bilder.js?1"></script><script src="spel.js?1"></script>
+</body>
+</html>
