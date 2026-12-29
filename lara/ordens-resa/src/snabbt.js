@@ -162,4 +162,16 @@ tatuera|Tatau är ett ord från Söderhavet. Kapten Cooks sjömän kom hem med b
 muskel|Det betyder liten mus. Romarna tyckte att något rörde sig under huden.
 papper|Papper heter som vassen papyrus vid Nilen, men det uppfanns i Kina.
 kakao|Hos aztekerna kunde man betala med kakaobönor.
+sack|Ordet för en påse av grovt tyg är nästan likadant från Mellanöstern till Island.
+rubrik|Rubrica var röd jord. Munkarna skrev det viktigaste med rött bläck.
+kalops|Engelskans collops är köttskivor. Vilket av språken som hade ordet först är oklart.
+balans|En bilanx var en våg med två skålar.
+sponsor|Det är latin för den som har lovat något.
+kompott|Kompost är samma ord. Båda är hopsatta av flera delar.
+ambulans|Ambulare betyder gå. Det var ett gående sjukhus som följde med Napoleons armé.
+kalkyl|En calculus var en liten sten. Romarna räknade med dem på ett räknebräde.
+sprit|Spiritus betyder ande. Alkemisterna såg ångan stiga och kallade den vinets ande.
+fil|Filum betyder tråd. Köttbiten bands troligen ihop med snöre.
+kantarell|Kántharos var en grekisk dryckesbägare. Se på svampen från sidan.
+krinolin|Crinis betyder hår. Kjolen stod ut tack vare tyg av hästtagel.
 `.trim().split('\n').map(r => r.split('|')));

@@ -95,11 +95,11 @@ function para(a, b){
 }
 // Berättar vad som hände med bokstäverna, när ordlistan inte säger något särskilt om steget
 function handelse(o, n){
-  const s = o.steg[n], f = o.steg[n - 1], A = [...f.ord], B = [...s.ord], par = lika(o, n), stor = x => x.toUpperCase(), rad = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' och ' + l.at(-1) : l[0];
+  const s = o.steg[n], f = o.steg[n - 1], A = [...f.ord], B = [...s.ord], par = lika(o, n), stor = x => x.toUpperCase(), slag = l => [...new Set(l)].map(c => { const m = l.filter(x => x === c).length; return m > 1 ? ['två', 'tre', 'fyra'][m - 2] + ' ' + c : c; }), rad = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' och ' + l.at(-1) : l[0];
   if (s.bryt) return 'Här översattes ordet, så inga bokstäver följde med.'; if (grund2(f.ord) === grund2(s.ord)) return 'Ordet ändrades inte alls på vägen.';
   const byte = par.filter(p => A[p[0]].toLowerCase() !== B[p[1]].toLowerCase() && /[a-zåäö]/i.test(grund(A[p[0]])) && grund(A[p[0]]) !== grund(B[p[1]])).map(p => `${A[p[0]].toLowerCase()} blev ${B[p[1]].toLowerCase()}`), bort = A.filter((c, k) => /\p{L}/u.test(c) && !/[ʿʾ]/.test(c) && !par.some(p => p[0] === k)).map(c => c.toLowerCase()), nya = B.filter((c, k) => /\p{L}/u.test(c) && !/[ʿʾ]/.test(c) && !par.some(p => p[1] === k)).map(c => c.toLowerCase());
   if (par.length < Math.max(A.length, B.length) * .45) return 'Ordet gjordes om rejält på vägen.';
-  const d = []; if (byte.length){ const r = rad([...new Set(byte)].slice(0, 2)); d.push(stor(r[0]) + r.slice(1) + '.'); } if (bort.length) d.push(bort.length > 3 ? 'En bit av ordet föll bort.' : `${bort.length > 1 ? 'Bokstäverna' : 'Bokstaven'} ${rad(bort)} föll bort.`); if (nya.length && d.length < 2) d.push(nya.length > 3 ? 'Ordet blev längre.' : `${nya.length > 1 ? 'Nya bokstäver är' : 'En ny bokstav är'} ${rad(nya)}.`);
+  const d = []; if (byte.length){ const r = rad([...new Set(byte)].slice(0, 2)); d.push(stor(r[0]) + r.slice(1) + '.'); } if (bort.length) d.push(bort.length > 3 ? 'En bit av ordet föll bort.' : `${bort.length > 1 ? 'Bokstäverna' : 'Bokstaven'} ${rad(slag(bort))} föll bort.`); if (nya.length && d.length < 2) d.push(nya.length > 3 ? 'Ordet blev längre.' : `${nya.length > 1 ? 'Nya bokstäver är' : 'En ny bokstav är'} ${rad(slag(nya))}.`);
   return d.join(' ') || 'Ordet är nästan sig likt.';
 }
 const grund2 = s => s.toLowerCase();

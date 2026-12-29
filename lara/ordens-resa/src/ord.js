@@ -36,7 +36,7 @@ const LANGA = [
    slakt: [['tea', 'engelska', -1.5, 53], ['thé', 'franska', 2, 46.5], ['Tee', 'tyska', 10.5, 50.5], ['чай', 'ryska', 40, 56, 1], ['çay', 'turkiska', 33, 39.5, 1], ['chây', 'persiska', 54, 33, 1], ['chá', 'mandarin', 112, 34, 1]], slakttext: 'Fick man teet över havet heter det te. Kom det landvägen heter det cha.'},
 
   {id: 'socker', tema: 'mat', svar: 'socker', gissa: ['skärgård', 'sandkaka', 'sarkasm'], steg: [
-    {ord: 'śarkarā', skrift: 'शर्करा', sprak: 'sanskrit', plats: 'Indien', lon: 82, lat: 25.6, tid: 'Antiken', bet: 'grus, sedan socker', text: 'Śarkarā betydde grus. När indierna lärde sig koka sockerrör till små korn liknade det just grus, och ordet fick en ny betydelse.'},
+    {ord: 'śarkarā', skrift: 'शर्करा', sprak: 'sanskrit', plats: 'Indien', lon: 82, lat: 25.6, tid: 'Antiken', bet: 'grus, sedan socker', text: 'Śarkarā betydde grus. När indierna lärde sig koka saften från ett högt gräs till små korn liknade det just grus, och ordet fick en ny betydelse.'},
     {ord: 'shakar', skrift: 'شکر', sprak: 'persiska', plats: 'Persien', lon: 51.7, lat: 32.7, tid: 'Omkring 600', bet: 'socker', text: 'Konsten att göra socker kom till Persien, och ordet följde med.'},
     {ord: 'sukkar', skrift: 'سكر', sprak: 'arabiska', plats: 'Bagdad', lon: 44.4, lat: 33.3, tid: '800-talet', bet: 'socker', text: 'Araberna odlade sockerrör runt Medelhavet. Med odlingarna spreds både varan och ordet.'},
     {ord: 'zucchero', sprak: 'italienska', plats: 'Venedig', lon: 12.3, lat: 45.4, via: [[36, 34], [28, 34], [18.5, 39]], tid: 'Medeltiden', bet: 'socker', text: 'I Venedig var sockret en dyrbar krydda som såldes i små mängder.'},
@@ -53,7 +53,7 @@ const LANGA = [
    slakt: [['zero', 'engelska', -1.5, 53], ['chiffre', 'franska', 2, 46.5], ['Ziffer', 'tyska', 10.5, 51], ['cyfra', 'polska', 20.5, 52], ['cifra', 'spanska', -4, 40]], slakttext: 'Också engelskans zero kommer från ṣifr. Siffra och zero är samma ord från början.'},
 
   {id: 'apelsin', tema: 'frukt', svar: 'apelsin', gissa: ['porslin', 'medicin', 'cykel'], steg: [
-    {ord: 'Sina', skrift: '中国', sprak: 'äldre namn på Kina', plats: 'Kina', lon: 113.3, lat: 23.1, tid: '1500-talet', bet: 'Kina', text: 'I Kina växte söta apelsiner. Portugisiska sjömän tog med sig sorten till Europa, där man mest kände till sura pomeranser.'},
+    {ord: 'Sina', skrift: '中国', sprak: 'äldre namn på Kina', plats: 'Kina', lon: 113.3, lat: 23.1, tid: '1500-talet', bet: 'Kina', text: 'I Kina växte en söt citrusfrukt. Portugisiska sjömän tog med sig sorten till Europa, där man mest kände till sura pomeranser.'},
     {ord: 'appelsina', sprak: 'nederländska', plats: 'Amsterdam', lon: 4.9, lat: 52.4, via: [[112, 10], ...KAP], tid: '1600-talet', bet: 'äpple från Kina', text: 'Vad ska en okänd frukt heta? Nederländarna tog appel, äpple, och satte Sina efter.'},
     {ord: 'appelsine', sprak: 'lågtyska', plats: 'Hamburg', lon: 10, lat: 53.55, tid: '1600-talet', bet: 'apelsin', text: 'I norra Tyskland blev a:et på slutet ett e.'},
     {ord: 'apelsin', ...SVE, tid: '1689', bet: 'apelsin', text: 'Ordet är känt i svenskan från 1689. Få tänker på att de säger Kinaäpple när de köper apelsiner.'}],
