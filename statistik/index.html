@@ -48,10 +48,31 @@ th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)
 th{color:var(--muted);font-weight:500}
 .egen{display:flex;gap:10px;align-items:center;margin-top:20px;color:var(--muted)}
 .egen input{width:18px;height:18px;flex:none}
+#flikar{display:flex;gap:6px;max-width:1080px;margin:0 auto 22px}#flikar a{color:var(--text);text-decoration:none;padding:9px 18px;border-radius:10px;background:var(--panel)}#flikar a[aria-current]{background:var(--text);color:var(--bg);font-weight:700}#flikar a:last-child{margin-left:auto;background:none;color:var(--muted)}
+#spelare{max-width:720px}#spelare>p{color:var(--muted);margin:4px 0 16px}#spelare h2{margin:28px 0 10px}
+#sok{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;margin-bottom:12px}
+#lista>div,#borta>div{background:var(--panel);border-radius:14px;margin-bottom:8px}
+.rad{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:10px 14px;cursor:pointer;border-radius:14px}div.rad{cursor:default}
+.rad>span:nth-child(2){flex:1;min-width:0}.rad b{display:block;font-size:18px;overflow-wrap:anywhere}.rad small{color:var(--muted);font-size:14px}
+.fig{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;font:28px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.andra{padding:4px 14px 16px}.andra label{color:var(--muted);display:block;margin-bottom:4px}.andra input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px}
+.val2{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin:14px 0}.val2 button{padding:0;width:48px;height:48px;border:3px solid transparent}.val2 button[aria-pressed=true]{border-color:var(--gul);box-shadow:0 0 0 3px var(--gul)}
+.knappar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.knappar button{min-height:44px}.knappar .ok{background:var(--gul);color:#14162a;font-weight:700;border:0}.knappar .bort{margin-left:auto;color:#ff9db0}
+#besked{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:12px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}#besked button{color:var(--text)}
 @media(max-width:520px){.tal{gap:8px}.tal .kort{padding:12px}.tal b{font-size:24px}.tal span{font-size:13px}}
 </style>
 </head>
 <body>
+<nav id="flikar" aria-label="Sidor"><a href="#spelare">Spelare</a><a href="#besok">Besök</a><a href="../">Alla spel</a></nav>
+<main id="spelare" class="vidd" hidden>
+  <h1>Spelare</h1>
+  <p>Tryck på en spelare för att byta namn eller figur. Ändringen gäller i alla spel.</p>
+  <input id="sok" type="search" placeholder="Sök namn" aria-label="Sök namn" autocomplete="off">
+  <p class="fel" id="sfel" role="alert"></p>
+  <div id="lista"></div>
+  <section id="bortadel" hidden><h2>Borttagna</h2><p class="not">De går att ta tillbaka i 30 dagar, med alla framsteg kvar.</p><div id="borta" style="margin-top:10px"></div></section>
+</main>
+<div id="besked" role="status" hidden></div>
 <form id="login" class="kort" hidden>
   <h1>Statistik</h1>
   <label for="epost">E-post</label><input id="epost" type="email" autocomplete="username" required>
@@ -88,6 +109,7 @@ th{color:var(--muted);font-weight:500}
   <label class="egen"><input type="checkbox" id="egen"> Räkna inte mina egna besök i den här webbläsaren</label>
 </div>
 
+<script src="../vem.js?3"></script>
 <script>
 const BAS = 'https://jisleyrtpojsfjtlbplp.supabase.co';
 const NYCKEL = 'sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG'; // publik nyckel, datan skyddas av inloggningen
@@ -210,7 +232,73 @@ $('val').onclick = e => { const b = e.target.closest('button'); if (b) { dagar =
 $('egen').checked = !!lager.las('statistik_raknas_inte');
 $('egen').onchange = e => lager.skriv('statistik_raknas_inte', e.target.checked ? '1' : null);
 let vant; addEventListener('resize', () => { clearTimeout(vant); vant = setTimeout(diagram, 100); });
-session ? hamta() : visaLogin();
+
+/* ---------- spelare: öppet för alla, ingen inloggning ---------- */
+let folk = [], oppen = null, spelnamn = {}, beskedTid;
+const { figurer: FIGUR, farger: FARG, ljud, likhet } = window.VemSpelar;
+async function rpc(namn, data = {}) {
+  const r = await fetch(`${BAS}/rest/v1/rpc/${namn}`, { method:'POST', headers:{ apikey:NYCKEL, 'Content-Type':'application/json' }, body:JSON.stringify(data) });
+  if (!r.ok) throw new Error(namn + ' ' + r.status); return r.json();
+}
+const FEL = { finns:'Det finns redan en spelare med samma namn och figur. Välj en annan figur.', namn:'Skriv ett namn med 1 till 16 tecken.', vanta:'Det har gjorts många ändringar härifrån nyss. Vänta en stund och försök igen.', nat:'Det gick inte att nå databasen. Försök igen om en stund.', borta:'Spelaren finns inte längre.' };
+const nar = s => { if (!s) return 'aldrig'; const d = new Date(s), n = Math.round((new Date().setHours(12,0,0,0) - new Date(d).setHours(12,0,0,0)) / 864e5); return n < 1 ? 'i dag' : n < 2 ? 'i går' : n < 7 ? `för ${n} dagar sedan` : d.toLocaleDateString('sv-SE', { day:'numeric', month:'short', year:'numeric' }); };
+function disk(f, namn = 'span'){ const e = el(namn, FIGUR[f][0], 'fig'); e.style.background = FARG[f % FARG.length]; return e; }
+function besked(text, knapp, gor){
+  const b = $('besked'); clearTimeout(beskedTid); b.replaceChildren(el('span', text)); b.hidden = false;
+  if (knapp) { const k = el('button', knapp); k.onclick = () => { b.hidden = true; gor(); }; b.append(k); }
+  beskedTid = setTimeout(() => b.hidden = true, knapp ? 9000 : 3500);
+}
+async function hamtaFolk(){
+  try { folk = await rpc('spelare_alla'); $('sfel').textContent = ''; } catch (e) { $('sfel').textContent = FEL.nat; return; }
+  ritaFolk();
+}
+function info(s){ const n = s.spel.length; return (n ? `${n} spel, senast ${nar(s.senast)}` : `Inte klarat något än, skapad ${nar(s.skapad)}`); }
+function ritaFolk(){
+  const q = $('sok').value.trim(), traff = s => !q || s.namn.toLowerCase().includes(q.toLowerCase()) || likhet(q, s.namn) > 0;
+  const kvar = folk.filter(s => !s.borttagen && traff(s)), borta = folk.filter(s => s.borttagen && traff(s));
+  $('lista').replaceChildren(...kvar.map(rad)); if (!kvar.length) $('lista').append(el('p', q ? 'Ingen spelare heter så.' : 'Inga spelare än.', 'not'));
+  $('bortadel').hidden = !borta.length;
+  $('borta').replaceChildren(...borta.map(s => {
+    const d = el('div'), r = el('div', null, 'rad'), t = el('span'), k = el('button', 'Ta tillbaka');
+    t.append(el('b', s.namn), el('small', 'Togs bort ' + nar(s.borttagen))); k.onclick = () => tillbaka(s, k); r.append(disk(s.figur), t, k); d.append(r); return d;
+  }));
+}
+function rad(s){
+  const d = el('div'), k = el('button', null, 'rad'), t = el('span'), ar = oppen === s.id;
+  k.dataset.id = s.id; k.setAttribute('aria-expanded', ar); t.append(el('b', s.namn), el('small', info(s))); k.append(disk(s.figur), t, el('small', ar ? 'Stäng' : 'Ändra'));
+  k.onclick = () => { oppen = ar ? null : s.id; ritaFolk(); document.querySelector(`[data-id="${s.id}"]`)?.focus(); };
+  d.append(k); if (ar) d.append(formular(s)); return d;
+}
+function formular(s){
+  const f = el('form', null, 'andra'), l = el('label', 'Namn'), i = el('input'), val = el('div', null, 'val2'), fe = el('p', null, 'fel'), kn = el('div', null, 'knappar'), ok = el('button', 'Spara', 'ok'), bort = el('button', 'Ta bort', 'bort');
+  let fig = s.figur; i.id = 'namn'; l.htmlFor = 'namn'; i.maxLength = 16; i.value = s.namn; i.autocomplete = 'off'; i.spellcheck = false; bort.type = 'button'; fe.setAttribute('role', 'alert');
+  FIGUR.forEach((x, n) => { const b = disk(n, 'button'); b.type = 'button'; b.setAttribute('aria-label', x[1]); b.setAttribute('aria-pressed', n === fig); b.onclick = () => { fig = n; [...val.children].forEach((y, m) => y.setAttribute('aria-pressed', m === n)); }; val.append(b); });
+  const kor = async (knapp, namn) => {
+    knapp.disabled = true; fe.textContent = '';
+    try { const r = await rpc('spelare_andra', { p_id:s.id, p_nyckel:null, p_namn:namn, p_ljud:namn ? ljud(namn) : '', p_figur:fig }); if (r.fel || !r.ok) { fe.textContent = FEL[r.fel || 'borta']; return false; } oppen = null; await hamtaFolk(); return true; }
+    catch (e) { fe.textContent = FEL.nat; return false; } finally { knapp.disabled = false; }
+  };
+  f.onsubmit = async e => { e.preventDefault(); const n = i.value.trim().replace(/\s+/g, ' '); if (!n || !ljud(n)) { fe.textContent = FEL.namn; return; } if (await kor(ok, n)) besked('Sparat.'); };
+  bort.onclick = async () => { fig = s.figur; if (await kor(bort, '')) besked(`${s.namn} är borttagen.`, 'Ångra', () => tillbaka(s)); };
+  kn.append(ok, bort); f.append(l, i, val);
+  if (s.spel.length) f.append(el('p', 'Har spelat ' + s.spel.map(x => spelnamn[x] || x).join(', ') + '.', 'not'));
+  f.append(fe, kn); return f;
+}
+async function tillbaka(s, k){
+  if (k) k.disabled = true;
+  try { const r = await rpc('spelare_tillbaka', { p_id:s.id }); if (r.fel || !r.ok) besked(r.fel === 'finns' ? 'Det finns en ny spelare med samma namn och figur. Byt figur på den först.' : FEL[r.fel || 'borta']); else besked(`${s.namn} är tillbaka.`); await hamtaFolk(); }
+  catch (e) { besked(FEL.nat); } finally { if (k) k.disabled = false; }
+}
+$('sok').oninput = ritaFolk;
+fetch('../index.html').then(r => r.text()).then(t => { for (const m of t.matchAll(/\{id:'([^']+)', name:'([^']+)'/g)) spelnamn[m[1]] = m[2]; if (oppen) return; ritaFolk(); }).catch(() => {});
+
+function visaFlik(){
+  const besok = location.hash === '#besok';
+  document.querySelectorAll('#flikar a').forEach(a => a.hash === (besok ? '#besok' : '#spelare') && a.pathname === location.pathname ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('spelare').hidden = besok; $('login').hidden = true; $('sida').hidden = true; document.title = (besok ? 'Statistik' : 'Spelare') + ' – Spelsidan';
+  if (besok) session ? hamta() : visaLogin(); else hamtaFolk();
+}
+addEventListener('hashchange', visaFlik); visaFlik();
 </script>
 </body>
 </html>

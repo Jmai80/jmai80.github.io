@@ -74,7 +74,7 @@
 
   window.VemSpelar = opt => {
     const spel = opt.spel, fk = id => `spelare-f-${spel}-${id}`, fuse = (a, b) => a == null ? b : b == null ? a : opt.sammanfoga(a, b);
-    // mina: spelare som använts på den här enheten, senaste först. nycklar: de som skapats här.
+    // mina: spelare som använts på den här enheten, senaste först. nycklar: de som skapats här (används inte längre, alla får ändra alla).
     const mina = () => las('spelare-mina') || [], nycklar = () => las('spelare-nycklar') || {}, listk = 'spelare-lista-' + spel;
     let alla = las(listk) || [], aktiv = null, rot = null, svar = null, nat = true;
 
@@ -144,6 +144,7 @@
     const stor1 = n => { n = n.trim().replace(/\s+/g, ' '); return n.charAt(0).toUpperCase() + n.slice(1); };
     const lediga = (namn, lista) => { const t = new Set(lista.filter(s => s.namn.toLowerCase() === namn.toLowerCase()).map(s => s.figur)); return FIGUR.map((_, i) => i).filter(i => !t.has(i)); };
     const VANTA = 'Det har kommit många nya spelare härifrån nyss. Vänta en stund och försök igen.';
+    const MANGA = 'Det har gjorts många ändringar härifrån nyss. Vänta en stund och försök igen.';
     // Vilka finns som heter något liknande? Hämtar även deras framsteg, så att man känner igen sig.
     async function sok(namn) {
       const r = (await rpc('spelare_sok', { p_ljud: ljud(namn) || stad(namn) })).map(s => [likhet(namn, s.namn), s]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -152,10 +153,10 @@
     async function skapa(namn, f) { const r = await rpc('spelare_ny', { p_namn: namn, p_ljud: ljud(namn) || stad(namn), p_figur: f, p_spel: spel }); if (r.id) { skriv('spelare-nycklar', { ...nycklar(), [r.id]: r.nyckel }); skriv(fk(r.id), { d: {}, v: 1, o: false }); } return r; }
 
     function vyVem(ref) {
-      const m = mina(), egna = nycklar();
+      const m = mina();
       visa(`<h2>Vem spelar?</h2><ul class="alla"><li><button id="ny"><span class="f plus" aria-hidden="true">+</span><b>Ny spelare</b></button></li>${alla.map(s => `<li class="${s.id === m[0] ? 'senast' : ''}">${kort(s)}</li>`).join('')}</ul>
         ${nat ? '' : '<p><small>Inget nät just nu. Det går att spela ändå, och allt skickas när nätet är tillbaka.</small></p>'}
-        <div class="rad"><button class="vit" id="leta">Hittar du inte dig själv?</button>${alla.some(s => egna[s.id]) ? '<button class="lank" id="andra">Ändra spelare</button>' : ''}<button class="lank" id="utan">Spela utan namn</button></div>`, ref);
+        <div class="rad"><button class="vit" id="leta">Hittar du inte dig själv?</button>${alla.length ? '<button class="lank" id="andra">Ändra spelare</button>' : ''}<button class="lank" id="utan">Spela utan namn</button></div>`, ref);
       q.alla('[data-id]').forEach(b => b.onclick = () => vald(alla.find(s => s.id === b.dataset.id))); pa('#ny', () => vyNamn()); pa('#leta', () => vyNamn(true)); pa('#andra', vyLista); pa('#utan', () => { aktiv = null; stang(null); });
       const u = q('#utan'); vyVem.lever = () => rot && q('#utan') === u;
     }
@@ -212,15 +213,15 @@
     }
 
     function vyLista() {
-      const egna = nycklar(); visa(`<h2>Ändra spelare</h2><p>Här är de spelare som har skapats på den här enheten.</p><ul class="alla">${alla.filter(s => egna[s.id]).map(s => `<li>${kort(s)}</li>`).join('')}</ul><button class="stor" id="bak">Tillbaka</button>`);
+      visa(`<h2>Ändra spelare</h2><p>Vem vill du ändra? Det nya namnet syns i alla spel.</p><ul class="alla">${alla.map(s => `<li>${kort(s)}</li>`).join('')}</ul><button class="stor" id="bak">Tillbaka</button>`);
       q.alla('[data-id]').forEach(b => b.onclick = () => vyAndra(alla.find(s => s.id === b.dataset.id))); pa('#bak', () => vyVem());
     }
     function vyAndra(s) {
-      let f = s.figur; const anrop = (namn, lj) => rpc('spelare_andra', { p_id: s.id, p_nyckel: nycklar()[s.id], p_namn: namn, p_ljud: lj, p_figur: f });
+      let f = s.figur; const anrop = (namn, lj) => rpc('spelare_andra', { p_id: s.id, p_nyckel: null, p_namn: namn, p_ljud: lj, p_figur: f });
       visa(`<h2>Ändra ${esc(s.namn)}</h2><input id="n" maxlength="16" aria-label="Namn" autocomplete="off" spellcheck="false">${figurer(FIGUR.map((_, i) => i), f)}<div class="rad"><button class="stor">Spara</button><button class="lank" id="bak">Tillbaka</button><button class="lank" id="bort">Ta bort ${esc(s.namn)}</button></div>`);
       q('#n').value = s.namn; figval(x => f = x); pa('#bak', vyLista);
-      pa('.stor', e => { const n = stor1(q('#n').value); if (!stad(n)) return fel('Skriv ett namn.'); kor(e.currentTarget, async () => { const r = await anrop(n, ljud(n) || stad(n)); if (r.fel) return fel('Det finns redan en med samma namn och figur. Välj en annan figur.'); await hamta(); vyLista(); }); });
-      pa('#bort', e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = `Säker? Allt ${s.namn} har klarat försvinner, i alla spel. Tryck igen.`; return; } kor(b, async () => { await anrop('', ''); const k = nycklar(); delete k[s.id]; skriv('spelare-nycklar', k); if (aktiv === s.id) aktiv = null; glom(s.id); vyVem(); }); });
+      pa('.stor', e => { const n = stor1(q('#n').value); if (!stad(n)) return fel('Skriv ett namn.'); kor(e.currentTarget, async () => { const r = await anrop(n, ljud(n) || stad(n)); if (r.fel === 'vanta') return fel(MANGA); if (r.fel) return fel('Det finns redan en med samma namn och figur. Välj en annan figur.'); await hamta(); vyLista(); }); });
+      pa('#bort', e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = `Säker? ${s.namn} försvinner i alla spel. Tryck igen.`; return; } kor(b, async () => { const r = await anrop('', ''); if (r.fel) return fel(MANGA); const k = nycklar(); delete k[s.id]; skriv('spelare-nycklar', k); if (aktiv === s.id) aktiv = null; glom(s.id); vyVem(); }); });
     }
 
     return {
@@ -228,7 +229,7 @@
       valj() { if (svar) return Promise.resolve(null); return new Promise(ok => { svar = ok; if (osparade().length) snart(0); oppnaVem(); }); },
     };
   };
-  window.VemSpelar.likhet = likhet;
+  window.VemSpelar.likhet = likhet; window.VemSpelar.figurer = FIGUR; window.VemSpelar.farger = FARG; window.VemSpelar.ljud = n => ljud(n) || stad(n); // till /statistik
   window.VemSpelar.storst = (a, b) => { const ut = { ...a }; for (const k in b) ut[k] = Math.max(ut[k] || 0, b[k]); return ut; }; // { nyckel: tal }
   // Ett id för enheten, till saker som räknas ihop från flera enheter (se glimmergalopp)
   window.VemSpelar.enhet = () => { let e = las('spelare-enhet'); if (!e) skriv('spelare-enhet', e = Math.random().toString(36).slice(2, 10)); return e; };

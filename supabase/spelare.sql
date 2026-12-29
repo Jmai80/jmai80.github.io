@@ -1,6 +1,6 @@
 -- "Vem spelar?" för alla spel (projekt cityguess). Används av vem.js.
 -- En öppen lista, som en topplista: man skriver sitt namn en gång och finns sedan på alla enheter.
--- Vem som helst kan fortsätta som vem som helst. Bara enheten som skapade spelaren har nyckeln för att ändra eller ta bort.
+-- Vem som helst kan fortsätta som vem som helst. Från början kunde bara enheten som skapade spelaren ändra den. Se spelare-andras-av-alla.sql, som körs efteråt.
 -- Tabellerna går inte att nå direkt, bara genom funktionerna nedan.
 create table public.spelare (
   id uuid primary key default gen_random_uuid(),
