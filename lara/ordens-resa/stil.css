@@ -1,0 +1,89 @@
+/* Ordens resa: en skolkarta av bokstäver */
+:root{--hav:#cde4ec;--blackt:#14213d;--rod:#d3222f;--bla:#1f5fbf;--papper:#fff;--dov:#4d5a75;--ord:Alegreya,"Skrift",Georgia,serif;--text:"Alegreya Sans","Skrift",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--hav);color:var(--blackt);font:400 19px/1.42 var(--text)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#linjer{touch-action:none;cursor:grab}#linjer.drar{cursor:grabbing}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--blackt);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.dold{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Lappar på kartan */
+#lappar{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lapp{position:absolute;left:0;top:0;white-space:nowrap;font:800 21px/1 var(--ord);padding:6px 10px 7px;border-radius:3px;background:#fff;color:var(--blackt);box-shadow:0 0 0 1.5px var(--blackt);will-change:transform}
+button.lapp{pointer-events:auto}
+button.lapp:hover,button.lapp.vald{background:var(--blackt);color:#fff}
+.lapp.hemma{background:var(--rod);color:#fff;box-shadow:none}
+.lapp.resande{background:var(--rod);color:#fff;box-shadow:none;font-size:30px;padding:7px 13px 9px;z-index:3}
+.lapp.forr{font-size:18px;opacity:.94}
+.lapp.slakt{color:var(--rod);box-shadow:0 0 0 1.5px var(--rod);font-size:20px;animation:in .35s both}
+.lapp.slakt.g1{color:var(--bla);box-shadow:0 0 0 1.5px var(--bla)}
+.lapp small{font:400 14px/1 var(--text);margin-left:6px;color:var(--dov)}
+@keyframes in{from{opacity:0}}
+
+/* Panelen */
+#panel{position:fixed;left:20px;top:20px;width:min(410px,calc(100% - 40px));max-height:calc(100% - 40px);display:flex;flex-direction:column;background:var(--papper);border-radius:4px;overflow:hidden;box-shadow:0 0 0 2px var(--blackt),0 14px 34px -12px rgba(20,33,61,.4)}
+#panel .inre{overflow:auto;padding:24px 26px 22px;position:relative;overscroll-behavior:contain}#panel>.stor{flex:none;width:auto;margin:0 26px 22px}
+h1{font:800 54px/.95 var(--ord);letter-spacing:-.02em;margin-bottom:12px}
+.lista{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 18px;padding:0;list-style:none}
+.lista button{font:800 21px/1 var(--ord);padding:9px 11px 10px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--blackt);min-height:42px}
+.lista button:hover{background:var(--blackt);color:#fff}
+.lista .hemma{background:var(--rod);color:#fff;box-shadow:none}.lista .hemma:hover{background:#a81722}
+.sokrad{display:flex;gap:8px;margin:16px 0 12px}
+#sok{flex:1;min-width:0;font:400 19px/1 var(--text);color:inherit;min-height:46px;padding:0 12px;border:0;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--blackt)}#sok::placeholder{color:var(--dov);opacity:1}
+.slump{flex:none;min-height:46px;padding:0 16px;border-radius:3px;background:var(--blackt);color:#fff;font-weight:700}.slump:hover{background:#27396a}
+.amnen{list-style:none;padding:0;margin:0 0 10px}.amnen li{border-top:1.5px solid #c9d3e2}.amnen li:last-child{border-bottom:1.5px solid #c9d3e2}
+.amnen button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;font:800 21px/1.1 var(--ord);background:linear-gradient(var(--rod),var(--rod)) 0 100%/var(--del) 3px no-repeat}.amnen button:hover{color:var(--rod)}.amnen small{font:400 16px/1 var(--text);color:var(--dov)}
+.tomt{margin:4px 0 14px}h1.mindre{font-size:40px;line-height:1;padding-right:90px}
+.rad{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lank{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;display:inline-flex;align-items:center}
+.stor{display:block;width:100%;min-height:52px;padding:10px 18px;margin-top:16px;border-radius:3px;background:var(--blackt);color:#fff;font-weight:700;font-size:20px;text-align:center}
+.stor:hover{background:#27396a}.stor[disabled]{background:#8a93a8;cursor:default}
+
+/* Bokstavsstegen */
+#stege{position:relative;margin:4px 0 14px}
+#stege svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#stege path{fill:none;stroke:var(--rod);stroke-width:2.5;stroke-linecap:round}
+#stege path.byte{stroke:#e9a23b}#stege path.slut{stroke:#aab4c6;stroke-dasharray:2 5}
+.steg{display:block;position:relative;width:100%;padding:0 0 26px}
+.steg.nu{padding-bottom:0}
+.steg .ord{display:flex;font:800 var(--st,42px)/1.06 var(--ord)}
+.steg .ord span{flex:none;text-align:center;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+.steg .ny{color:#b86e00}
+.steg .var{position:relative;display:inline-block;background:var(--papper);padding-right:8px;font-size:16px;line-height:1.2;color:var(--dov)}
+.steg .var b{font:700 19px/1 "Skrift",var(--text);color:var(--blackt);margin-right:6px}
+.steg:not(.nu):hover .ord{color:var(--rod)}
+.steg:not(.nu) .ord{color:#3d4a68}
+.bet{font-weight:700}
+.nytt{animation:in .5s .1s both}
+.fraga{font-weight:700;margin:14px 0 8px}
+.val{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.val button{font:800 21px/1.1 var(--ord);min-height:46px;padding:6px 12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--blackt)}
+.val button:hover,.val [aria-pressed=true]{background:var(--blackt);color:#fff}
+.svar{margin-top:12px;padding-top:12px;border-top:2px solid var(--blackt)}
+.svar b{color:var(--rod)}
+
+dialog{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100% - 40px);padding:26px 28px;border:0;border-radius:4px;color:var(--blackt);box-shadow:0 0 0 2px var(--blackt);overflow:auto}
+dialog::backdrop{background:rgba(20,33,61,.55)}
+dialog h2{font:800 32px/1.1 var(--ord);margin-bottom:10px}dialog h3{font-size:19px;margin:14px 0 4px}dialog p{margin-bottom:10px}dialog ul{padding-left:20px;margin-bottom:8px}dialog a{color:inherit}
+
+/* Telefon stående: kartan överst, panelen underst */
+@media (max-width:760px) and (orientation:portrait){
+  body{font-size:17px}
+  #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:60%;border-radius:0;box-shadow:0 -2px 0 var(--blackt)}
+  h1{font-size:38px;margin-bottom:6px}.lista{margin:10px 0 6px;gap:6px}.lista button{font-size:19px;padding:8px 9px;min-height:40px}
+  .lapp{font-size:17px;padding:4px 7px 5px}.lapp.resande{font-size:24px;padding:5px 10px 7px}.lapp.forr,.lapp.slakt{font-size:15px}.lapp small{display:none}
+  .hem .lapp:not(.hemma){font-size:14px;padding:3px 5px 4px}
+  .steg{padding-bottom:20px}#panel .inre{padding:12px 16px}#panel>.stor{margin:0 16px 12px;min-height:46px}.alla{position:absolute;right:16px;top:4px;z-index:2}.val button{min-height:42px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body{font-size:16px}#panel{left:8px;top:8px;width:min(330px,46%);max-height:calc(100% - 16px)}#panel .inre{padding:10px 14px}#panel>.stor{margin:0 14px 10px;min-height:42px}.alla{position:absolute;right:14px;top:0;z-index:2}
+  h1{font-size:32px;margin-bottom:6px}.lista{margin:8px 0;gap:5px}.lista button{font-size:17px;padding:7px 8px;min-height:38px}
+  .steg{padding-bottom:20px}.lapp{font-size:16px;padding:4px 7px 5px}.lapp.resande{font-size:22px}.lapp.forr,.lapp.slakt{font-size:15px}.lapp small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.inre>.alla{position:absolute;right:26px;top:10px;z-index:2}
+@media (max-width:760px) and (orientation:portrait){h1.mindre{font-size:28px;padding-right:96px}.inre>.alla{right:16px;top:4px}.sokrad{margin:8px 0}.amnen{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.amnen button{font-size:18px;min-height:42px}.amnen li:nth-last-child(2){border-bottom:1.5px solid #c9d3e2}}
+@media (max-height:520px) and (orientation:landscape){h1.mindre{font-size:26px;padding-right:84px}.inre>.alla{right:14px;top:0}.sokrad{margin:6px 0}#sok,.slump{min-height:42px;font-size:16px}.amnen button{font-size:17px;min-height:38px}}
+.nyckel{font-size:.86em;line-height:1.3;color:var(--dov);margin-bottom:12px}.nyckel b{color:var(--rod)}.nyckel .gul{color:#a86400}
