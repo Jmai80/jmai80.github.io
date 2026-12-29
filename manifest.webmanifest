@@ -1,6 +1,6 @@
 {
-  "name": "No Cap Spel",
-  "short_name": "No Cap Spel",
+  "name": "Spelsidan",
+  "short_name": "Spelsidan",
   "description": "Racing, skräck, frågesport, ordpussel och mattespel. Spela direkt i webbläsaren.",
   "lang": "sv",
   "start_url": "./",
