@@ -687,12 +687,13 @@ function lbAfterRun(score,coins,secs){
 const lbMiss=grans=>'Den här gången räckte det inte till topp '+LBMAX+'.'+(grans?' Du behöver mer än '+grans+' poäng.':'');
 async function lbKoll(run){let rows=null;$('#lbMsg').textContent='Kollar topplistan …';try{rows=await lbTop(LBMAX)}catch(e){}
   if(run!==lbRun||run.saved)return;const ok=!rows||rows.length<LBMAX||run.score>rows[LBMAX-1].score;
+  if(ok&&VR.on&&state==='over'){VR.plats=rows?rows.filter(x=>x.score>=run.score).length+1:0;tavla.oppna(store.get('name',''));VR.skriv=true;VR.skrivT=t}
   $('#lbSave').classList.toggle('off',!ok);$('#lbMsg').textContent=ok?(rows?'Du kom in på topp '+LBMAX+'! Spara ditt resultat.':'Spara ditt resultat i topplistan!'):lbMiss(rows[LBMAX-1].score)}
 async function saveScore(){
   if(!lbRun||lbRun.saved)return;
   const name=lbClean($('#lbName').value);
   if(!name){$('#lbMsg').textContent='Skriv ditt namn först.';$('#lbName').focus();return}
-  store.set('name',name);$('#lbBtn').disabled=true;$('#lbMsg').textContent='Sparar …';
+  store.set('name',name);Bokstaver.minns(name);$('#lbBtn').disabled=true;$('#lbMsg').textContent='Sparar …';
   try{
     const r=await lbCall(LB_URL,{method:'POST',headers:lbHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),
       body:JSON.stringify({name,score:lbRun.score,coins:lbRun.coins,seconds:lbRun.seconds})});
@@ -880,13 +881,37 @@ const plate=new THREE.Mesh(new THREE.CircleGeometry(200,40),M(0x82d25f));plate.r
 function panel(w,h,wm){const c=document.createElement('canvas');c.width=w;c.height=h;const tx=new THREE.CanvasTexture(c);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*h/w),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false,fog:false}));
   m.renderOrder=50;m.visible=false;scene.add(m);return {m,g:c.getContext('2d'),tx,w,h,key:''}}
-const hudP=panel(1024,320,6.4),menuP=panel(1024,760,3),platsP=panel(760,300,5);
+const hudP=panel(1024,320,6.4),menuP=panel(1024,760,3),platsP=panel(760,300,5),tbP=panel(1024,770,2.3);
 const F=(px,f)=>px+'px '+(f||"'Lilita One',Arial Black,sans-serif");
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function txt(g,s,x,y,font,col,line){g.font=font;g.textBaseline='middle';if(line){g.lineJoin='round';g.lineWidth=line;g.strokeStyle='#1b1440';g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function coinDot(g,x,y,r){g.fillStyle='#b07400';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#ffc832';g.beginPath();g.arc(x,y,r*.8,0,7);g.fill()}
 
-const VR={on:false,session:null,view:store.get('vrview','chase'),base:{x:0,y:1.6,z:0,yaw:0},calib:true,head:null,duck:false,dip:0,msg:'',msgCol:'#fff',msgT:0,hudT:0,overAt:0,pads:{}};
+/* Kopia av ../src/bokstaver.js: ändra där först. */
+class Bokstaver {
+  constructor(max, typsnitt, f) { this.max = max; this.typsnitt = typsnitt; this.f = f; this.text = ''; this.v = 0; this.k = []; }
+  static namn() { try { const a = JSON.parse(localStorage.getItem('vr_namn')); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x).slice(0, 8) : []; } catch (e) { return []; } }
+  static minns(n) { try { localStorage.setItem('vr_namn', JSON.stringify([n, ...Bokstaver.namn().filter(x => x.toLowerCase() !== n.toLowerCase())].slice(0, 8))); } catch (e) {} }
+  oppna(extra) {
+    this.text = ''; const namn = [...new Set([...Bokstaver.namn(), ...(extra ? [extra] : [])])].slice(0, 4), k = this.k = []; let y = 250;
+    if (namn.length) { const b = (944 - 12 * (namn.length - 1)) / namn.length; namn.forEach((n, i) => k.push({ typ: 'namn', t: n, x: 40 + i * (b + 12), y, b, h: 74, r: 0 })); y += 92; }
+    [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ-'].forEach((c, i) => k.push({ typ: 'tecken', t: c, x: 40 + (i % 10) * 95.6, y: y + Math.floor(i / 10) * 96, b: 84, h: 84, r: 1 + Math.floor(i / 10) })); y += 296;
+    [['avbryt', 'Hoppa över', 250], ['mellan', 'Mellanslag', 250], ['sudda', 'Sudda', 190], ['klar', 'Klar', 218]].reduce((x, [typ, t, b]) => { k.push({ typ, t, x, y, b, h: 88, r: 4 }); return x + b + 12; }, 40); this.hojd = y + 88 + 34; this.v = namn.length ? 0 : k.findIndex(q => q.typ === 'tecken'); this.n = (this.n || 0) + 1;
+  }
+  get nyckel() { return 'tb' + this.n + '|' + this.text + '|' + this.v; }
+  get namnet() { return this.text.trim(); }
+  peka(x, y) { const i = this.k.findIndex(q => x > q.x - 6 && x < q.x + q.b + 6 && y > q.y - 6 && y < q.y + q.h + 6); if (i >= 0) this.v = i; return i >= 0; }
+  flytta(dx, dy) { const a = this.k[this.v]; if (dx) { const rad = this.k.filter(q => q.r === a.r), i = rad.indexOf(a); this.v = this.k.indexOf(rad[(i + dx + rad.length) % rad.length]); } else if (dy) { const rn = [...new Set(this.k.map(q => q.r))], r = rn[(rn.indexOf(a.r) + dy + rn.length) % rn.length], m = a.x + a.b / 2; this.v = this.k.indexOf(this.k.filter(q => q.r === r).sort((p, q) => Math.abs(p.x + p.b / 2 - m) - Math.abs(q.x + q.b / 2 - m))[0]); } }
+  sudda() { this.text = this.text.slice(0, -1); }
+  tryck() { const q = this.k[this.v]; if (q.typ === 'avbryt') return 'avbryt'; if (q.typ === 'namn') { this.text = q.t; return 'klar'; } if (q.typ === 'sudda') this.sudda(); else if (q.typ === 'klar') return this.namnet ? 'klar' : null; else if (this.text.length < this.max) { if (q.typ === 'mellan') { if (this.text && !/[ -]$/.test(this.text)) this.text += ' '; } else this.text += !this.text || /[ -]$/.test(this.text) ? q.t : q.t.toLowerCase(); } return null; }
+  rita(g, b, h, rubrik) {
+    const f = this.f, T = this.typsnitt, rr = (x, y, w, i, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + i, r); g.arcTo(x + w, y + i, x, y + i, r); g.arcTo(x, y + i, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }; g.clearRect(0, 0, b, h); g.fillStyle = f.bg; rr(0, 0, b, this.hojd, 44); g.fill(); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = f.rubrik; g.font = `800 58px ${T}`; g.fillText(rubrik, b / 2, 62, b - 80);
+    g.fillStyle = f.falt; rr(40, 112, b - 80, 112, 20); g.fill(); g.fillStyle = f.faltText; g.font = `800 76px ${T}`; g.fillText(this.text + (this.text.length < this.max ? '_' : ''), b / 2, 172, b - 130);
+    this.k.forEach((q, i) => { const pa = i === this.v, tom = q.typ === 'klar' && !this.namnet; g.globalAlpha = tom ? .4 : 1; g.fillStyle = pa ? f.acc : q.typ === 'klar' ? f.klar : f.rad; rr(q.x, q.y, q.b, q.h, 16); g.fill(); g.fillStyle = pa ? f.paAcc : q.typ === 'klar' ? f.klarText : f.ink; g.font = `800 ${q.typ === 'tecken' ? 56 : 40}px ${T}`; g.fillText(q.t, q.x + q.b / 2, q.y + q.h / 2 + 3, q.b - 18); }); g.globalAlpha = 1;
+  }
+}
+const tavla=new Bokstaver(16,"'Lilita One','Arial Black',sans-serif",{bg:'rgba(27,20,64,.94)',rubrik:'#ffd23f',falt:'#fff',faltText:'#1b1440',rad:'rgba(255,255,255,.17)',ink:'#fff',acc:'#ffd23f',paAcc:'#1b1440',klar:'#ff4f6d',klarText:'#fff'});
+const VR={skriv:false,skrivT:0,on:false,session:null,view:store.get('vrview','chase'),base:{x:0,y:1.6,z:0,yaw:0},calib:true,head:null,duck:false,dip:0,msg:'',msgCol:'#fff',msgT:0,hudT:0,overAt:0,pads:{}};
 const viewName=()=>VR.view==='chase'?'Bakom Sander':'Du ÄR Sander';
 function drawHud(){const {g,w,h,tx}=hudP;g.clearRect(0,0,w,h);
   g.fillStyle='rgba(27,20,64,.72)';rr(g,152,8,720,120,60);g.fill();g.textAlign='left';txt(g,String(Math.floor(score)),205,70,F(84),'#fff');coinDot(g,640,68,32);txt(g,String(nCoins),690,70,F(70),'#ffd23f');
@@ -899,7 +924,7 @@ function drawPlats(){const ny=performance.now()-LP.tid<900,key=LP.i+LP.namn+ny;i
   g.fillStyle=ny?'rgba(255,79,109,.92)':'rgba(27,20,64,.72)';rr(g,8,8,w-16,n?h-16:116,52);g.fill();const c=n?w/2+100:w/2,b=n?w-250:w-60;g.textAlign='center';
   const passa=(t,y,px,col)=>{g.font=F(px);while(px>30&&g.measureText(t).width>b)g.font=F(px-=4);txt(g,t,c,y,F(px),col)};passa(platsText(),70,78,'#fff');
   if(n){surGubbe(g,118,h/2,ny?96:84);txt(g,'Du passerade',c,146,"900 40px Nunito,sans-serif",'#fff');passa(n,222,76,'#ffd23f')}tx.needsUpdate=true}
-function drawMenu(){const key=state+VR.view+best;if(menuP.key===key)return;menuP.key=key;const {g,w,h,tx}=menuP;g.clearRect(0,0,w,h);
+function drawMenu(){const lbT=state==='over'?$('#lbMsg').textContent:'',key=state+VR.view+best+lbT;if(menuP.key===key)return;menuP.key=key;const {g,w,h,tx}=menuP;g.clearRect(0,0,w,h);
   g.fillStyle=state==='menu'?'rgba(27,20,64,.82)':'#fff';rr(g,8,8,w-16,h-16,56);g.fill();const ink=state==='menu'?'#fff':'#1b1440',c=w/2;g.textAlign='center';
   if(state==='menu'){txt(g,'CRAZY SURFER',c,92,F(116),'#ffd23f',18);
     [['Spaken åt sidan','byt fil'],['Spaken upp eller A / X','hoppa'],['Spaken ner, grepp eller huka dig','glid'],['B / Y','pausa']].forEach(([a,b],i)=>{const y=215+i*70;g.textAlign='left';txt(g,a,70,y,F(40,"900 'Nunito',sans-serif").replace(/^(\d+px) 900/,'900 $1'),'#fff');g.textAlign='right';txt(g,b,w-70,y,F(46),'#ffd23f')});g.textAlign='center'}
@@ -907,22 +932,29 @@ function drawMenu(){const key=state+VR.view+best;if(menuP.key===key)return;menuP
     txt(g,VR.rec?'NYTT REKORD!':'Rekord: '+best,c,385,F(56),VR.rec?'#ff4f6d':'#6b6590');coinDot(g,c-70,470,26);g.textAlign='left';txt(g,String(nCoins),c-25,472,F(60),ink);g.textAlign='center'}
   else{txt(g,'PAUS',c,150,F(150),'#ff4f6d');txt(g,'Sander tar en snabb paus.',c,320,F(52),ink)}
   g.fillStyle='#ffd23f';rr(g,70,535,w-140,104,40);g.fill();txt(g,(state==='menu'?'SPELA':state==='over'?'KÖR IGEN':'FORTSÄTT')+': avtryckaren eller A',c,589,F(52),'#1b1440');
-  txt(g,'B / Y byter vy. Nu: '+viewName(),c,694,F(42),ink);tx.needsUpdate=true}
+  if(lbT){let px=38;while(px>24&&(g.font=F(px),g.measureText(lbT).width>w-90))px-=2;txt(g,lbT,c,694,F(px),ink)}else txt(g,'B / Y byter vy. Nu: '+viewName(),c,694,F(42),ink);tx.needsUpdate=true}
 
 /* händer */
 const hands=[0,1].map(i=>{const g=renderer.xr.getControllerGrip(i);mesh(new THREE.SphereGeometry(.05,14,10),M(0xf2c9a5),0,0,0,g,false);const c=mesh(new THREE.CylinderGeometry(.045,.055,.12,12),M(0x2b2b35),0,0,.09,g,false);c.rotation.x=Math.PI/2;rig.add(g);return g});
 
+/* strålar att peka med på bokstavstavlan */
+const pekare=[0,1].map(i=>{const g=renderer.xr.getController(i),l=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,1,6).rotateX(Math.PI/2).translate(0,0,-.5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,fog:false,depthTest:false}));l.renderOrder=60;l.visible=false;g.add(l);rig.add(g);return {g,l,x:-99,y:-99}});
+const pM=new THREE.Matrix4(),pO=new THREE.Vector3(),pD=new THREE.Vector3();
+function vrPeka(){tbP.m.updateMatrixWorld(true);rig.updateMatrixWorld(true);pM.copy(tbP.m.matrixWorld).invert();
+  for(const p of pekare){p.l.visible=VR.skriv&&p.g.visible;if(!p.l.visible)continue;pO.setFromMatrixPosition(p.g.matrixWorld).applyMatrix4(pM);pD.set(0,0,-1).applyMatrix4(p.g.matrixWorld).applyMatrix4(pM).sub(pO);const u=-pO.z/pD.z;p.l.scale.z=1.2;if(!(u>0&&u<20))continue;
+    const x=((pO.x+pD.x*u)/2.3+.5)*1024,y=(.5-(pO.y+pD.y*u)/(2.3*770/1024))*770;if(x>0&&x<1024&&y>0&&y<770){p.l.scale.z=u;if(Math.hypot(x-p.x,y-p.y)>7&&tavla.peka(x,y)){p.x=x;p.y=y}}}}
+function vrTryck(){if(t-VR.skrivT<.7)return;pulse(.35,20);const ut=tavla.tryck();if(!ut)return;VR.skriv=false;VR.overAt=t;menuP.key='';if(ut==='klar'){$('#lbName').value=tavla.namnet;saveScore()}}
 function pulse(str,ms){if(!VR.session)return;for(const s of VR.session.inputSources){const h=s.gamepad&&s.gamepad.hapticActuators&&s.gamepad.hapticActuators[0];if(h&&h.pulse)try{const p=h.pulse(str,ms);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
-function vrConfirm(){if(state==='menu'||(state==='over'&&t-VR.overAt>.6)){VR.calib=true;startGame()}else if(state==='paused')togglePause()}
+function vrConfirm(){if(VR.skriv){vrTryck();return}if(state==='menu'||(state==='over'&&t-VR.overAt>.6)){VR.calib=true;startGame()}else if(state==='paused')togglePause()}
 function vrAlt(){if(state==='play'){togglePause();return}if(state==='dead')return;VR.view=VR.view==='chase'?'first':'chase';store.set('vrview',VR.view);sfx.click()}
 function vrInput(){
   for(const s of VR.session.inputSources){const gp=s.gamepad;if(!gp||s.hand)continue;
     const k=s.handedness,p=VR.pads[k]||(VR.pads[k]={b:[],stick:''});
     const now=[0,1,4,5].map(i=>!!(gp.buttons[i]&&gp.buttons[i].pressed)),hit=now.map((v,i)=>v&&!p.b[i]);p.b=now;
     if(hit[0]||hit[2]){if(state==='play')act('U');else vrConfirm()}
-    if(hit[1])act('D');if(hit[3])vrAlt();
+    if(VR.skriv){if(hit[3])tavla.sudda()}else{if(hit[1])act('D');if(hit[3])vrAlt()}
     const x=gp.axes.length>2?gp.axes[2]:gp.axes[0]||0,y=gp.axes.length>2?gp.axes[3]:gp.axes[1]||0,m=Math.max(Math.abs(x),Math.abs(y));
-    if(m<.35)p.stick='';else if(m>.6&&!p.stick){p.stick=Math.abs(x)>Math.abs(y)?(x>0?'R':'L'):(y>0?'D':'U');act(p.stick)}
+    if(m<.35)p.stick='';else if(m>.6&&!p.stick){p.stick=Math.abs(x)>Math.abs(y)?(x>0?'R':'L'):(y>0?'D':'U');if(VR.skriv)tavla.flytta(p.stick==='L'?-1:p.stick==='R'?1:0,p.stick==='U'?-1:p.stick==='D'?1:0);else act(p.stick)}
   }
 }
 const hq=new THREE.Quaternion(),hv=new THREE.Vector3();
@@ -941,8 +973,9 @@ function vrFrame(dt,frame){
   SD.root.visible=!first;hands.forEach(h=>h.visible=first);
   sky.position.set(ex,0,ez);
   sun.position.set(P.x+6,15,2);sun.target.position.set(P.x,0,-6);
-  const playing=state==='play'||state==='dead';hudP.m.visible=playing;platsP.m.visible=playing&&!!LP.rader;menuP.m.visible=!playing;
+  const playing=state==='play'||state==='dead';hudP.m.visible=playing;platsP.m.visible=playing&&!!LP.rader;if(state!=='over')VR.skriv=false;menuP.m.visible=!playing&&!VR.skriv;tbP.m.visible=VR.skriv;
   hudP.m.position.set(0,ey+(first?3.1:2.6),-12);platsP.m.position.set(6,ey+(first?3.3:2.8),-11.6);platsP.m.rotation.y=-.28;menuP.m.position.set(first?P.x:0,ey+(state==='menu'?1.45:.35),first?-3.4:.6);
+  tbP.m.position.set(0,ey+.02,ez-2.35);vrPeka();if(VR.skriv&&tbP.key!==tavla.nyckel){tbP.key=tavla.nyckel;tavla.rita(tbP.g,1024,770,VR.plats?'Plats '+VR.plats+'! Skriv ditt namn':'Skriv ditt namn');tbP.tx.needsUpdate=true}
   if(VR.msgT>0)VR.msgT-=dt;
   /* säkring: hinner headsetet inte med (under ca 55 bilder/s i 4 sekunder) stängs skuggorna av */
   if(state==='play'&&sun.castShadow){VR.pt=(VR.pt||0)+dt;VR.pn=(VR.pn||0)+1;if(VR.pt>4){if(VR.pn/VR.pt<55)sun.castShadow=false;VR.pt=VR.pn=0}}
@@ -952,7 +985,7 @@ function vrFrame(dt,frame){
 async function enterVR(){
   if(VR.on||VR.busy)return;VR.busy=true;initAudio();
   try{const s=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
-    s.addEventListener('end',()=>{VR.on=false;VR.session=null;if(state==='play')togglePause();sky.visible=plate.visible=hudP.m.visible=platsP.m.visible=menuP.m.visible=false;scene.background=flatBg;SD.root.visible=true;hands.forEach(h=>h.visible=false);rig.position.set(0,0,0);rig.rotation.set(0,0,0);resize();updCamera(10)});
+    s.addEventListener('end',()=>{VR.on=false;VR.session=null;if(state==='play')togglePause();sky.visible=plate.visible=hudP.m.visible=platsP.m.visible=tbP.m.visible=menuP.m.visible=false;scene.background=flatBg;SD.root.visible=true;hands.forEach(h=>h.visible=false);rig.position.set(0,0,0);rig.rotation.set(0,0,0);resize();updCamera(10)});
     s.addEventListener('visibilitychange',()=>{if(s.visibilityState!=='visible'&&state==='play')togglePause()});
     s.addEventListener('select',e=>{const i=e.inputSource;if(!i.gamepad||i.hand){if(state==='play')act('U');else vrConfirm()}});
     await renderer.xr.setSession(s);

@@ -4,6 +4,7 @@ import { OGA, LON, LAT, plats, EXP, GEM, SS, helskarm, bakgrund, vallen, Dekaler
 import { lasFigur, Figur, POSE, KLADER } from '../../../snobollskriget/src/figur.js';
 import { ljud, speldosa } from '../../../snobollskriget/src/ljud.js';
 import { VRBas, skylt, rundruta } from '../../src/bas.js';
+import { Bokstaver } from '../../src/bokstaver.js';
 import { Kamera, Gester, ritaKropp } from '../../../snobollskriget/src/rorelse.js';
 const $ = id => document.getElementById(id), V3 = THREE.Vector3, klm = (x, a, b) => Math.max(a, Math.min(b, x)), sl = (a, b) => a + Math.random() * (b - a), val = a => a[Math.floor(Math.random() * a.length)];
 const las = (k, d) => { try { return JSON.parse(localStorage.getItem('snobollskriget_' + k)) ?? d; } catch (e) { return d; } }, skriv = (k, v) => { try { localStorage.setItem('snobollskriget_' + k, JSON.stringify(v)); } catch (e) {} };
@@ -27,7 +28,7 @@ async function start() {
   scen = new THREE.Scene(); scenB = new THREE.Scene(); scenF = new THREE.Scene(); scen.environment = scenF.environment = env; kam = new THREE.PerspectiveCamera(46, 1, .05, 600); kam.rotation.order = 'YXZ';
   scenB.add(bakgrund); splatt = new Dekaler(70); skugg = new Dekaler(14, true); skugg.m.renderOrder = 1; splatt.m.renderOrder = 2; scenB.add(skugg.m, splatt.m); vallen.renderOrder = 1;
   const lykt = (u, v, y, s, r) => { const l = new THREE.PointLight('#ff9d55', s, r, 1.6); plats(u, v, y, l.position); scen.add(l); }; lykt(3.6, -4.4, 4, 9, 16); lykt(24.8, 4.3, 4, 12, 20); lykt(36, -4.6, 4, 12, 20); lykt(12, 6.2, 2.4, 5, 12); lykt(26, -7.6, 2.2, 6, 14);
-  FG = fg; FL = fl; byggArm(ar); byggBollar(); byggPartiklar(); byggPulka(); matt(); addEventListener('resize', matt); window.__spel = { S, POSE, get fi() { return fiender; }, kam, GEM, nyFiende, kasta, R, ta: p => { fro = p; }, tick, ducka, bollar: () => bollar, lage: () => lage };
+  FG = fg; FL = fl; byggArm(ar); byggBollar(); byggPartiklar(); byggPulka(); matt(); addEventListener('resize', matt); window.__spel = { poang: n => { S.poang += n; ritaPoang(); }, S, POSE, get fi() { return fiender; }, kam, GEM, nyFiende, kasta, R, ta: p => { fro = p; }, tick, ducka, bollar: () => bollar, lage: () => lage };
   $('laddar').hidden = true; meny(); vr.koppla(R, kam); vr.knapp($('vrB'), $('vrInfo')); R.setAnimationLoop(bildruta);
 }
 let splatt, skugg, FG, FL, kval = 1;
@@ -152,7 +153,7 @@ function stegVag(dt) {
   if (S.kvar <= 0 && !aktiva) { S.paus += dt; if (S.paus > 1.6) nyVag(); }
 }
 function poang(n, p, t) { S.poang += n; ritaPoang(); if (vr.on) { vrPoang(n, p, t); return; } const v = p.clone().project(kam); const e = document.createElement('b'); e.className = 'plus' + (t ? ' extra' : ''); e.textContent = (t ? t + ' ' : '') + '+' + n; e.style.left = klm((v.x * .5 + .5) * 100, 12, 88) + '%'; e.style.top = klm((.5 - v.y * .5) * 100 - 5, 12, 80) + '%'; $('hud').append(e); setTimeout(() => e.remove(), 950); }
-function ritaPoang() { $('poang').textContent = S.poang.toLocaleString('sv-SE'); $('komb').textContent = S.komb >= 3 ? `×${Math.min(5, 1 + Math.floor(S.komb / 3))}` : ''; $('vagnr').textContent = `Våg ${S.vag}`; $('varme').innerHTML = '<i></i>'.repeat(Math.max(0, S.varme)) + '<i class="tom"></i>'.repeat(5 - Math.max(0, S.varme)); $('varme').setAttribute('aria-label', `Värme ${Math.max(0, S.varme)} av 5`); }
+function ritaPoang() { platsSteg(); $('poang').textContent = S.poang.toLocaleString('sv-SE'); $('komb').textContent = S.komb >= 3 ? `×${Math.min(5, 1 + Math.floor(S.komb / 3))}` : ''; $('vagnr').textContent = `Våg ${S.vag}`; $('varme').innerHTML = '<i></i>'.repeat(Math.max(0, S.varme)) + '<i class="tom"></i>'.repeat(5 - Math.max(0, S.varme)); $('varme').setAttribute('aria-label', `Värme ${Math.max(0, S.varme)} av 5`); }
 function ritaAmmo() { $('ammo').innerHTML = '<i></i>'.repeat(S.ammo) + '<i class="tom"></i>'.repeat(6 - S.ammo); } const puls = id => { const e = $(id); e.classList.remove('puls'); void e.offsetWidth; e.classList.add('puls'); };
 let sagT; function sag(t) { if (vr.on) { vrMsg = [t, '']; vrMsgT = 2.2; return; } const e = $('sag'); e.textContent = t; e.classList.add('pa'); clearTimeout(sagT); sagT = setTimeout(() => e.classList.remove('pa'), 2300); }
 let bT; function banderoll(a, b) { $('ban1').textContent = a; $('ban2').textContent = b; $('ban').classList.add('pa'); clearTimeout(bT); bT = setTimeout(() => $('ban').classList.remove('pa'), b ? 3600 : 1900); }
@@ -161,7 +162,7 @@ let bT; function banderoll(a, b) { $('ban1').textContent = a; $('ban2').textCont
 function visa(l) { lage = l; for (const s of ['meny', 'slut', 'pausad', 'lista', 'kamera']) $(s).hidden = s !== l; $('hud').hidden = !(l === 'spel'); kamVisa(l); document.body.dataset.lage = l; }
 function rensa() { for (const f of fiender) if (!f.bort) bort(f); fiender = []; bollar = []; splatt.tom(); stank.forEach(s => s.w = 0); }
 function meny() { if (kropp.pa || kropp.steg) kroppAv(); rensa(); visa('meny'); S.varme = 5; S.vag = 1; $('rekord').textContent = rekord ? `Ditt rekord: ${rekord.toLocaleString('sv-SE')}` : ''; for (const [t, u, w] of [['vanlig', 6.2, -2.0], ['snabb', 7.4, -3.2], ['pulka', 8.6, -1.0]]) { const f = nyFiende(t); Object.assign(f, { u, w, vag: [], st: 'meny' }); } }
-function spela() { ljud.vack(); rensa(); Object.assign(S, { huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, vag: 0, sek: 0, kast: 9, traffar: 0, kastade: 0, my: 0, mp: .02 }); visa('spel'); ritaAmmo(); nyVag(); }
+function spela() { ljud.vack(); rensa(); Object.assign(S, { huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, vag: 0, sek: 0, kast: 9, traffar: 0, kastade: 0, my: 0, mp: .02 }); visa('spel'); platsStart(); ritaAmmo(); nyVag(); }
 function slut() { lage = 'dor'; ljud.slut(); for (const f of fiender) if (f.lever) f.st = 'meny'; const nytt = S.poang > rekord; if (nytt) { rekord = S.poang; skriv('rekord', rekord); } $('sPoang').textContent = S.poang.toLocaleString('sv-SE'); $('sInfo').textContent = `Du klarade dig till våg ${S.vag}. ${S.kastade ? Math.round(S.traffar / S.kastade * 100) : 0} % av bollarna träffade.${nytt ? ' Nytt rekord!' : rekord ? ` Rekordet är ${rekord.toLocaleString('sv-SE')}.` : ''}`; kollaTopp(); setTimeout(() => { if (lage === 'dor') visa('slut'); }, 1500); }
 
 /* ---------- topplistan (Supabase-projektet cityguess, tabellen snobollskriget_highscores) ---------- */
@@ -176,7 +177,7 @@ async function kollaTopp() {
   o.ok = !r || r.length < TOPP || o.poang > r[TOPP - 1].score; if (r) o.plats = r.filter(x => x.score >= o.poang).length + 1; $('lMed').textContent = !o.ok ? miss(r[TOPP - 1].score) : r ? `Du kom på plats ${o.plats}! Skriv ditt namn.` : 'Skriv ditt namn så sparas resultatet.'; $('spara').hidden = !o.ok; $('namn').value = las('namn', ''); $('sparaKnapp').disabled = false;
 }
 async function spara(namn) {
-  const o = omg; if (!o || !o.ok || o.sparad || o.sparar) return; namn = stada(namn); if (!namn) { $('lMed').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; } skriv('namn', namn); o.sparar = true; $('sparaKnapp').disabled = true; $('lMed').textContent = 'Sparar …';
+  const o = omg; if (!o || !o.ok || o.sparad || o.sparar) return; namn = stada(namn); if (!namn) { $('lMed').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; } skriv('namn', namn); Bokstaver.minns(namn); o.sparar = true; $('sparaKnapp').disabled = true; $('lMed').textContent = 'Sparar …';
   try { const [rad] = await topp('?select=id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ name: namn, score: o.poang, wave: o.vag, seconds: o.sek }) }); o.sparad = true; o.id = rad?.id; $('spara').hidden = true; $('lMed').textContent = 'Sparat!'; if (o === omg && lage === 'slut') visaLista(); }
   catch (e) { if (e.message === 'utanfor') { o.ok = false; $('spara').hidden = true; $('lMed').textContent = miss(); } else $('lMed').textContent = 'Det gick inte att spara. Kolla nätet och försök igen.'; } o.sparar = false; $('sparaKnapp').disabled = false;
 }
@@ -185,12 +186,18 @@ async function visaLista() {
   const min = r.findIndex(x => omg?.id && x.id === omg.id); if (min >= 0) omg.plats = min + 1; $('lPlats').textContent = min >= 0 ? `Du är på plats ${min + 1}!` : `Kom över ${talSv(r[r.length - 1]?.score || 0)} poäng så är du med.`;
   $('rader').replaceChildren(...r.map((x, i) => { const l = document.createElement('li'), n = document.createElement('span'), p = document.createElement('b'); n.textContent = x.name; p.textContent = talSv(x.score); if (i === min) l.className = 'jag'; l.append(n, p); return l; })); $('rader').children[min]?.scrollIntoView({ block: 'center' });
 }
+/* Placeringen medan man spelar. Listan hämtas när rundan börjar och jämförs sedan med poängen här i spelet. */
+const LP = { rader: null, i: 0, namn: '', tid: -9, runda: 0 };
+async function platsStart() { const n = ++LP.runda; Object.assign(LP, { rader: null, namn: '', tid: -9 }); platsRita(); try { const r = await hamtaTopp(); if (n !== LP.runda || !r.length) return; LP.rader = r; LP.i = r.length; platsSteg(); platsRita(); } catch (e) {} }
+function platsSteg() { const r = LP.rader; if (!r || lage !== 'spel') return; let ny = false; while (LP.i > 0 && r[LP.i - 1].score < S.poang) { LP.i--; LP.namn = stada(r[LP.i].name); ny = true; } if (ny) { LP.tid = T; platsRita(); const e = $('plats'); e.classList.remove('ny'); void e.offsetWidth; e.classList.add('ny'); } }
+const platsText = () => !LP.i ? 'Du leder!' : LP.i >= TOPP ? 'Utanför topp ' + TOPP : 'Plats ' + (LP.i + 1);
+function platsRita() { $('plats').hidden = !LP.rader; if (!LP.rader) return; $('platsNr').textContent = platsText(); $('platsN').textContent = LP.namn; $('platsT').hidden = !LP.namn; $('sur').style.display = LP.namn ? '' : 'none'; }
 $('spara').onsubmit = e => { e.preventDefault(); $('namn').blur(); spara($('namn').value); }; $('topplista').onclick = $('visaLista').onclick = visaLista; $('lSpela').onclick = () => spela(); $('lMeny').onclick = () => meny();
 
 /* ---------- spela med kroppen framför kameran (rorelse.js) ---------- */
 const kam2 = new Kamera($('kamVideo'), 'rorelse/'), gest = new Gester(), kropp = { pa: false, l: null, steg: '', mal: null, vak: null, kast: 0 };
 const kamText = (r, p, m) => { if ($('kamR').textContent !== r) $('kamR').textContent = r; if ($('kamP').textContent !== p) $('kamP').textContent = p; $('kamMat').style.visibility = m == null ? 'hidden' : ''; if (m != null) $('kamMat').firstChild.style.width = klm(m, 0, 1) * 100 + '%'; };
-function kamVisa(l) { document.body.classList.toggle('kropp', kropp.pa); $('kamLiten').hidden = !(kropp.pa && l === 'spel'); $('sikte').hidden = true; for (const e of document.querySelectorAll('.badaTips')) e.hidden = !kropp.pa; if (l !== 'pausad') { $('pRub').textContent = 'Paus'; $('pInfo').textContent = kropp.pa ? 'Håll upp båda händerna för att fortsätta.' : ''; } if (l === 'spel') gest.badaT = 0; }
+function kamVisa(l) { document.body.classList.toggle('kropp', kropp.pa); $('kamLiten').hidden = !(kropp.pa && l === 'spel'); $('sikte').hidden = true; for (const e of document.querySelectorAll('.badaTips')) e.hidden = !kropp.pa; $('kansla').hidden = !kropp.pa; if (l !== 'pausad') { $('pRub').textContent = 'Paus'; $('pInfo').textContent = kropp.pa ? 'Håll upp båda händerna för att fortsätta.' : ''; } if (l === 'spel') gest.badaT = 0; }
 function kroppAv() { kam2.stang(); kropp.pa = false; kropp.l = null; kropp.steg = ''; S.vill = false; kropp.vak?.release?.().catch?.(() => {}); kropp.vak = null; document.body.classList.remove('kropp'); }
 async function kroppStart() {
   ljud.vack(); kropp.pa = true; kropp.steg = 'laddar'; gest.nolla(); $('kamHoppa').hidden = true; visa('kamera'); kamText('Startar kameran', 'Säg ja när webbläsaren frågar. Första gången hämtas ungefär 10 megabyte. Bilden stannar i den här enheten.', null);
@@ -202,18 +209,18 @@ kam2.onFel = t => { if (!kropp.pa) return; kroppAv(); if (lage === 'spel' || lag
 kam2.onKropp = (l, t, asp) => {
   kropp.l = l; gest.mata(l, t, asp); const stor = lage === 'kamera'; if (stor || lage === 'spel') { const c = $(stor ? 'kamStor' : 'kamLiten'); ritaKropp(c, kam2.v, l); }
   if (stor) {
-    const s = kropp.steg; if (['hitta', 'still'].includes(s)) { kropp.steg = gest.sedd ? 'still' : 'hitta'; if (gest.klar) { kropp.steg = 'kasta'; ljud.vag(); $('kamHoppa').hidden = false; } }
-    if (kropp.steg === 'hitta') kamText('Backa lite', 'Ställ enheten stadigt och gå bakåt, ungefär två meter. Huvud, axlar och händer ska synas.', null); else if (kropp.steg === 'still') kamText('Stå still', 'Stå rakt upp en sekund.', gest.still || 0); else if (kropp.steg === 'kasta') kamText('Kasta!', gest.sikte == null ? 'Lyft ena handen över axeln.' : 'Sväng ner armen, som när du kastar.', kropp.kast / 2); else if (kropp.steg === 'huka') kamText('Huka dig!', 'Sjunk ner bakom vallen. Där får du nya snöbollar.', gest.djup / .5); else if (kropp.steg === 'upp') { kamText('Bra! Upp igen', 'Luta dig åt sidan för att titta längs gatan.', null); if (!gest.huk) kroppSpela(); }
+    const s = kropp.steg; if (['hitta', 'still'].includes(s)) { kropp.steg = gest.sedd ? 'still' : 'hitta'; if (gest.klar) { kropp.steg = 'kasta'; gest.ova(true); ljud.vag(); $('kamHoppa').hidden = false; } }
+    if (kropp.steg === 'hitta') kamText('Backa lite', 'Ställ enheten stadigt och gå bakåt, ungefär två meter. Huvud, axlar och händer ska synas.', null); else if (kropp.steg === 'still') kamText('Stå still', 'Stå rakt upp en sekund.', gest.still || 0); else if (kropp.steg === 'kasta') kamText('Kasta!', gest.sikte == null ? 'Lyft ena handen över axeln.' : 'Sväng ner armen, som när du kastar.', kropp.kast / 3); else if (kropp.steg === 'huka') kamText('Huka dig!', 'Sjunk ner bakom vallen. Där får du nya snöbollar.', gest.djup / .5); else if (kropp.steg === 'upp') { kamText('Bra! Upp igen', 'Luta dig åt sidan för att titta längs gatan.', null); if (!gest.huk) kroppSpela(); }
     if (kropp.steg === 'huka' && gest.huk) { kropp.steg = 'upp'; ljud.traff(0, true); }
   } else if (lage === 'slut') { const e = document.querySelector('#slut .badaTips'), tx = $('spara').hidden ? 'Håll upp båda händerna för att spela igen.' : 'Gå fram och skriv ditt namn, eller tryck på Spela igen.'; if (e.textContent !== tx) e.textContent = tx; } else if (lage === 'spel') { ducka(gest.huk); if (t - gest.sistSedd > (gest.huk ? 6 : 2.5)) { visa('pausad'); $('pRub').textContent = 'Var tog du vägen?'; $('pInfo').textContent = 'Gå tillbaka så att kameran ser dig. Håll sedan upp båda händerna.'; } }
 };
-const kroppSpela = () => { kropp.steg = 'klar'; spela(); };
-gest.onKast = k => { if (lage === 'kamera' && kropp.steg === 'kasta') { ljud.kast(); if (++kropp.kast >= 2) { kropp.steg = 'huka'; ljud.traff(0, true); } } else if (lage === 'spel') { const m = siktaMot(k.x); kasta(m.x, m.y); } };
+const kroppSpela = () => { gest.ova(false); kropp.steg = 'klar'; spela(); };
+gest.onKast = k => { if (lage === 'kamera' && kropp.steg === 'kasta') { ljud.kast(); if (++kropp.kast >= 3) { kropp.steg = 'huka'; ljud.traff(0, true); } } else if (lage === 'spel') { const m = siktaMot(k.x); kasta(m.x, m.y); } };
 gest.onBada = () => { if (lage === 'pausad') { gest.nolla(); visa('spel'); } else if (lage === 'slut' && $('spara').hidden) spela(); };
 /** Var på skärmen man siktar. Fastnar på den närmaste motståndaren, för handen är inte så exakt. */
 function siktaMot(x) { const sx = W * (.5 + x * .44); let bast = Math.max(90, W * .17), m = { x: sx, y: H * .54, last: false }; for (const f of fiender) if (f.lever) { const p = _a.copy(f.fig.brost).project(kam); if (p.z > 1) continue; const fx = (p.x * .5 + .5) * W, d = Math.abs(fx - sx); if (d < bast) { bast = d; m = { x: fx, y: (.5 - p.y * .5) * H, last: true }; } } return m; }
 function kroppSteg() { const [Y, P] = kant(), s = Math.sign(gest.sid) * Math.max(0, Math.abs(gest.sid) - .18); S.my = klm(-s * .75, -1, 1) * Math.min(Y, .85); S.mp = klm(.02, -P, P); const x = S.huk > .35 ? null : gest.sikte, e = $('sikte'); e.hidden = x == null; if (x != null) { const m = siktaMot(x); e.style.transform = `translate(${m.x}px,${m.y}px)`; e.classList.toggle('last', m.last); } }
-$('spelaKam').hidden = !Kamera.finns(); $('spelaKam').onclick = () => { kropp.kast = 0; kroppStart(); }; $('kamAvbryt').onclick = () => meny(); $('kamHoppa').onclick = kroppSpela;
+$('spelaKam').hidden = !Kamera.finns(); $('spelaKam').onclick = () => { kropp.kast = 0; kroppStart(); }; const KANSLA = [['Hög', .75], ['Normal', 1], ['Låg', 1.35]], ritaKansla = () => { const k = KANSLA[las('kansla', 1)] || KANSLA[1]; gest.val = k[1]; $('kansla').textContent = 'Kastkänslighet: ' + k[0].toLowerCase(); }; $('kansla').onclick = () => { skriv('kansla', (las('kansla', 1) + 1) % 3); ritaKansla(); }; ritaKansla(); $('kamAvbryt').onclick = () => meny(); $('kamHoppa').onclick = kroppSpela;
 
 /* ---------- styrning ---------- */
 const ducka = v => { if (lage !== 'spel') return; if (v && !S.vill) ljud.knarr(.09); S.vill = v; $('ducka').classList.toggle('ned', v); };
@@ -229,7 +236,7 @@ $('spela').onclick = $('igen').onclick = spela; $('tillmeny').onclick = $('avslu
 
 /* ---------- slinga ---------- */
 let forra = 0, segT = 0, segN = 0;
-function bildruta(ms, ram) { const dt = Math.min((ms - forra) / 1000, .05); forra = ms; if (vr.on) { vrSteg(dt, ram); if (lage !== 'pausad') tick(dt, false); R.clear(); R.render(scen, kam); return; } if (lage !== 'pausad' && lage !== 'kamera' && !fro) tick(dt); }
+function bildruta(ms, ram) { const dt = Math.min((ms - forra) / 1000, .05); forra = ms; if (vr.on) { vrSteg(dt, ram, ms); if (lage !== 'pausad') tick(dt, false); R.clear(); R.render(scen, kam); return; } if (lage !== 'pausad' && lage !== 'kamera' && !fro) tick(dt); }
 function tick(dt, rita = true) {
   T += dt; GEM.t.value = T;
   // skärpan anpassar sig efter telefonen
@@ -253,7 +260,7 @@ const vScen = new THREE.Scene(), oScen = new THREE.Scene(); vScen.add(vallen); o
 /* ========================= VR =========================
    Gatan är en bild med djup för varje punkt. Här reses den till riktig geometri runt spelaren,
    så att båda ögonen får rätt bild och man kan röra huvudet. */
-const vr = new VRBas();
+const vr = new VRBas(), tavla = new Bokstaver(20, "'Barlow Condensed',system-ui,sans-serif", { bg: 'rgba(13,20,40,.95)', rubrik: '#fff', falt: '#eef2fb', faltText: '#14192c', rad: 'rgba(160,185,255,.18)', ink: '#eef2ff', acc: '#ffb35c', paAcc: '#1a1430', klar: '#3f6fd8', klarText: '#fff' }); let vrSkriver = false, vrPlatsS;
 const VRG = { fr: 1.0, topp: 1.3 }; let vrKlar = false, vrGata, vrVall, vrLager, vrHand = [], vrHud, vrPlus = [], vrTraff, vrFrost, vrMsg = ['', ''], vrMsgT = 0, vrSank = 0, vrFler = 0;
 const vallTopp = lon => VRG.topp + .030 * Math.sin(lon * 3.1 + 1) + .018 * Math.sin(lon * 7.3) + .010 * Math.sin(lon * 17);
 function byggGata() {
@@ -271,7 +278,7 @@ function byggGata() {
 void main(){vec3 c=texture2D(pano,u).rgb;float l=ss(.55,1.,c.r)*ss(.06,.3,c.r-c.b);vec2 g=floor(u*vec2(520.,310.));float n=fract(sin(dot(g,vec2(12.98,78.2)))*43758.5);c*=1.+l*.18*sin(t*(1.5+n*4.)+n*40.);
 c=mix(c,k.y>0.?vec3(.27,.29,.45):vec3(.045,.115,.30),ss(0.,.7,abs(k.y)));c=mix(c,mix(vec3(.24,.27,.43),vec3(.10,.17,.36),ss(.40,.62,u.y)),k.x);gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
-}` })); m.frustumCulled = false; m.renderOrder = -10; return m;
+}` })); m.frustumCulled = false; m.renderOrder = -10; const gl = [], jr = [0]; for (let j = 1; j < rad - 1; j += 2) jr.push(j); jr.push(rad - 2, rad - 1); const ir = []; for (let i = 0; i < K; i += 2) ir.push(i); const jj = [...new Set(jr)]; for (let i = 0; i < ir.length; i++) { const a = ir[i] * rad, b = ir[(i + 1) % ir.length] * rad; for (let j = 0; j < jj.length - 1; j++) gl.push(a + jj[j], b + jj[j], b + jj[j + 1], a + jj[j], b + jj[j + 1], a + jj[j + 1]); } m.gles = new THREE.BufferAttribute(new Uint32Array(gl), 1); return m;
 }
 function byggVall() {
   const N = 150, P = [], U = [], F = [], ix = [], prof = [[0, 0], [0, .35], [0, .7], [0, .95], [.005, 1.12], [.02, -.045], [.06, -.010], [.13, .008], [.21, -.004], [.29, -.05], [.36, -.16], [.44, -1.25]], M = prof.length;
@@ -286,8 +293,9 @@ function byggVR() {
   vrLager = new THREE.InstancedMesh(snogeo(1, 3), snomat(), 17); vrLager.frustumCulled = false;
   for (const s of [1, -1]) { const g = new THREE.Group(), a = new THREE.Mesh(arm.geometry, arm.material), b = new THREE.Mesh(armB.geometry, armB.material); a.matrixAutoUpdate = false; a.matrix.copy(arm.matrix); if (s < 0) a.matrix.premultiply(new THREE.Matrix4().makeScale(-1, 1, 1)); a.frustumCulled = false; b.position.set(-.005 * s, .045, -.115); b.visible = false; g.add(a, b); g.boll = b; g.visible = false; vrHand.push(g); }
   vrHud = skylt(1024, 300, 1.75); vrHud.m.position.set(0, .66, -2.4); vrHud.m.rotation.x = .2; vr.nav.add(vrHud.m);
+  vrPlatsS = skylt(720, 270, .82); vrPlatsS.m.position.set(1.36, .63, -2.12); vrPlatsS.m.rotation.set(.14, -.52, 0, 'YXZ'); vr.nav.add(vrPlatsS.m);
   for (let i = 0; i < 6; i++) { const p = skylt(512, 128, 1); p.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: p.t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); p.sp.visible = false; p.sp.renderOrder = 45; p.tid = 9; vrPlus.push(p); }
-  vrTraff = duk2(g => { for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 110 + Math.random() * 120, x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r, s = 18 + Math.random() * 52, q = g.createRadialGradient(x, y, s * .3, x, y, s); q.addColorStop(0, 'rgba(240,244,255,.95)'); q.addColorStop(.7, 'rgba(214,224,246,.85)'); q.addColorStop(1, 'rgba(200,212,240,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } }, 1.3);
+  vrTraff = duk2(g => { for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 128 + Math.random() * 62, x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r, s = 16 + Math.random() * 46, q = g.createRadialGradient(x, y, s * .3, x, y, s); q.addColorStop(0, 'rgba(240,244,255,.95)'); q.addColorStop(.7, 'rgba(214,224,246,.85)'); q.addColorStop(1, 'rgba(200,212,240,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } }, 1.3);
   vrFrost = duk2(g => { const q = g.createRadialGradient(256, 256, 130, 256, 256, 256); q.addColorStop(0, 'rgba(190,212,245,0)'); q.addColorStop(1, 'rgba(200,220,250,.85)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); }, 2.1);
   vr.huvudG = new THREE.Group(); vr.huvudG.add(vrTraff, vrFrost); vr.rigg.add(vr.huvudG);
   vr.stil = { bg: 'rgba(13,20,40,.93)', ink: '#eef2ff', acc: '#ffb35c', rubrik: '#ffffff', paAcc: '#1a1430', rad: 'rgba(160,185,255,.16)', font: "'Barlow Condensed',system-ui,sans-serif" }; vrKlar = true;
@@ -296,9 +304,11 @@ const vrDek = m => { m.transparent = false; m.blending = THREE.CustomBlending; m
 const vrLjus = () => scen.children.filter(o => o.isPointLight);
 vr.fas({
   start() {
-    if (!vrKlar) byggVR(); scen.add(vr.rigg, vrGata, vrVall, vrLager, ...vrHand, ...vrPlus.map(p => p.sp)); skugg.m.renderOrder = -9; splatt.m.renderOrder = -8; vrDek(skugg.m.material); vrDek(splatt.m.material); scen.add(skugg.m, splatt.m); vrLjus().forEach((l, i) => { l.visible = i < 2; }); ljud.vack(); if (lage !== 'meny') meny();
+    if (!vrKlar) byggVR(); scen.add(vr.rigg, vrGata, vrVall, vrLager, ...vrHand, ...vrPlus.map(p => p.sp)); skugg.m.renderOrder = -9; splatt.m.renderOrder = -8; vrDek(skugg.m.material); vrDek(splatt.m.material); scen.add(skugg.m, splatt.m); vrLjus().forEach((l, i) => { l.visible = i < 2; }); flingor.geometry.setDrawRange(0, 1500); vrGata.geometry.setIndex(vrGata.gles); vrSkriver = false; ljud.vack(); if (lage !== 'meny') meny();
   },
-  slut() { scen.remove(vr.rigg, vrGata, vrVall, vrLager, ...vrHand, ...vrPlus.map(p => p.sp)); vrDekAter(skugg.m.material); vrDekAter(splatt.m.material); skugg.m.renderOrder = 1; splatt.m.renderOrder = 2; scenB.add(skugg.m, splatt.m); vrLjus().forEach(l => { l.visible = true; }); S.vill = false; S.huk = 0; kam.scale.setScalar(1); if (lage === 'spel') visa('pausad'); matt(); },
+  slut() { scen.remove(vr.rigg, vrGata, vrVall, vrLager, ...vrHand, ...vrPlus.map(p => p.sp)); vrDekAter(skugg.m.material); vrDekAter(splatt.m.material); skugg.m.renderOrder = 1; splatt.m.renderOrder = 2; scenB.add(skugg.m, splatt.m); vrLjus().forEach(l => { l.visible = true; }); flingor.geometry.setDrawRange(0, Infinity); S.vill = false; S.huk = 0; kam.scale.setScalar(1); if (lage === 'spel') visa('pausad'); matt(); },
+  /** Hackskydd: ett steg i taget, så att bilden inte blir sämre än den måste */
+  spara(n) { flingor.geometry.setDrawRange(0, n >= 2 ? 350 : 800); vrLjus().forEach(l => { l.visible = false; }); },
   dold() { if (lage === 'spel') visa('pausad'); }
 });
 
@@ -327,21 +337,25 @@ function vrRitaHud() {
   g.fillStyle = '#c9d6ff'; g.font = `700 46px ${F}`; g.textAlign = 'center'; g.fillText('Våg ' + S.vag, 512, 62); for (let i = 0; i < 5; i++) { g.fillStyle = i < S.varme ? '#ff8f4a' : 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(700 + i * 62, 58, 22, 0, 7); g.fill(); }
   if (vrMsgT > 0) { g.lineJoin = 'round'; g.strokeStyle = 'rgba(13,20,40,.9)'; g.lineWidth = 14; g.font = `700 72px ${F}`; g.strokeText(vrMsg[0], 512, 180, b - 30); g.fillStyle = '#fff'; g.fillText(vrMsg[0], 512, 180, b - 30); g.font = `500 44px ${F}`; g.lineWidth = 11; g.strokeText(vrMsg[1], 512, 252, b - 30); g.fillStyle = '#ffd9ae'; g.fillText(vrMsg[1], 512, 252, b - 30); } t.needsUpdate = true;
 }
+function vrRitaPlats() {
+  const ny = T - LP.tid < .9, k = [platsText(), LP.namn, ny].join('|'); if (k === vrPlatsS.nyckel) return; vrPlatsS.nyckel = k; const { g, b, h, t } = vrPlatsS, F = "'Barlow Condensed',sans-serif", n = LP.namn; g.clearRect(0, 0, b, h); g.fillStyle = ny ? 'rgba(200,69,47,.94)' : 'rgba(13,20,40,.78)'; rundruta(g, 0, 0, b, n ? h : 112, 36); g.fill(); g.textBaseline = 'middle'; g.textAlign = 'center'; const x = n ? b / 2 + 88 : b / 2, bb = n ? b - 220 : b - 50; g.fillStyle = '#fff'; g.font = `700 70px ${F}`; g.fillText(platsText(), x, 58, bb);
+  if (n) { g.fillStyle = '#d5e0f8'; g.font = `500 42px ${F}`; g.fillText('Du passerade', x, 128, bb); g.fillStyle = '#ffc071'; g.font = `700 68px ${F}`; g.fillText(n, x, 200, bb); g.save(); g.translate(96, h / 2); g.scale(ny ? 2.7 : 2.35, ny ? 2.7 : 2.35); g.strokeStyle = '#14192c'; g.fillStyle = '#ff7a3d'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 29, 0, 7); g.fill(); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(-18, -12); g.lineTo(-3, -4); g.moveTo(18, -12); g.lineTo(3, -4); g.moveTo(-12, 17); g.quadraticCurveTo(0, 5, 12, 17); g.stroke(); g.fillStyle = '#14192c'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 10, 0, 4.5, 0, 7); g.fill(); } g.restore(); } t.needsUpdate = true;
+}
 const vrLagerM = () => { let i = 0; const s = (lon, r, dy) => { _q.setFromEuler(_e.set(lon * 9, lon * 5, 0)); const h = vallTopp(lon) + r * .72 + dy; vrLager.setMatrixAt(i++, _m.compose(_a.set(Math.sin(lon) * 1.13, h, -Math.cos(lon) * 1.13), _q, _c.setScalar(r))); }; for (let k = 0; k < S.ammo; k++) s(-.40 + k * .16, .052, 0); for (const x of [-1.05, -.94, -.72, .78, .90, 1.15]) s(x, .062, 0); s(-.995, .058, .088); s(.84, .058, .088); vrLager.count = i; vrLager.instanceMatrix.needsUpdate = true; };
 const HJALP = 'Håll in avtryckaren så får du en snöboll. Sving armen och släpp när du kastar.\nHuka dig bakom vallen när det kommer snö. Där nere fyller du på med nya bollar.\nTitta på den du vill träffa.';
-// Man kan inte skriva inne i VR, men har man sparat ett namn förut går det att använda igen
-const vrTopptext = () => !omg?.poang ? '' : omg.sparad ? `Sparat! Plats ${omg.plats}.` : omg.ok ? (omg.plats ? `Du kom på plats ${omg.plats} på topplistan!` : 'Du kan spara ditt resultat.') + (las('namn', '') ? '' : ' Avsluta VR för att skriva ditt namn.') : $('lMed').textContent;
+const vrTopptext = () => !omg?.poang ? '' : omg.sparad ? `Sparat! Plats ${omg.plats}.` : omg.ok ? omg.sparar ? 'Sparar …' : /gick inte/.test($('lMed').textContent) ? $('lMed').textContent : omg.plats ? `Du kom på plats ${omg.plats} på topplistan!` : 'Du kan spara ditt resultat.' : $('lMed').textContent;
 const vrLista = () => { if (!tRader?.length) return $('lPlats').textContent; const i = tRader.findIndex(x => omg?.id && x.id === omg.id), a = i > 8 ? Math.min(i - 4, tRader.length - 9) : 0; return tRader.slice(a, a + 9).map((x, k) => `${a + k + 1}.  ${x.name}  ${talSv(x.score)}${a + k === i ? '  ← du' : ''}`).join('\n'); };
-function vrSteg(dt, ram) {
+function vrSteg(dt, ram, ms) {
+  if (ms) vr.matFart(ms); if (vr.spar === 3) vr.bildskala(ram, .7);
   vr.las(ram, dt); const ned = vr.hander.some(u => u.y > .6); vrSank += ((ned && lage === 'spel' ? .42 : 0) - vrSank) * (1 - Math.exp(-dt * 12)); vr.placera(_c.set(0, OGA - vrSank, 0), 0); const oh = vr.varld(), huk = klm((OGA - oh.y) / .40, 0, 1);
   if (lage === 'spel') { S.kast += dt; if (S.kombT > 0 && (S.kombT -= dt) <= 0 && S.komb) { S.komb = 0; ritaPoang(); } if (huk > .6 && S.huk <= .6) ljud.knarr(.09); S.huk = huk; if (S.huk > .6 && S.ammo + vr.hander.filter(u => u.boll).length < 6) { S.ladd += dt; if (S.ladd > .26) { S.ladd = 0; S.ammo++; ritaAmmo(); ljud.knarr(.12); vr.puls(null, .15, 25); } } if (vr.nyss('b')) visa('pausad'); } else S.huk = 0;
   vr.hander.forEach((u, i) => { const g = vrHand[u.sida === 'left' ? 1 : 0]; if (u.kalla) { g.visible = true; g.position.copy(u.p); u.stråle.getWorldQuaternion(g.quaternion); g.boll.visible = !!u.boll; } if (lage === 'spel') { if (u.nyss.avtr || u.nyss.grepp) vrGrip(u); if (u.slappt) vrSlapp(u); } else if (u.boll) { u.boll = false; } }); for (const s of ['right', 'left']) if (!vr.hand(s)) vrHand[s === 'left' ? 1 : 0].visible = false;
-  vr.visaMeny(lage === 'meny' ? { rubrik: 'Snöbollskriget', text: HJALP + (rekord ? `\nDitt rekord: ${rekord.toLocaleString('sv-SE')}` : ''), x: -.55, val: [{ t: 'Spela', gor: vrSpela }, { t: 'Topplista', gor: visaLista }] } : lage === 'pausad' ? { rubrik: 'Paus', text: '', val: [{ t: 'Fortsätt', gor: () => visa('spel') }, { t: 'Avsluta', gor: meny }] } : lage === 'lista' ? { rubrik: 'Topplista', text: vrLista(), val: [{ t: 'Spela', gor: vrSpela }, { t: 'Till början', gor: meny }] } : lage === 'slut' ? { rubrik: 'Genomfrusen', text: `${S.poang.toLocaleString('sv-SE')} poäng\n${$('sInfo').textContent}\n${vrTopptext()}`, val: [...(omg?.ok && !omg.sparad && !omg.sparar && las('namn', '') ? [{ t: 'Spara som ' + las('namn', ''), gor: () => spara(las('namn', '')) }] : []), { t: 'Spela igen', gor: vrSpela }, { t: 'Topplista', gor: visaLista }, { t: 'Till början', gor: meny }] } : null);
-  vrMsgT -= dt; vrHud.m.visible = lage === 'spel' || lage === 'dor'; if (vrHud.m.visible) vrRitaHud(); for (const p of vrPlus) if (p.sp.visible) { p.tid += dt; p.sp.position.y += dt * .25; p.sp.material.opacity = klm(2.4 - p.tid * 2, 0, 1); if (p.tid > 1.2) p.sp.visible = false; }
+  if (lage !== 'slut' || !omg?.ok || omg.sparad) vrSkriver = false; if (vrSkriver) vr.visaTavla(tavla, omg.plats ? `Plats ${omg.plats}! Skriv ditt namn` : 'Skriv ditt namn', n => { vrSkriver = false; if (n) spara(n); }); else vr.visaMeny(lage === 'meny' ? { rubrik: 'Snöbollskriget', text: HJALP + (rekord ? `\nDitt rekord: ${rekord.toLocaleString('sv-SE')}` : ''), x: -.55, val: [{ t: 'Spela', gor: vrSpela }, { t: 'Topplista', gor: visaLista }] } : lage === 'pausad' ? { rubrik: 'Paus', text: '', val: [{ t: 'Fortsätt', gor: () => visa('spel') }, { t: 'Avsluta', gor: meny }] } : lage === 'lista' ? { rubrik: 'Topplista', text: vrLista(), val: [{ t: 'Spela', gor: vrSpela }, { t: 'Till början', gor: meny }] } : lage === 'slut' ? { rubrik: 'Genomfrusen', text: `${S.poang.toLocaleString('sv-SE')} poäng\n${$('sInfo').textContent}\n${vrTopptext()}`, val: [...(omg?.ok && !omg.sparad && !omg.sparar ? [{ t: 'Spara resultatet', gor: () => { tavla.oppna(las('namn', '')); vrSkriver = true; } }] : []), { t: 'Spela igen', gor: vrSpela }, { t: 'Topplista', gor: visaLista }, { t: 'Till början', gor: meny }] } : null);
+  vrMsgT -= dt; vrHud.m.visible = lage === 'spel' || lage === 'dor'; if (vrHud.m.visible) vrRitaHud(); vrPlatsS.m.visible = vrHud.m.visible && !!LP.rader; if (vrPlatsS.m.visible) vrRitaPlats(); for (const p of vrPlus) if (p.sp.visible) { p.tid += dt; p.sp.position.y += dt * .25; p.sp.material.opacity = klm(2.4 - p.tid * 2, 0, 1); if (p.tid > 1.2) p.sp.visible = false; }
   vr.huvudG.position.copy(vr.huvud); vr.huvudG.quaternion.copy(vr.huvudQ); vrTraff.w = Math.max(0, (vrTraff.w || 0) - dt * .7); vrTraff.visible = vrTraff.w > 0; vrTraff.material.opacity = Math.min(1, vrTraff.w * 1.6); const fm = lage === 'spel' || lage === 'dor' ? klm((5 - S.varme) / 5, 0, 1) : 0; S.fro += (fm - S.fro) * Math.min(1, dt * 2); vrFrost.visible = S.fro > .05; vrFrost.material.opacity = S.fro * .8; vrLagerM();
   const la = R.xr.getBaseLayer(); PH.value = (la?.framebufferHeight || la?.textureHeight || 2000) * .5 * (R.xr.getCamera().cameras[0]?.projectionMatrix.elements[5] || 1);
 }
 function vrSpela() { vr.stallIn = true; spela(); }
-if (location.hash === '#test') window.__vr = { vr, S, get scen() { return scen; }, get R() { return R; }, get lage() { return lage; }, get fi() { return fiender; }, get bollar() { return bollar; }, get omg() { return omg; }, slut, visaLista, sim(n, f) { for (let i = 0; i < n; i++) { vrSteg(1 / 72, null); tick(1 / 72, false); f?.(i); } }, vrSlapp, nyFiende, vrTraffad, skjut: (a, b, f) => skjut(new V3(...a), new V3(...b), f, .075, { v: new V3(), t: {} }, {}) };
+if (location.hash === '#test') window.__vr = { vr, S, get scen() { return scen; }, get R() { return R; }, get lage() { return lage; }, get fi() { return fiender; }, get bollar() { return bollar; }, get omg() { return omg; }, tavla, get skriver() { return vrSkriver; }, slut, visaLista, sim(n, f) { for (let i = 0; i < n; i++) { vrSteg(1 / 72, null); tick(1 / 72, false); f?.(i); } }, vrSlapp, nyFiende, vrTraffad, skjut: (a, b, f) => skjut(new V3(...a), new V3(...b), f, .075, { v: new V3(), t: {} }, {}) };
 
 start().catch(e => { console.error(e); $('laddtext').textContent = 'Spelet kunde inte laddas. ' + (e.message || ''); $('laddaom').hidden = false; });

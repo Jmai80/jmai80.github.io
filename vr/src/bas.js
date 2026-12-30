@@ -60,7 +60,7 @@ export class VRBas {
     try {
       const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
       s.addEventListener('end', () => { this.on = false; this.session = null; this.rigg.remove(this.kam); this.h.slut(); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState !== 'visible') this.h.dold?.(); });
-      await this.R.xr.setSession(s); this.R.xr.setFoveation(1); this.session = s; this.stallIn = true; this.rigg.add(this.kam); this.on = true; this.menyS.nyckel = ''; this.h.start();
+      await this.R.xr.setSession(s); this.R.xr.setFoveation(1); try { if (s.supportedFrameRates?.length && [...s.supportedFrameRates].includes(72)) await s.updateTargetFrameRate(72); } catch (e) {} this.spar = 0; this.m = null; this.session = s; this.stallIn = true; this.rigg.add(this.kam); this.on = true; this.menyS.nyckel = ''; this.h.start();
     } finally { this.startar = false; }
   }
   /** Läser huvud och kontroller. Anropas först i varje bildruta. */
@@ -74,6 +74,13 @@ export class VRBas {
       if (u.kalla) { u.hist.push([this.tid, (u.grepp.visible ? u.grepp : u.stråle).position.clone()]); while (u.hist.length > 2 && this.tid - u.hist[0][0] > .11) u.hist.shift(); }
     }
   }
+  /** Mäter hur det flyter. Hinner headsetet inte med i tre sekunder höjs `spar` ett steg (0 till 3) och h.spara(n) får ta bort detaljer. */
+  matFart(ms) {
+    const f = this.fms; this.fms = ms; const d = ms - f; if (!(d > 0) || d > 400) { this.m = null; return; } this.m ??= { t: 0, n: 0, vila: this.on2 ? 0 : 2000 }; this.on2 = true; if (this.m.vila > 0) { this.m.vila -= d; return; } this.m.t += d; if (++this.m.n && this.m.t < 3000) return;
+    const fps = this.m.n / this.m.t * 1000, mal = this.session?.frameRate || 72; this.fps = fps; this.m = { t: 0, n: 0, vila: 0 }; if (fps < mal * .86 && this.spar < 3) { this.spar++; this.m.vila = 1500; this.h.spara?.(this.spar); }
+  }
+  /** Grövre bild per öga, där webbläsaren har stöd för det */
+  bildskala(ram, k) { const ref = this.R.xr.getReferenceSpace(); try { for (const v of ram?.getViewerPose(ref)?.views || []) v.requestViewportScale?.(k); } catch (e) {} }
   hand(sida) { return this.hander.find(u => u.kalla && u.sida === sida); }
   nyss(k) { return this.hander.some(u => u.nyss[k]); }
   puls(u, styrka, ms) { for (const q of u ? [u] : this.hander) try { q.kalla?.gamepad?.hapticActuators?.[0]?.pulse(styrka, ms)?.catch?.(() => {}); } catch (e) {} }
@@ -84,6 +91,17 @@ export class VRBas {
   /** Handens fart i meter per sekund, i världens riktningar */
   fart(u, ut = new V3()) { const h = u.hist; if (h.length < 2) return ut.set(0, 0, 0); const a = h[0], b = h[h.length - 1]; return ut.copy(b[1]).sub(a[1]).divideScalar(Math.max(.01, b[0] - a[0])).applyAxisAngle(new V3(0, 1, 0), this.rigg.rotation.y); }
 
+  /** Visar bokstavstavlan i stället för menyn. klar(namn) eller klar(null) om man hoppar över. */
+  visaTavla(tb, rubrik, klar) {
+    const S = this.menyS; this.meny = null; S.m.visible = true; S.m.position.set(0, .06, -1.55); S.m.rotation.y = 0; S.m.updateWorldMatrix(true, false); const inv = S.m.matrixWorld.clone().invert(); this.prick.visible = false; let tryck = false;
+    for (const u of this.hander) {
+      u.linje.visible = !!u.kalla; if (!u.kalla) continue; const tr = this.stråle(u, inv); u.linje.scale.z = tr ? tr.t : .6; if (tr) { this.prick.visible = true; this.prick.position.set(tr.x, tr.y, .002); if (u.nyss.avtr || Math.hypot(tr.px - (u.fx ?? -99), tr.py - (u.fy ?? -99)) > 7) { if (tb.peka(tr.px, tr.py)) { u.fx = tr.px; u.fy = tr.py; } } }
+      if (u.nyss.sid) tb.flytta(u.nyss.sid, 0); if (u.nyss.hojd) tb.flytta(0, u.nyss.hojd); if (u.nyss.b) tb.sudda(); if (u.nyss.avtr || u.nyss.a) { tryck = true; this.puls(u, .35, 20); }
+    }
+    const ut = tryck ? tb.tryck() : null; if (S.nyckel !== tb.nyckel + this.typsnitt) { S.nyckel = tb.nyckel + this.typsnitt; tb.rita(S.g, S.b, S.h, rubrik); S.t.needsUpdate = true; } if (ut) { this.vald = -1; S.nyckel = ''; klar(ut === 'klar' ? tb.namnet : null); }
+  }
+  /** Var strålen träffar skylten, i meter och i skyltens bildpunkter */
+  stråle(u, inv) { const o = new V3().setFromMatrixPosition(u.stråle.matrixWorld).applyMatrix4(inv), e = new V3(0, 0, -1).applyMatrix4(u.stråle.matrixWorld).applyMatrix4(inv).sub(o), t = -o.z / e.z; if (!(t > 0 && t < 20)) return null; const x = o.x + e.x * t, y = o.y + e.y * t, S = this.menyS, px = (x / 1.6 + .5) * S.b, py = (.5 - y / 1.6) * S.h; return px > 0 && px < S.b && py > 0 && py < S.h ? { t, x, y, px, py } : null; }
   /** m: { rubrik, text, val: [{ t, under, hoger, av, gor }] } eller null */
   visaMeny(m) {
     this.meny = m; this.menyS.m.visible = !!m; if (!m) { this.vald = -1; for (const u of this.hander) u.linje.visible = false; return; }
