@@ -7,21 +7,28 @@
 <meta name="description" content="Snöbollskrig på Västra Storgatan i Gnesta, i blå timmen två dagar före jul.">
 <meta name="theme-color" content="#0d1428">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?3">
+<link rel="stylesheet" href="style.css?4">
 <script src="https://jmai80.github.io/hem.js" data-spel="Snöbollskriget" data-knapp="nej" defer></script>
 </head>
 <body>
 <canvas id="duk" aria-label="Spelet"></canvas>
 <div id="laddar"><p id="laddtext">Det snöar i Gnesta …</p><div id="spar"><div id="stapel"></div></div><button id="laddaom" hidden onclick="location.reload()">Ladda om</button></div>
-<main id="meny" hidden><h1>Snöbolls&shy;kriget</h1><p>Västra Storgatan, Gnesta. Du har en vall av snö, sex bollar åt gången och hela gatan emot dig.</p><button id="spela" class="stor">Spela</button><div class="rad"><span id="rekord"></span><button id="topplista">Topplista</button><button id="ljud">Ljud på</button><a href="https://jmai80.github.io/">Alla spel</a></div></main>
+<main id="meny" hidden><h1>Snöbolls&shy;kriget</h1><p>Västra Storgatan, Gnesta. Du har en vall av snö, sex bollar åt gången och hela gatan emot dig.</p><div class="val"><button id="spela" class="stor">Spela</button><button id="spelaKam" class="stor ljus" hidden>Spela med kroppen</button></div><div class="rad"><span id="rekord"></span><button id="topplista">Topplista</button><button id="ljud">Ljud på</button><a href="https://jmai80.github.io/">Alla spel</a></div></main>
 <div id="hud" hidden>
   <div id="uppe"><div><div id="poang">0</div><div id="komb"></div></div><div id="vagnr"></div><div><div id="varme" role="img"></div><button id="pausknapp" aria-label="Paus"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button></div></div>
   <div id="ban" role="status"><b id="ban1"></b><span id="ban2"></span></div><p id="sag" role="status"></p>
   <button id="ducka">Ducka</button><div id="ammo" aria-label="Snöbollar"></div>
+  <div id="sikte" hidden></div><canvas id="kamLiten" width="240" height="180" hidden></canvas>
 </div>
-<section id="pausad" hidden><h2>Paus</h2><button id="fortsatt" class="stor">Fortsätt</button><button id="avsluta">Avsluta</button></section>
-<section id="slut" hidden><h2>Genomfrusen</h2><div id="sPoang"></div><p id="sInfo"></p><form id="spara" hidden><input id="namn" maxlength="20" placeholder="Ditt namn" autocomplete="off" enterkeyhint="done" aria-label="Ditt namn till topplistan"><button id="sparaKnapp">Spara</button></form><p id="lMed" role="status"></p><button id="igen" class="stor">Spela igen</button><div class="rad"><button id="visaLista">Topplista</button><button id="tillmeny">Till början</button></div></section>
+<section id="pausad" hidden><h2 id="pRub">Paus</h2><p id="pInfo"></p><button id="fortsatt" class="stor">Fortsätt</button><button id="avsluta">Avsluta</button></section>
+<section id="kamera" hidden>
+  <canvas id="kamStor" width="640" height="480"></canvas>
+  <div id="kamText" role="status"><h2 id="kamR"></h2><p id="kamP"></p><div id="kamMat"><i></i></div></div>
+  <div class="rad"><button id="kamHoppa" hidden>Hoppa över övningen</button><button id="kamAvbryt">Avbryt</button></div>
+</section>
+<video id="kamVideo" playsinline muted hidden></video>
+<section id="slut" hidden><h2>Genomfrusen</h2><div id="sPoang"></div><p id="sInfo"></p><form id="spara" hidden><input id="namn" maxlength="20" placeholder="Ditt namn" autocomplete="off" enterkeyhint="done" aria-label="Ditt namn till topplistan"><button id="sparaKnapp">Spara</button></form><p id="lMed" role="status"></p><button id="igen" class="stor">Spela igen</button><p class="badaTips" hidden>Eller håll upp båda händerna i en sekund.</p><div class="rad"><button id="visaLista">Topplista</button><button id="tillmeny">Till början</button></div></section>
 <section id="lista" hidden><h2>Topp 25</h2><p id="lPlats" role="status"></p><ol id="rader"></ol><div class="lfot"><button id="lSpela" class="stor">Spela</button><button id="lMeny">Till början</button></div></section>
-<script src="spel.js?3"></script>
+<script src="spel.js?4"></script>
 </body>
 </html>

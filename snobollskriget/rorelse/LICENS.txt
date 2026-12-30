@@ -1,0 +1,4 @@
+vision_wasm_internal.js/.wasm och delar av arbetare.js: MediaPipe Tasks Vision 0.10.35, (c) The MediaPipe Authors, Apache License 2.0.
+kropp.task: MediaPipe Pose Landmarker (lite), Google, Apache License 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+Version 0.10.35 är vald med flit: senare versioner skickar användningsstatistik till Google.

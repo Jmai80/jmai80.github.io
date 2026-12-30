@@ -1,1 +1,16 @@
-{ "name": "snobollskrig", "private": true, "type": "module", "scripts": { "build": "esbuild src/spel.js --bundle --minify --format=iife --target=es2020 --outfile=spel.js" }, "dependencies": { "three": "^0.188.0" }, "devDependencies": { "esbuild": "^0.25.0" } }
+{
+  "name": "snobollskrig",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/spel.js --bundle --minify --format=iife --target=es2020 --outfile=spel.js",
+    "build-rorelse": "esbuild src/rorelse-arbetare.js --bundle --minify --format=iife --target=es2020 --outfile=rorelse/arbetare.js"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "@mediapipe/tasks-vision": "0.10.35"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

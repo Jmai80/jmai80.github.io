@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OGA, LON, LAT, plats, EXP, GEM, helskarm, bakgrund, vallen, Dekaler, lasDjup, djupI, punktI, normalI, markY } from './varld.js';
 import { lasFigur, Figur, POSE, KLADER } from './figur.js';
 import { ljud, speldosa } from './ljud.js';
+import { Kamera, Gester, ritaKropp } from './rorelse.js';
 const $ = id => document.getElementById(id), V3 = THREE.Vector3, klm = (x, a, b) => Math.max(a, Math.min(b, x)), sl = (a, b) => a + Math.random() * (b - a), val = a => a[Math.floor(Math.random() * a.length)];
 const las = (k, d) => { try { return JSON.parse(localStorage.getItem('snobollskriget_' + k)) ?? d; } catch (e) { return d; } }, skriv = (k, v) => { try { localStorage.setItem('snobollskriget_' + k, JSON.stringify(v)); } catch (e) {} };
 const pek = matchMedia('(pointer:coarse)').matches || location.hash === '#pek'; document.body.classList.toggle('pek', pek);
@@ -44,7 +45,7 @@ function skjut(fran, mal, fart, r, agare, extra) { const d = _a.copy(mal).sub(fr
 function strale(x, y) { return new V3(x / W * 2 - 1, 1 - y / H * 2, .5).unproject(kam).sub(kam.position).normalize(); }
 /** Kast mot en punkt på skärmen. Siktet hjälper till lite om någon är nära, även om de springer. */
 function kasta(x, y) {
-  if (lage !== 'spel') return; ljud.vack(); if (S.huk > .35 || S.kast < .16) return; if (S.ammo <= 0) { ljud.tom(); puls('ammo'); if (!S.tomT || T - S.tomT > 4) { S.tomT = T; sag(pek ? 'Slut på snö! Håll Ducka.' : 'Slut på snö! Håll mellanslag.'); } return; }
+  if (lage !== 'spel') return; ljud.vack(); if (S.huk > .35 || S.kast < .16) return; if (S.ammo <= 0) { ljud.tom(); puls('ammo'); if (!S.tomT || T - S.tomT > 4) { S.tomT = T; sag(kropp.pa ? 'Slut på snö! Huka dig.' : pek ? 'Slut på snö! Håll Ducka.' : 'Slut på snö! Håll mellanslag.'); } return; }
   const r = strale(x, y); let mal = punktI(r); if (mal.length() > 60) mal = r.clone().multiplyScalar(55).add(oga); let bast = pek ? .085 : .055, m = null; const FA = 33;
   for (const b of bollar) if (b.agare) { const a = _a.copy(b.p).sub(oga), l = a.length(), v = a.angleTo(r) - .02; if (v < bast * .9) { bast = v; const t = l / (FA + 14); m = b.p.clone().addScaledVector(b.v, t); } }
   if (!m) for (const f of fiender) if (f.lever) for (const [q, rr] of [[f.fig.huvud, .13], [f.fig.brost, .26], [f.fig.hoft, .24]]) { const a = _a.copy(q).sub(oga), l = a.length(), v = a.angleTo(r) - rr / l; if (v < bast) { bast = v; const nara = r.clone().multiplyScalar(l).add(oga); m = q.clone().lerp(nara, .25).addScaledVector(f.v, l / FA * .85); } }
@@ -123,7 +124,7 @@ function stegFiende(f, dt) {
   if (f.pulka.visible) { const p = g.brost; const v = f.st === 'sats' || f.st === 'slapp' ? 1 : 0; f.pv = (f.pv ?? 0) + (v - (f.pv ?? 0)) * Math.min(1, dt * 9); _a.set(Math.sin(f.rikt), 0, Math.cos(f.rikt)); _c.set(Math.cos(f.rikt), 0, -Math.sin(f.rikt)); f.pulka.position.copy(p).addScaledVector(_a, .42 - .1 * f.pv).addScaledVector(_c, .06 + .38 * f.pv); f.pulka.position.y -= .16 + .12 * f.pv; f.pulka.rotation.set(0, f.rikt + .5 * f.pv, .12 + .25 * f.pv); if (!f.lever) { f.pulka.position.y = .25; f.pulka.rotation.x = -1.2; } }
   if (Math.random() < dt * 1.6 && _b.length() < 24) { _a.set(Math.sin(f.rikt), 0, Math.cos(f.rikt)); _c.copy(_a).multiplyScalar(.5).setY(.12); ny(_a.multiplyScalar(.14).add(g.huvud).setY(g.huvud.y - .06), _c, 1.1, .20, 0, -.15, .30); }
 }
-const vinkel = a => Math.atan2(Math.sin(a), Math.cos(a)), lugnt = () => klm(1.35 - S.vag * .07, .62, 1.3);
+const vinkel = a => Math.atan2(Math.sin(a), Math.cos(a)), lugnt = () => klm(1.35 - S.vag * .07, .62, 1.3) * (kropp.pa ? 1.3 : 1);
 function bort(f) { f.fig.rot.visible = false; f.pulka.visible = false; f.bort = true; f.kastarI = undefined; f.slappt = f.dunsat = false; pool.push(f); }
 function fiendekast(f) { const p = f.fig.hand.clone(), stor = !!f.t.stor, sp = klm(.42 - S.vag * .03, .1, .4), m = new V3(sl(-sp, sp), OGA - .1 + sl(-sp, sp * .5), 0), fart = f.t.kast + Math.min(6, S.vag * .45); skjut(p, m, fart, stor ? .21 : .075, f, { stor, hp: stor ? 3 : 1, traffar: Math.hypot(m.x, m.y - OGA) < .75 }); ljud.vin(p.x / p.length()); }
 
@@ -141,7 +142,7 @@ float vg=ss(.55,1.75,length(p*vec2(.85,.95)));float gr=(h(p*431.+fract(t)*7.)-.5
 over.renderOrder = 9;
 
 /* ---------- vågor ---------- */
-function nyVag() { S.vag++; S.antal = Math.min(4 + S.vag * 2, 22); S.kvar = S.antal; S.spawnT = 1.6; S.paus = 0; if (S.vag > 1) S.varme = Math.min(5, S.varme + 1); ljud.vag(); banderoll(`Våg ${S.vag}`, S.vag === 3 ? 'De har hämtat pulkor. Sikta när de kastar.' : S.vag % 5 === 0 ? 'Se upp för Bjässen!' : S.vag === 1 ? (pek ? 'Tryck där du vill kasta. Håll Ducka när det kommer snö.' : 'Klicka för att kasta. Håll mellanslag för att ducka.') : ''); ritaPoang(); }
+function nyVag() { S.vag++; S.antal = Math.min(4 + S.vag * 2, 22); S.kvar = S.antal; S.spawnT = 1.6; S.paus = 0; if (S.vag > 1) S.varme = Math.min(5, S.varme + 1); ljud.vag(); banderoll(`Våg ${S.vag}`, S.vag === 3 ? 'De har hämtat pulkor. Sikta när de kastar.' : S.vag % 5 === 0 ? 'Se upp för Bjässen!' : S.vag === 1 ? (kropp.pa ? 'Lyft handen, sikta och kasta. Huka dig när det kommer snö.' : pek ? 'Tryck där du vill kasta. Håll Ducka när det kommer snö.' : 'Klicka för att kasta. Håll mellanslag för att ducka.') : ''); ritaPoang(); }
 function stegVag(dt) {
   if (lage !== 'spel') return; const aktiva = fiender.filter(f => f.lever).length, max = Math.min(2 + Math.floor(S.vag * .6), 7); S.spawnT -= dt;
   if (S.kvar > 0 && S.spawnT <= 0 && aktiva < max && fiender.length < 9) { let typ = 'vanlig'; const r = Math.random(); if (S.vag % 5 === 0 && S.kvar === Math.ceil(S.antal / 2)) typ = 'stor'; else if (S.vag >= 3 && r < .22) typ = 'pulka'; else if (S.vag >= 2 && r < .5) typ = 'snabb'; nyFiende(typ); S.kvar--; S.spawnT = sl(.5, 2.1) * lugnt(); }
@@ -154,9 +155,9 @@ let sagT; function sag(t) { const e = $('sag'); e.textContent = t; e.classList.a
 let bT; function banderoll(a, b) { $('ban1').textContent = a; $('ban2').textContent = b; $('ban').classList.add('pa'); clearTimeout(bT); bT = setTimeout(() => $('ban').classList.remove('pa'), b ? 3600 : 1900); }
 
 /* ---------- skärmar ---------- */
-function visa(l) { lage = l; for (const s of ['meny', 'slut', 'pausad', 'lista']) $(s).hidden = s !== l; $('hud').hidden = !(l === 'spel'); document.body.dataset.lage = l; }
+function visa(l) { lage = l; for (const s of ['meny', 'slut', 'pausad', 'lista', 'kamera']) $(s).hidden = s !== l; $('hud').hidden = !(l === 'spel'); kamVisa(l); document.body.dataset.lage = l; }
 function rensa() { for (const f of fiender) if (!f.bort) bort(f); fiender = []; bollar = []; splatt.tom(); stank.forEach(s => s.w = 0); }
-function meny() { rensa(); visa('meny'); S.varme = 5; S.vag = 1; $('rekord').textContent = rekord ? `Ditt rekord: ${rekord.toLocaleString('sv-SE')}` : ''; for (const [t, u, w] of [['vanlig', 6.2, -2.0], ['snabb', 7.4, -3.2], ['pulka', 8.6, -1.0]]) { const f = nyFiende(t); Object.assign(f, { u, w, vag: [], st: 'meny' }); } }
+function meny() { if (kropp.pa || kropp.steg) kroppAv(); rensa(); visa('meny'); S.varme = 5; S.vag = 1; $('rekord').textContent = rekord ? `Ditt rekord: ${rekord.toLocaleString('sv-SE')}` : ''; for (const [t, u, w] of [['vanlig', 6.2, -2.0], ['snabb', 7.4, -3.2], ['pulka', 8.6, -1.0]]) { const f = nyFiende(t); Object.assign(f, { u, w, vag: [], st: 'meny' }); } }
 function spela() { ljud.vack(); rensa(); Object.assign(S, { huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, vag: 0, sek: 0, kast: 9, traffar: 0, kastade: 0, my: 0, mp: .02 }); visa('spel'); ritaAmmo(); nyVag(); }
 function slut() { lage = 'dor'; ljud.slut(); for (const f of fiender) if (f.lever) f.st = 'meny'; const nytt = S.poang > rekord; if (nytt) { rekord = S.poang; skriv('rekord', rekord); } $('sPoang').textContent = S.poang.toLocaleString('sv-SE'); $('sInfo').textContent = `Du klarade dig till våg ${S.vag}. ${S.kastade ? Math.round(S.traffar / S.kastade * 100) : 0} % av bollarna träffade.${nytt ? ' Nytt rekord!' : rekord ? ` Rekordet är ${rekord.toLocaleString('sv-SE')}.` : ''}`; kollaTopp(); setTimeout(() => { if (lage === 'dor') visa('slut'); }, 1500); }
 
@@ -183,6 +184,34 @@ async function visaLista() {
 }
 $('spara').onsubmit = e => { e.preventDefault(); $('namn').blur(); spara($('namn').value); }; $('topplista').onclick = $('visaLista').onclick = visaLista; $('lSpela').onclick = () => spela(); $('lMeny').onclick = () => meny();
 
+/* ---------- spela med kroppen framför kameran (rorelse.js) ---------- */
+const kam2 = new Kamera($('kamVideo'), 'rorelse/'), gest = new Gester(), kropp = { pa: false, l: null, steg: '', mal: null, vak: null, kast: 0 };
+const kamText = (r, p, m) => { if ($('kamR').textContent !== r) $('kamR').textContent = r; if ($('kamP').textContent !== p) $('kamP').textContent = p; $('kamMat').style.visibility = m == null ? 'hidden' : ''; if (m != null) $('kamMat').firstChild.style.width = klm(m, 0, 1) * 100 + '%'; };
+function kamVisa(l) { document.body.classList.toggle('kropp', kropp.pa); $('kamLiten').hidden = !(kropp.pa && l === 'spel'); $('sikte').hidden = true; for (const e of document.querySelectorAll('.badaTips')) e.hidden = !kropp.pa; if (l !== 'pausad') { $('pRub').textContent = 'Paus'; $('pInfo').textContent = kropp.pa ? 'Håll upp båda händerna för att fortsätta.' : ''; } if (l === 'spel') gest.badaT = 0; }
+function kroppAv() { kam2.stang(); kropp.pa = false; kropp.l = null; kropp.steg = ''; S.vill = false; kropp.vak?.release?.().catch?.(() => {}); kropp.vak = null; document.body.classList.remove('kropp'); }
+async function kroppStart() {
+  ljud.vack(); kropp.pa = true; kropp.steg = 'laddar'; gest.nolla(); $('kamHoppa').hidden = true; visa('kamera'); kamText('Startar kameran', 'Säg ja när webbläsaren frågar. Första gången hämtas ungefär 10 megabyte. Bilden stannar i den här enheten.', null);
+  try { if (await kam2.starta() === false) return; kropp.steg = 'hitta'; navigator.wakeLock?.request('screen').then(v => { kropp.vak = v; }).catch(() => {}); }
+  catch (e) { const n = e.name; kroppAv(); kropp.steg = 'fel'; if (lage === 'kamera') kamText('Det gick inte', n === 'NotAllowedError' ? 'Webbläsaren fick inte använda kameran. Tillåt kameran för sidan och försök igen.' : n === 'NotFoundError' ? 'Hittar ingen kamera på den här enheten.' : n === 'NotReadableError' ? 'Kameran används av ett annat program. Stäng det och försök igen.' : 'Rörelsekollen kunde inte startas. ' + (e.message || ''), null); }
+}
+kam2.onFel = t => { if (!kropp.pa) return; kroppAv(); if (lage === 'spel' || lage === 'pausad') { visa('pausad'); $('pInfo').textContent = 'Kameran slutade svara. Du kan fortsätta utan den.'; } else if (lage === 'kamera') { kropp.steg = 'fel'; kamText('Det gick inte', t || 'Kameran slutade svara.', null); } };
+/** Övningen före spelet: hitta kroppen, stå still, kasta, huka */
+kam2.onKropp = (l, t, asp) => {
+  kropp.l = l; gest.mata(l, t, asp); const stor = lage === 'kamera'; if (stor || lage === 'spel') { const c = $(stor ? 'kamStor' : 'kamLiten'); ritaKropp(c, kam2.v, l); }
+  if (stor) {
+    const s = kropp.steg; if (['hitta', 'still'].includes(s)) { kropp.steg = gest.sedd ? 'still' : 'hitta'; if (gest.klar) { kropp.steg = 'kasta'; ljud.vag(); $('kamHoppa').hidden = false; } }
+    if (kropp.steg === 'hitta') kamText('Backa lite', 'Ställ enheten stadigt och gå bakåt, ungefär två meter. Huvud, axlar och händer ska synas.', null); else if (kropp.steg === 'still') kamText('Stå still', 'Stå rakt upp en sekund.', gest.still || 0); else if (kropp.steg === 'kasta') kamText('Kasta!', gest.sikte == null ? 'Lyft ena handen över axeln.' : 'Sväng ner armen, som när du kastar.', kropp.kast / 2); else if (kropp.steg === 'huka') kamText('Huka dig!', 'Sjunk ner bakom vallen. Där får du nya snöbollar.', gest.djup / .5); else if (kropp.steg === 'upp') { kamText('Bra! Upp igen', 'Luta dig åt sidan för att titta längs gatan.', null); if (!gest.huk) kroppSpela(); }
+    if (kropp.steg === 'huka' && gest.huk) { kropp.steg = 'upp'; ljud.traff(0, true); }
+  } else if (lage === 'slut') { const e = document.querySelector('#slut .badaTips'), tx = $('spara').hidden ? 'Håll upp båda händerna för att spela igen.' : 'Gå fram och skriv ditt namn, eller tryck på Spela igen.'; if (e.textContent !== tx) e.textContent = tx; } else if (lage === 'spel') { ducka(gest.huk); if (t - gest.sistSedd > (gest.huk ? 6 : 2.5)) { visa('pausad'); $('pRub').textContent = 'Var tog du vägen?'; $('pInfo').textContent = 'Gå tillbaka så att kameran ser dig. Håll sedan upp båda händerna.'; } }
+};
+const kroppSpela = () => { kropp.steg = 'klar'; spela(); };
+gest.onKast = k => { if (lage === 'kamera' && kropp.steg === 'kasta') { ljud.kast(); if (++kropp.kast >= 2) { kropp.steg = 'huka'; ljud.traff(0, true); } } else if (lage === 'spel') { const m = siktaMot(k.x); kasta(m.x, m.y); } };
+gest.onBada = () => { if (lage === 'pausad') { gest.nolla(); visa('spel'); } else if (lage === 'slut' && $('spara').hidden) spela(); };
+/** Var på skärmen man siktar. Fastnar på den närmaste motståndaren, för handen är inte så exakt. */
+function siktaMot(x) { const sx = W * (.5 + x * .44); let bast = Math.max(90, W * .17), m = { x: sx, y: H * .54, last: false }; for (const f of fiender) if (f.lever) { const p = _a.copy(f.fig.brost).project(kam); if (p.z > 1) continue; const fx = (p.x * .5 + .5) * W, d = Math.abs(fx - sx); if (d < bast) { bast = d; m = { x: fx, y: (.5 - p.y * .5) * H, last: true }; } } return m; }
+function kroppSteg() { const [Y, P] = kant(), s = Math.sign(gest.sid) * Math.max(0, Math.abs(gest.sid) - .18); S.my = klm(-s * .75, -1, 1) * Math.min(Y, .85); S.mp = klm(.02, -P, P); const x = S.huk > .35 ? null : gest.sikte, e = $('sikte'); e.hidden = x == null; if (x != null) { const m = siktaMot(x); e.style.transform = `translate(${m.x}px,${m.y}px)`; e.classList.toggle('last', m.last); } }
+$('spelaKam').hidden = !Kamera.finns(); $('spelaKam').onclick = () => { kropp.kast = 0; kroppStart(); }; $('kamAvbryt').onclick = () => meny(); $('kamHoppa').onclick = kroppSpela;
+
 /* ---------- styrning ---------- */
 const ducka = v => { if (lage !== 'spel') return; if (v && !S.vill) ljud.knarr(.09); S.vill = v; $('ducka').classList.toggle('ned', v); };
 const fing = new Map(); const cv = $('duk'); let mus = null;
@@ -197,7 +226,7 @@ $('spela').onclick = $('igen').onclick = spela; $('tillmeny').onclick = $('avslu
 
 /* ---------- slinga ---------- */
 let forra = 0, segT = 0, segN = 0;
-function bildruta(ms) { requestAnimationFrame(bildruta); const dt = Math.min((ms - forra) / 1000, .05); forra = ms; if (lage !== 'pausad' && !fro) tick(dt); }
+function bildruta(ms) { requestAnimationFrame(bildruta); const dt = Math.min((ms - forra) / 1000, .05); forra = ms; if (lage !== 'pausad' && lage !== 'kamera' && !fro) tick(dt); }
 function tick(dt, rita = true) {
   T += dt; GEM.t.value = T;
   // skärpan anpassar sig efter telefonen
@@ -205,7 +234,7 @@ function tick(dt, rita = true) {
   if (lage === 'spel') S.sek += dt;
   if (lage === 'spel') {
     S.kast += dt; if (S.kombT > 0 && (S.kombT -= dt) <= 0 && S.komb) { S.komb = 0; ritaPoang(); } S.huk += ((S.vill ? 1 : 0) - S.huk) * (1 - Math.exp(-dt * 15)); if (S.huk > .6 && S.ammo < 6) { S.ladd += dt; if (S.ladd > .26) { S.ladd = 0; S.ammo++; ritaAmmo(); ljud.knarr(.12); } }
-    if (!pek && mus) { const [Y, P] = kant(); S.my = klm(-(mus[0] / W * 2 - 1) * .62, -Y, Y); S.mp = klm(-(mus[1] / H * 2 - 1) * .20 + .02, -P, P); }
+    if (kropp.pa) kroppSteg(dt); else if (!pek && mus) { const [Y, P] = kant(); S.my = klm(-(mus[0] / W * 2 - 1) * .62, -Y, Y); S.mp = klm(-(mus[1] / H * 2 - 1) * .20 + .02, -P, P); }
   } else { S.my = Math.sin(T * .12) * .05 + (lage === 'meny' && W > H ? .03 : 0); S.mp = lage === 'meny' ? (W > H ? .06 : .0) : S.mp; S.huk *= Math.exp(-dt * 6); }
   { const [Y, P] = kant(); S.my = klm(S.my, -Y, Y); S.mp = klm(S.mp, -P, P); } const k = 1 - Math.exp(-dt * (pek ? 22 : 7)); S.yaw += (S.my - S.yaw) * k; S.pitch += (S.mp - S.pitch) * k; S.skak = Math.max(0, S.skak - dt); const sk = S.skak * S.skak * .12;
   kam.position.copy(oga); kam.rotation.set(klm(S.pitch - S.huk * .05 + Math.sin(T * 47) * sk + Math.sin(T * 1.1) * .0016, -LAT + .02, LAT), S.yaw + Math.sin(T * 39) * sk + Math.sin(T * .7) * .0016, 0); kam.updateMatrixWorld();
