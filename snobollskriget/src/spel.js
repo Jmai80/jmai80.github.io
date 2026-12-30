@@ -31,7 +31,7 @@ let splatt, skugg, FG, FL, kval = 1;
 function matt() { W = innerWidth; H = innerHeight; px = Math.min(devicePixelRatio || 1, pek ? 2 : 2) * kval; R.setPixelRatio(px); R.setSize(W, H, false); kam.aspect = W / H; const hf = W > H ? 0 : 47; kam.fov = W > H ? 47 : Math.min(76, 2 * Math.atan(Math.tan(hf * Math.PI / 360) / kam.aspect) * 180 / Math.PI); kam.updateProjectionMatrix(); }
 
 /* ---------- spelarens läge ---------- */
-const S = { yaw: 0, pitch: .02, my: 0, mp: .02, huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, kombT: 0, vag: 0, kast: 9, skak: 0, traff: 0, fro: 0, kvar: 0, spawnT: 0, paus: 0, antal: 0, traffar: 0, kastade: 0 };
+const S = { yaw: 0, pitch: .02, my: 0, mp: .02, huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, kombT: 0, vag: 0, sek: 0, kast: 9, skak: 0, traff: 0, fro: 0, kvar: 0, spawnT: 0, paus: 0, antal: 0, traffar: 0, kastade: 0 };
 let fro = null; const kant = () => { const v = kam.fov * Math.PI / 360, h = Math.atan(Math.tan(v) * kam.aspect); return [LON - h - .01, LAT - v - .01]; };
 
 /* ---------- snöbollar ---------- */
@@ -154,11 +154,34 @@ let sagT; function sag(t) { const e = $('sag'); e.textContent = t; e.classList.a
 let bT; function banderoll(a, b) { $('ban1').textContent = a; $('ban2').textContent = b; $('ban').classList.add('pa'); clearTimeout(bT); bT = setTimeout(() => $('ban').classList.remove('pa'), b ? 3600 : 1900); }
 
 /* ---------- skärmar ---------- */
-function visa(l) { lage = l; for (const s of ['meny', 'slut', 'pausad']) $(s).hidden = s !== l; $('hud').hidden = !(l === 'spel'); document.body.dataset.lage = l; }
+function visa(l) { lage = l; for (const s of ['meny', 'slut', 'pausad', 'lista']) $(s).hidden = s !== l; $('hud').hidden = !(l === 'spel'); document.body.dataset.lage = l; }
 function rensa() { for (const f of fiender) if (!f.bort) bort(f); fiender = []; bollar = []; splatt.tom(); stank.forEach(s => s.w = 0); }
 function meny() { rensa(); visa('meny'); S.varme = 5; S.vag = 1; $('rekord').textContent = rekord ? `Ditt rekord: ${rekord.toLocaleString('sv-SE')}` : ''; for (const [t, u, w] of [['vanlig', 6.2, -2.0], ['snabb', 7.4, -3.2], ['pulka', 8.6, -1.0]]) { const f = nyFiende(t); Object.assign(f, { u, w, vag: [], st: 'meny' }); } }
-function spela() { ljud.vack(); rensa(); Object.assign(S, { huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, vag: 0, kast: 9, traffar: 0, kastade: 0, my: 0, mp: .02 }); visa('spel'); ritaAmmo(); nyVag(); }
-function slut() { lage = 'dor'; ljud.slut(); for (const f of fiender) if (f.lever) f.st = 'meny'; const nytt = S.poang > rekord; if (nytt) { rekord = S.poang; skriv('rekord', rekord); } $('sPoang').textContent = S.poang.toLocaleString('sv-SE'); $('sInfo').textContent = `Du klarade dig till våg ${S.vag}. ${S.kastade ? Math.round(S.traffar / S.kastade * 100) : 0} % av bollarna träffade.${nytt ? ' Nytt rekord!' : rekord ? ` Rekordet är ${rekord.toLocaleString('sv-SE')}.` : ''}`; setTimeout(() => { if (lage === 'dor') visa('slut'); }, 1500); }
+function spela() { ljud.vack(); rensa(); Object.assign(S, { huk: 0, vill: false, ammo: 6, ladd: 0, varme: 5, poang: 0, komb: 0, vag: 0, sek: 0, kast: 9, traffar: 0, kastade: 0, my: 0, mp: .02 }); visa('spel'); ritaAmmo(); nyVag(); }
+function slut() { lage = 'dor'; ljud.slut(); for (const f of fiender) if (f.lever) f.st = 'meny'; const nytt = S.poang > rekord; if (nytt) { rekord = S.poang; skriv('rekord', rekord); } $('sPoang').textContent = S.poang.toLocaleString('sv-SE'); $('sInfo').textContent = `Du klarade dig till våg ${S.vag}. ${S.kastade ? Math.round(S.traffar / S.kastade * 100) : 0} % av bollarna träffade.${nytt ? ' Nytt rekord!' : rekord ? ` Rekordet är ${rekord.toLocaleString('sv-SE')}.` : ''}`; kollaTopp(); setTimeout(() => { if (lage === 'dor') visa('slut'); }, 1500); }
+
+/* ---------- topplistan (Supabase-projektet cityguess, tabellen snobollskriget_highscores) ---------- */
+const TOPP = 25, TURL = 'https://jisleyrtpojsfjtlbplp.supabase.co/rest/v1/snobollskriget_highscores', TNYCKEL = 'sb_publishable_ts0hUrMnRc00kDfzeAZXsg_SZBQeETG'; // publik nyckel. Databasen har samma gräns på 25.
+let omg = null, tRader = null; const talSv = n => n.toLocaleString('sv-SE'), stada = x => String(x || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+async function topp(fraga, val = {}) { const c = new AbortController(), t = setTimeout(() => c.abort(), 7000); try { const r = await fetch(TURL + fraga, { ...val, signal: c.signal, headers: { apikey: TNYCKEL, Authorization: 'Bearer ' + TNYCKEL, ...val.headers } }); if (!r.ok) { const s = await r.text().catch(() => ''); throw Error(s.includes('utanfor_topp_25') ? 'utanfor' : 'Supabase ' + r.status); } return await r.json(); } finally { clearTimeout(t); } }
+const hamtaTopp = async () => tRader = await topp(`?select=id,name,score&order=score.desc,created_at.asc&limit=${TOPP}`);
+const miss = g => `Den här gången räckte det inte till topp ${TOPP}.` + (g ? ` Du behöver mer än ${talSv(g)} poäng.` : '');
+/** Efter rundan: bara den som når topp 25 får spara */
+async function kollaTopp() {
+  const o = omg = { poang: S.poang, vag: S.vag, sek: Math.max(1, Math.ceil(S.sek)), ok: false, sparad: false, plats: 0 }; $('spara').hidden = true; $('lMed').textContent = ''; if (!o.poang) return; $('lMed').textContent = 'Kollar topplistan …'; let r = null; try { r = await hamtaTopp(); } catch (e) {} if (o !== omg) return;
+  o.ok = !r || r.length < TOPP || o.poang > r[TOPP - 1].score; if (r) o.plats = r.filter(x => x.score >= o.poang).length + 1; $('lMed').textContent = !o.ok ? miss(r[TOPP - 1].score) : r ? `Du kom på plats ${o.plats}! Skriv ditt namn.` : 'Skriv ditt namn så sparas resultatet.'; $('spara').hidden = !o.ok; $('namn').value = las('namn', ''); $('sparaKnapp').disabled = false;
+}
+async function spara(namn) {
+  const o = omg; if (!o || !o.ok || o.sparad || o.sparar) return; namn = stada(namn); if (!namn) { $('lMed').textContent = 'Skriv ditt namn först.'; $('namn').focus(); return; } skriv('namn', namn); o.sparar = true; $('sparaKnapp').disabled = true; $('lMed').textContent = 'Sparar …';
+  try { const [rad] = await topp('?select=id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ name: namn, score: o.poang, wave: o.vag, seconds: o.sek }) }); o.sparad = true; o.id = rad?.id; $('spara').hidden = true; $('lMed').textContent = 'Sparat!'; if (o === omg && lage === 'slut') visaLista(); }
+  catch (e) { if (e.message === 'utanfor') { o.ok = false; $('spara').hidden = true; $('lMed').textContent = miss(); } else $('lMed').textContent = 'Det gick inte att spara. Kolla nätet och försök igen.'; } o.sparar = false; $('sparaKnapp').disabled = false;
+}
+async function visaLista() {
+  visa('lista'); $('rader').replaceChildren(); $('lPlats').textContent = 'Hämtar listan …'; let r; try { r = await hamtaTopp(); } catch (e) { $('lPlats').textContent = 'Topplistan gick inte att hämta. Kolla nätet.'; return; }
+  const min = r.findIndex(x => omg?.id && x.id === omg.id); if (min >= 0) omg.plats = min + 1; $('lPlats').textContent = min >= 0 ? `Du är på plats ${min + 1}!` : `Kom över ${talSv(r[r.length - 1]?.score || 0)} poäng så är du med.`;
+  $('rader').replaceChildren(...r.map((x, i) => { const l = document.createElement('li'), n = document.createElement('span'), p = document.createElement('b'); n.textContent = x.name; p.textContent = talSv(x.score); if (i === min) l.className = 'jag'; l.append(n, p); return l; })); $('rader').children[min]?.scrollIntoView({ block: 'center' });
+}
+$('spara').onsubmit = e => { e.preventDefault(); $('namn').blur(); spara($('namn').value); }; $('topplista').onclick = $('visaLista').onclick = visaLista; $('lSpela').onclick = () => spela(); $('lMeny').onclick = () => meny();
 
 /* ---------- styrning ---------- */
 const ducka = v => { if (lage !== 'spel') return; if (v && !S.vill) ljud.knarr(.09); S.vill = v; $('ducka').classList.toggle('ned', v); };
@@ -179,6 +202,7 @@ function tick(dt, rita = true) {
   T += dt; GEM.t.value = T;
   // skärpan anpassar sig efter telefonen
   if (!fro && lage === 'spel') { segT += dt; if (++segN === 50) { const m = segT / 50; if (m > .0235 && kval > .55) { kval = Math.max(.55, kval - .15); matt(); } segT = segN = 0; } }
+  if (lage === 'spel') S.sek += dt;
   if (lage === 'spel') {
     S.kast += dt; if (S.kombT > 0 && (S.kombT -= dt) <= 0 && S.komb) { S.komb = 0; ritaPoang(); } S.huk += ((S.vill ? 1 : 0) - S.huk) * (1 - Math.exp(-dt * 15)); if (S.huk > .6 && S.ammo < 6) { S.ladd += dt; if (S.ladd > .26) { S.ladd = 0; S.ammo++; ritaAmmo(); ljud.knarr(.12); } }
     if (!pek && mus) { const [Y, P] = kant(); S.my = klm(-(mus[0] / W * 2 - 1) * .62, -Y, Y); S.mp = klm(-(mus[1] / H * 2 - 1) * .20 + .02, -P, P); }
