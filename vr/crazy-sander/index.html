@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Crazy Sander VR</title>
+<title>Crazy Surfer VR</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%83%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8fd0ff;touch-action:n
 #hint b{font:20px 'Lilita One',sans-serif;color:var(--sun);display:block}
 @media (prefers-reduced-motion:reduce){.btn,.rec{animation:none}}
 </style>
-<script src="https://jmai80.github.io/hem.js" data-spel="Crazy Sander VR" defer></script>
+<script src="https://jmai80.github.io/hem.js" data-spel="Crazy Surfer VR" defer></script>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Spelplan"></canvas>
@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8fd0ff;touch-action:n
 </div>
 
 <div class="screen" id="start">
-  <h1 class="logo"><span>CRAZY</span>SANDER</h1>
+  <h1 class="logo"><span>CRAZY</span>SURFER</h1>
   <div>
     <p class="sub">Spring, hoppa och glid genom stan. Hur långt kommer du?</p>
     <div class="stats">
@@ -869,7 +869,7 @@ function drawHud(){const {g,w,h,tx}=hudP;g.clearRect(0,0,w,h);
   tx.needsUpdate=true}
 function drawMenu(){const key=state+VR.view+best;if(menuP.key===key)return;menuP.key=key;const {g,w,h,tx}=menuP;g.clearRect(0,0,w,h);
   g.fillStyle=state==='menu'?'rgba(27,20,64,.82)':'#fff';rr(g,8,8,w-16,h-16,56);g.fill();const ink=state==='menu'?'#fff':'#1b1440',c=w/2;g.textAlign='center';
-  if(state==='menu'){txt(g,'CRAZY SANDER',c,92,F(116),'#ffd23f',18);
+  if(state==='menu'){txt(g,'CRAZY SURFER',c,92,F(116),'#ffd23f',18);
     [['Spaken åt sidan','byt fil'],['Spaken upp eller A / X','hoppa'],['Spaken ner, grepp eller huka dig','glid'],['B / Y','pausa']].forEach(([a,b],i)=>{const y=215+i*70;g.textAlign='left';txt(g,a,70,y,F(40,"900 'Nunito',sans-serif").replace(/^(\d+px) 900/,'900 $1'),'#fff');g.textAlign='right';txt(g,b,w-70,y,F(46),'#ffd23f')});g.textAlign='center'}
   else if(state==='over'){txt(g,VR.title||'KRASCH!',c,100,F(120),'#ff4f6d');txt(g,String(Math.floor(score)),c,255,F(170),ink);
     txt(g,VR.rec?'NYTT REKORD!':'Rekord: '+best,c,385,F(56),VR.rec?'#ff4f6d':'#6b6590');coinDot(g,c-70,470,26);g.textAlign='left';txt(g,String(nCoins),c-25,472,F(60),ink);g.textAlign='center'}

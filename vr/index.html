@@ -39,7 +39,7 @@ footer a{color:#21d4fd;display:inline-block;padding:12px 0}
 <script>
 // Nytt VR-spel: lägg det i en egen mapp här i /vr med en bild.webp (16:10) och lägg till en rad.
 const SPEL = [
-  {id:'crazy-sander', namn:'Crazy Sander VR', text:'Spring genom stan, hoppa över hinder och huka dig under skyltarna.'},
+  {id:'crazy-sander', namn:'Crazy Surfer VR', text:'Spring genom stan, hoppa över hinder och huka dig under skyltarna.'},
 ];
 document.getElementById('spel').innerHTML = SPEL.map(s =>
   `<a class="ruta" href="${s.id}/"><img src="${s.id}/bild.webp" alt="" width="960" height="600"><div><h2>${s.namn}</h2><p>${s.text}</p><b>Öppna</b></div></a>`).join('');
