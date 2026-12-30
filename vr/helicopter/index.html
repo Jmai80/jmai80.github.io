@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helikoptern VR</title>
+<meta name="description" content="Flyg räddningshelikopter. Sex uppdrag: från första landningen till fjällräddning, skogsbrand och nattflygning.">
+<meta name="theme-color" content="#7fc4ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffd400'/%3E%3Cpath d='M7 6h5v8h8V6h5v20h-5v-8h-8v8H7z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://jmai80.github.io/hem.js" data-spel="Helikoptern VR" data-knapp="nej" defer></script>
+</head>
+<body>
+<div id="hud" hidden>
+  <div id="uppe">
+    <div id="uppdragsrad"><span id="pil"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg></span><div><b id="mal"></b><span id="avstand"></span></div></div>
+  </div>
+  <div id="matare">
+    <div><b id="tid">0:00</b><span>tid</span></div>
+    <div><b id="hojd">0</b><span>m höjd</span></div>
+    <div><b id="fart">0</b><span>km/h</span></div>
+    <div id="helruta"><b id="hel">100</b><span>% hel</span></div>
+    <div id="vattenruta" hidden><b id="vatten">0</b><span>vatten</span></div>
+  </div>
+  <div id="knappar"><button id="ljud" aria-label="Ljud"></button><button id="paus" aria-label="Pausa"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button></div>
+  <p id="medd" role="status"></p>
+  <p id="hjalp"></p>
+</div>
+<div id="touch" hidden>
+  <div id="spak"><i></i></div>
+  <button id="slapp" hidden>Släpp<br>vatten</button>
+  <div id="hojdknappar"><button id="upp" aria-label="Stig"><svg viewBox="0 0 20 20"><path d="M2 14h16L10 4z"/></svg></button><button id="ner" aria-label="Sjunk"><svg viewBox="0 0 20 20"><path d="M2 6h16l-8 10z"/></svg></button></div>
+</div>
+
+<main id="meny" class="panel">
+  <a class="lank hem" href="../">Fler VR-spel</a>
+  <h1>Helikoptern</h1>
+  <p id="menytext"></p>
+  <button id="vrB" class="stor" hidden>Spela i VR</button><p id="vrInfo"></p>
+  <ol id="lista"></ol>
+  <button id="fri" class="rad"><b>Fri flygning</b><span>Utforska utan uppdrag</span></button>
+  <p id="styrning"></p>
+</main>
+
+<section id="ruta" class="panel mitt" hidden tabindex="-1">
+  <h2 id="rubrik"></h2>
+  <div id="stjarnor" role="img"></div>
+  <p id="rutText"></p>
+  <button id="forst" class="stor"></button>
+  <button id="andra" class="lank"></button>
+  <button id="tredje" class="lank">Till uppdragen</button>
+  <a class="lank" href="https://jmai80.github.io/">Alla spel</a>
+</section>
+<p id="felwebgl" class="panel mitt" hidden>Spelet behöver WebGL, och det verkar vara avstängt i den här webbläsaren. Prova en annan webbläsare.</p>
+<script src="spel.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{ "name": "vr-spelen", "private": true, "type": "module",
+  "scripts": {
+    "snoboll": "esbuild snobollskriget/src/spel.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=snobollskriget/spel.js",
+    "helikopter": "esbuild helicopter/src/main.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=helicopter/spel.js",
+    "build": "npm run snoboll && npm run helikopter" },
+  "dependencies": { "three": "^0.188.0" }, "devDependencies": { "esbuild": "^0.25.0" } }
