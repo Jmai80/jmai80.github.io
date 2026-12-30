@@ -28,7 +28,9 @@ nav button:hover{border-color:var(--dov)}
 nav button[aria-current=true]{background:var(--massing);border-color:var(--massing);color:var(--bg)}
 nav button.klar::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:#5d8a72}
 nav button.klar[aria-current=true]::after{background:var(--bg)}
-#ljud{margin-left:auto;min-height:44px;border:0;background:none;color:var(--dov);padding:0 4px}
+#vem{margin-left:auto;min-height:44px;padding:0 14px;border:1px solid var(--kant);border-radius:4px;background:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vem:hover{border-color:var(--dov)}
+#ljud{min-height:44px;border:0;background:none;color:var(--dov);padding:0 4px}
 #ljud:hover,#alla:hover{color:var(--spar)}
 #alla{color:var(--dov);min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
 #alla:focus-visible{outline:2px solid var(--massing);outline-offset:3px}
@@ -83,7 +85,7 @@ details li{margin:6px 0}
 .krockring{fill:none;stroke:var(--larm);stroke-width:4;transform-box:fill-box;transform-origin:center;animation:puls 1.1s ease-out infinite}
 @keyframes puls{from{transform:scale(.75);opacity:1}to{transform:scale(1.5);opacity:0}}
 @media (max-width:640px){
- #alla{order:1;margin-left:auto}nav{order:2}#ljud{order:3}
+ #alla{order:1;margin-left:auto}nav{order:2;flex:1 0 100%}#vem{order:3;margin-left:0}#ljud{order:4;margin-left:auto}
  .sida{padding:14px 14px 32px}.list{gap:12px;padding:12px 14px;flex-wrap:wrap}.knappar .knapp{flex:1 1 auto}.knapp.led{margin-left:0}
  #status{flex:1 1 180px;font-size:15px}
 }
@@ -130,6 +132,7 @@ details li{margin:6px 0}
   </details>
  </main>
 </div>
+<script src="../vem.js?3"></script>
 <script>
 "use strict";
 /* ---------- Banor ---------- */
@@ -245,9 +248,18 @@ const FARG=["#c95d47","#5d8a72","#d19c42","#7c98b3"], BOK="ABCD", C=64, TAKT=460
 const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
 const lugn=matchMedia("(prefers-reduced-motion:reduce)");
 let nr=0, nat, plan, lage, forra, mode="plan", tips, losningar, timer=0, raf=0, landa=null, tagEl=[], ljudPa=true;
-let klara={};
-try{ klara=JSON.parse(localStorage.getItem("vaxelspel"))||{}; ljudPa=localStorage.getItem("vaxelspel-ljud")!=="av"; }catch(e){}
-const spara=()=>{try{localStorage.setItem("vaxelspel",JSON.stringify(klara));localStorage.setItem("vaxelspel-ljud",ljudPa?"på":"av");}catch(e){}};
+// klara: { banans index: minsta antal ticks }
+const lokalt=()=>{ try{ return JSON.parse(localStorage.getItem("vaxelspel"))||{}; }catch(e){ return {}; } };
+let klara=lokalt();
+try{ ljudPa=localStorage.getItem("vaxelspel-ljud")!=="av"; }catch(e){}
+// Vem spelar? Den som valt namn sparas på nätet, utan namn sparas det bara på enheten.
+const vem=window.VemSpelar?.enkel?.({ spel:"vaxelspel", las:lokalt, har:d=>Object.keys(d).length>0, beskriv:d=>`${Object.keys(d).length} av ${BANOR.length} banor`,
+  sammanfoga:(a,b)=>{ const ut={...a}; for(const i in b) ut[i]=Math.min(ut[i]||999,b[i]); return ut; },
+  satt:(d,bytt)=>{ klara={...d}; if(!bytt){ uppdatera(); return; } const i=BANOR.findIndex((_,k)=>!klara[k]); laddaBana(i<0?0:i); },
+  fore:()=>{ if(mode==="kör") $("pausa").click(); }, knapp:b=>$("ljud").before(b), kort:true,
+  tema:{ bg:"#181c20", ink:"#e6e0d4", acc:"#c8a258", paAcc:"#181c20", kort:"#272e34", kant:"#4a535b", font:'"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', rund:"4px" } });
+const sparaKlara=()=>{ if(!vem?.spara(klara)) try{localStorage.setItem("vaxelspel",JSON.stringify(klara));}catch(e){} };
+const spara=()=>{try{localStorage.setItem("vaxelspel-ljud",ljudPa?"på":"av");}catch(e){}};
 const ticks=n=>n+(n===1?" tick":" ticks");
 
 /* ---------- Ljud ---------- */
@@ -389,7 +401,7 @@ function efterTick(fr,till){
   mode="slut";
   if(o.typ==="krock"){ ljud("krock"); const [a,b]=o.tag.map(z=>BOK[z]); ritaKrock();
     uppdatera(); sag(o.slag==="nod"?`Krock på tick ${till.tick}: tåg ${a} och ${b} hamnade på samma nod.`:`Frontalkrock på tick ${till.tick}: tåg ${a} och ${b} bytte plats med varandra.`); }
-  else if(o.typ==="vinst"){ ljud("vinst"); klara[nr]=Math.min(klara[nr]||999,till.tick); spara(); uppdatera(); sag(`Alla tåg är framme utan kollision. Du använde ${ticks(till.tick)}.`); }
+  else if(o.typ==="vinst"){ ljud("vinst"); klara[nr]=Math.min(klara[nr]||999,till.tick); sparaKlara(); uppdatera(); sag(`Alla tåg är framme utan kollision. Du använde ${ticks(till.tick)}.`); }
   else { uppdatera(); const f=till.tag.map((s,k)=>s.status==="fel"?BOK[k]:"").filter(Boolean); sag(f.length>1?`Tåg ${f.slice(0,-1).join(", ")} och ${f.slice(-1)} hamnade på fel spår.`:`Tåg ${f[0]} hamnade på fel spår.`); }
 }
 function visaLedtrad(){
@@ -413,7 +425,7 @@ $("ledtrad").onclick=visaLedtrad;
 $("nasta").onclick=()=>laddaBana((nr+1)%BANOR.length);
 const ljudText=()=>{ $("ljud").textContent=ljudPa?"Ljud på":"Ljud av"; $("ljud").setAttribute("aria-pressed",ljudPa); };
 $("ljud").onclick=()=>{ ljudPa=!ljudPa; ljudText(); spara(); ljud("signal"); };
-ljudText(); laddaBana(0);
+ljudText(); laddaBana(0); vem?.valj();
 </script>
 </body>
 </html>
