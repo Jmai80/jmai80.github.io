@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Växelspel</title>
+<meta name="description" content="Ställ växlar och signaler så att alla tåg når sin perrong utan att krocka. Fem kluriga banor.">
+<meta name="theme-color" content="#181c20">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181c20'/%3E%3Cpath d='M4 22H28' stroke='%23e6e0d4' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M9 22L18 11H28' fill='none' stroke='%23c8a258' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://jmai80.github.io/hem.js" data-spel="Växelspel" data-knapp="nej" defer></script>
+<style>
+:root{--bg:#181c20;--tavla:#1e2429;--fog:#272e34;--kant:#343c43;--spar:#e6e0d4;--dov:#a5a196;--massing:#c8a258;--larm:#ff7a5c;
+ --display:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+ --text:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--spar);font:16px/1.5 var(--text);min-height:100vh}
+.sida{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:2px solid var(--massing);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+h1{font:600 30px/1 var(--display);margin:0;display:flex;align-items:center;gap:12px}
+h1 svg{width:44px;height:26px}
+nav{display:flex;gap:6px}
+nav button{width:44px;height:44px;border:1px solid var(--kant);background:none;border-radius:4px;font:600 18px/1 var(--display);position:relative}
+nav button:hover{border-color:var(--dov)}
+nav button[aria-current=true]{background:var(--massing);border-color:var(--massing);color:var(--bg)}
+nav button.klar::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:#5d8a72}
+nav button.klar[aria-current=true]::after{background:var(--bg)}
+#ljud{margin-left:auto;min-height:44px;border:0;background:none;color:var(--dov);padding:0 4px}
+#ljud:hover,#alla:hover{color:var(--spar)}
+#alla{color:var(--dov);min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
+#alla:focus-visible{outline:2px solid var(--massing);outline-offset:3px}
+.ingress{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:20px 0 12px}
+h2{font:600 21px/1.3 var(--display);margin:0}
+.ingress p{margin:0;color:var(--dov);max-width:70ch}
+.ram{border:1px solid var(--kant);border-radius:8px;background:var(--tavla);overflow:hidden}
+.rull{overflow-x:auto}
+#tavla{display:block;width:100%;min-width:860px;max-height:60vh;user-select:none;-webkit-user-select:none}
+.list{display:flex;align-items:center;gap:20px;border-top:1px solid var(--kant);padding:12px 18px;min-height:76px;background:#1a1f23}
+.tick{font:600 34px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--massing);display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.tick small{font:500 14px/1 var(--text);color:var(--dov)}
+#status{flex:1;margin:0}
+.krock #status,.krock .tick{color:var(--larm)}
+.knappar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
+.knapp{min-height:44px;padding:0 18px;border:1px solid var(--kant);border-radius:4px;background:var(--tavla);font-weight:500;white-space:nowrap}
+.knapp:hover:not(:disabled){border-color:var(--dov)}
+.knapp:active:not(:disabled){transform:translateY(1px)}
+.knapp:disabled{opacity:.42;cursor:default}
+.knapp.prim{background:var(--massing);border-color:var(--massing);color:var(--bg);font-weight:600}
+.knapp.prim:hover:not(:disabled){background:#d8b46c}
+.knapp.led{margin-left:auto;color:var(--massing);border-color:#6d5c39}
+h3{font:600 17px/1.3 var(--display);margin:0 0 8px}
+#reglage{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.reg{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;min-height:52px;padding:6px 12px;border:1px solid var(--kant);border-radius:4px;background:none}
+.reg:hover:not([aria-disabled=true]){border-color:var(--dov)}
+.reg[aria-disabled=true]{cursor:default;opacity:.6}
+.reg b{font:600 18px/1 var(--display);color:var(--farg,var(--massing))}
+.reg span{font-size:15px}
+.reg em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--massing)}
+.reg.tips{border-color:var(--massing)}
+details{margin-top:24px;border-top:1px solid var(--kant);padding-top:14px;max-width:75ch}
+summary{cursor:pointer;font:600 17px/1.6 var(--display)}
+details ul{padding-left:20px;margin:8px 0;color:#cbc6ba}
+details li{margin:6px 0}
+/* tavlan */
+.sp{stroke:var(--spar);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lucka{stroke:var(--tavla);stroke-width:10}
+.tunga{stroke:var(--massing);stroke-width:7;stroke-linecap:round}
+.vring{fill:var(--tavla);stroke:var(--massing);stroke-width:3}
+.et{font:600 15px var(--display);fill:var(--spar);text-anchor:middle;dominant-baseline:central}
+.et.v{fill:var(--massing)}
+.traff{fill:transparent}
+.kon{cursor:pointer;outline:none}
+.kon.last{cursor:default}
+.kon .fokus{fill:none;stroke:var(--massing);stroke-width:2;opacity:0}
+.kon:hover:not(.last) .fokus,.kon.visa .fokus{opacity:.55}
+.kon:focus-visible .fokus{opacity:1}
+.kon.tips .fokus{opacity:1;stroke-dasharray:4 4}
+.skylt{fill:var(--bg);stroke:var(--spar);stroke-width:2}
+.plan-vag{fill:none;stroke-width:2.5;stroke-dasharray:7 7;opacity:.6;stroke-linejoin:round}
+.krockring{fill:none;stroke:var(--larm);stroke-width:4;transform-box:fill-box;transform-origin:center;animation:puls 1.1s ease-out infinite}
+@keyframes puls{from{transform:scale(.75);opacity:1}to{transform:scale(1.5);opacity:0}}
+@media (max-width:640px){
+ #alla{order:1;margin-left:auto}nav{order:2}#ljud{order:3}
+ .sida{padding:14px 14px 32px}.list{gap:12px;padding:12px 14px;flex-wrap:wrap}.knappar .knapp{flex:1 1 auto}.knapp.led{margin-left:0}
+ #status{flex:1 1 180px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.krockring{animation:none}}
+</style>
+</head>
+<body>
+<div class="sida">
+ <header>
+  <h1><svg viewBox="0 0 44 26" aria-hidden="true"><path d="M2 20H42" stroke="#e6e0d4" stroke-width="4" stroke-linecap="round"/><path d="M12 20L26 6H42" fill="none" stroke="#c8a258" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Växelspel</h1>
+  <nav id="banor" aria-label="Banor"></nav>
+  <button id="ljud" type="button"></button>
+  <a id="alla" href="https://jmai80.github.io/">Alla spel</a>
+ </header>
+ <div class="ingress"><h2 id="namn"></h2><p id="text"></p></div>
+ <main>
+  <div class="ram" id="ram">
+   <div class="rull"><svg id="tavla" role="group" aria-label="Spårplan"></svg></div>
+   <div class="list">
+    <div class="tick"><small>Tick</small><span id="tick">0</span></div>
+    <p id="status" role="status"></p>
+    <button id="nasta" class="knapp prim" type="button" hidden>Nästa bana</button>
+   </div>
+  </div>
+  <div class="knappar">
+   <button id="kor" class="knapp prim" type="button">Kör</button>
+   <button id="stega" class="knapp" type="button">Stega (+1 tick)</button>
+   <button id="pausa" class="knapp" type="button">Pausa</button>
+   <button id="aterstall" class="knapp" type="button">Återställ till plan</button>
+   <button id="rensa" class="knapp" type="button">Rensa bana</button>
+   <button id="ledtrad" class="knapp led" type="button">Visa ledtråd</button>
+  </div>
+  <h3>Växlar och signaler</h3>
+  <div id="reglage"></div>
+  <details>
+   <summary>Så fungerar det</summary>
+   <ul>
+    <li>Varje tåg kör en ruta per tick och stannar vid perrongen i sin egen färg och bokstav. Där står det kvar och blockerar spåret.</li>
+    <li>Klicka på en växel (V) för att välja rakt spår eller sidospår. Mässingstungan visar vägen. Läget gäller tåg som möter grenen; tåg från andra hållet passerar alltid.</li>
+    <li>Klicka på en startsignal (S) eller mötessignal (M) för att låta tåget vänta 0, 1 eller 2 ticks. Pilen visar vilken riktning signalen gäller för.</li>
+    <li>Två tåg får inte stå på samma nod på samma tick, och de får inte byta plats med varandra mellan två ticks.</li>
+    <li>De streckade linjerna visar tågens valda vägar, inte när de är var. Om vägarna krockar i tid märker du först när du kör eller stegar.</li>
+   </ul>
+  </details>
+ </main>
+</div>
+<script>
+"use strict";
+/* ---------- Banor ---------- */
+const BANOR = [
+ { namn:"Första mötet", text:"Ett enkelspår, två tåg och ett mötesspår. Någon måste vika undan, och någon måste vänta.",
+   spar:[[[0,4],[14,4]], [[3,4],[4,3],[6,3],[7,4]]],
+   tag:[{start:[0,4],mot:[1,4],mal:[13,4]},{start:[14,4],mot:[13,4],mal:[1,4]}],
+   moten:[] },
+ { namn:"Två mot en", text:"Två tåg ska österut på samma spår. Det som ska längst bort måste komma först.",
+   spar:[[[0,4],[16,4]], [[0,2],[1,2],[3,4]], [[6,4],[7,5],[9,5],[10,4]]],
+   tag:[{start:[0,4],mot:[1,4],mal:[14,4]},{start:[16,4],mot:[15,4],mal:[1,4]},{start:[0,2],mot:[1,2],mal:[15,4]}],
+   moten:[{nod:[8,5],mot:[7,5]}] },
+ { namn:"Grenbanan", text:"En gren ansluter mitt på linjen. Två korta mötesspår ska räcka till tre tåg.",
+   spar:[[[0,4],[17,4]], [[4,4],[5,3],[6,3],[7,4]], [[11,4],[12,5],[13,5],[14,4]], [[1,7],[6,7],[9,4]]],
+   tag:[{start:[0,4],mot:[1,4],mal:[15,4]},{start:[17,4],mot:[16,4],mal:[1,4]},{start:[1,7],mot:[2,7],mal:[16,4]}],
+   moten:[{nod:[6,3],mot:[5,3]},{nod:[12,5],mot:[13,5]}] },
+ { namn:"Godslinjen", text:"Godståget skär över stambanan på en av två platser. Välj korsning och passa luckan.",
+   spar:[[[0,4],[17,4]], [[2,4],[3,5],[4,5],[5,4]], [[10,4],[11,5],[13,5],[14,4]], [[0,1],[6,1],[12,7],[17,7]], [[3,1],[6,4],[9,7],[12,7]]],
+   tag:[{start:[0,4],mot:[1,4],mal:[16,4]},{start:[17,4],mot:[16,4],mal:[1,4]},{start:[0,1],mot:[1,1],mal:[16,7]}],
+   moten:[{nod:[4,5],mot:[3,5]},{nod:[11,4],mot:[12,4]}] },
+ { namn:"Knutpunkten", text:"Två linjer, fyra tåg och en enda korsning. Allt hänger ihop.",
+   spar:[[[0,2],[7,2],[11,6],[16,6]], [[0,6],[7,6],[11,2],[15,2]], [[2,2],[3,1],[6,1],[7,2]], [[2,6],[3,7],[6,7],[7,6]], [[11,6],[12,7],[13,7],[14,6]]],
+   tag:[{start:[0,2],mot:[1,2],mal:[15,6]},{start:[16,6],mot:[15,6],mal:[1,2]},{start:[0,6],mot:[1,6],mal:[14,2]},{start:[15,2],mot:[14,2],mal:[1,6]}],
+   moten:[{nod:[6,1],mot:[5,1]},{nod:[12,7],mot:[13,7]}] }
+];
+/* ---------- Spårnät ---------- */
+const nyckel = p => p[0]+","+p[1];
+function byggNat(b){
+  const noder=[], idx=new Map();
+  const nod=p=>{const k=nyckel(p); if(!idx.has(k)){idx.set(k,noder.length);noder.push({x:p[0],y:p[1],g:[]});} return idx.get(k);};
+  for(const linje of b.spar) for(let i=1;i<linje.length;i++){
+    let [x,y]=linje[i-1]; const [X,Y]=linje[i], dx=Math.sign(X-x), dy=Math.sign(Y-y);
+    while(x!==X||y!==Y){
+      const a=nod([x,y]); x+=dx; y+=dy; const c=nod([x,y]);
+      if(!noder[a].g.includes(c)){noder[a].g.push(c);noder[c].g.push(a);}
+    }
+  }
+  const rikt=(a,c)=>[noder[c].x-noder[a].x,noder[c].y-noder[a].y];
+  const skalar=(u,v)=>u[0]*v[0]+u[1]*v[1];
+  const motsatt=(u,v)=>u[0]===-v[0]&&u[1]===-v[1];
+  const vaxlar=[];
+  noder.forEach((n,i)=>{
+    n.typ=["","ände","spår","växel","korsning"][n.g.length];
+    if(!n.typ) throw Error("För många spår i "+n.x+","+n.y);
+    if(n.typ==="växel"){
+      for(const s of n.g){ const [p,q]=n.g.filter(z=>z!==s);
+        if(motsatt(rikt(i,p),rikt(i,q))){ n.sida=s;
+          [n.stam,n.rak]=skalar(rikt(i,p),rikt(i,s))<0?[p,q]:[q,p]; } }
+      if(n.sida===undefined) throw Error("Felaktig växel "+n.x+","+n.y);
+      // Huvudspåret ritas först i banlistan och räknas därför som "rakt"
+      [n.rak,n.sida]=n.g.filter(z=>z!==n.stam);
+      vaxlar.push(i);
+    }
+    if(n.typ==="korsning") n.g.forEach(a=>{ if(!n.g.some(c=>motsatt(rikt(i,a),rikt(i,c)))) throw Error("Felaktig korsning"); });
+  });
+  const tag=b.tag.map(t=>({start:idx.get(nyckel(t.start)),mot:idx.get(nyckel(t.mot)),mal:idx.get(nyckel(t.mal))}));
+  const nasta=(i,fran,lage)=>{ const n=noder[i];
+    if(n.typ==="ände") return -1;
+    if(n.typ==="spår") return n.g[0]===fran?n.g[1]:n.g[0];
+    if(n.typ==="växel") return fran!==n.stam?n.stam:(lage(i)?n.sida:n.rak);
+    return n.g.find(c=>motsatt(rikt(i,fran),rikt(i,c)));
+  };
+  // Vilka växlar möts någonsin i valbar riktning?
+  const valbar=new Set();
+  tag.forEach(t=>{ const sett=new Set(), ko=[[t.mot,t.start]];
+    while(ko.length){ const [i,f]=ko.pop(), k=i+"|"+f; if(sett.has(k)||i===t.mal) continue; sett.add(k);
+      if(noder[i].typ==="växel"&&f===noder[i].stam) valbar.add(i);
+      for(const l of [0,1]){ const j=nasta(i,f,()=>l); if(j>=0) ko.push([j,i]); } } });
+  // Reglage: växlar, startsignaler, mötessignaler
+  const reglage=[];
+  vaxlar.filter(i=>valbar.has(i)).sort((a,c)=>noder[a].x-noder[c].x||noder[a].y-noder[c].y)
+    .forEach((i,k)=>{noder[i].reg=reglage.length;reglage.push({typ:"växel",nod:i,antal:2,id:"V"+(k+1)});});
+  tag.forEach((t,k)=>{t.reg=reglage.length;reglage.push({typ:"start",nod:t.start,mot:t.mot,tag:k,antal:3,id:"S"+(k+1)});});
+  b.moten.forEach((m,k)=>{const i=idx.get(nyckel(m.nod)),f=idx.get(nyckel(m.mot));
+    if(i===undefined||!noder[i].g.includes(f)) throw Error("Felaktig signal");
+    (noder[i].sig=noder[i].sig||{})[f]=reglage.length;
+    reglage.push({typ:"möte",nod:i,mot:nasta(i,f,()=>0),fran:f,antal:3,id:"M"+(k+1)});});
+  return {noder,tag,vaxlar,reglage,nasta};
+}
+/* ---------- Simulering: ett tick = en ruta ---------- */
+function startlage(nat,plan){ return {tick:0,tag:nat.tag.map(t=>({nod:t.start,fran:-1,vantar:plan[t.reg],status:"kör"})),utfall:null}; }
+function stega(nat,plan,lage){
+  const lagen=i=>nat.noder[i].reg!==undefined?plan[nat.noder[i].reg]:0;
+  const ny={tick:lage.tick+1,utfall:null,tag:lage.tag.map((s,k)=>{
+    if(s.status!=="kör") return s;
+    if(s.vantar>0) return {...s,vantar:s.vantar-1};
+    const t=nat.tag[k], j=s.fran<0?t.mot:nat.nasta(s.nod,s.fran,lagen);
+    const sig=nat.noder[j].sig, r=sig?sig[s.nod]:undefined;
+    const status=j===t.mal?"framme":nat.noder[j].typ==="ände"?"fel":"kör";
+    return {nod:j,fran:s.nod,vantar:r===undefined||status!=="kör"?0:plan[r],status};
+  })};
+  const T=ny.tag;
+  for(let a=0;a<T.length&&!ny.utfall;a++) for(let b=a+1;b<T.length;b++){
+    if(T[a].nod===T[b].nod){ny.utfall={typ:"krock",slag:"nod",tag:[a,b],nod:T[a].nod};break;}
+    if(T[a].nod===lage.tag[b].nod&&T[b].nod===lage.tag[a].nod){ny.utfall={typ:"krock",slag:"byte",tag:[a,b],nod:T[a].nod,nod2:T[b].nod};break;}
+  }
+  if(!ny.utfall&&T.every(s=>s.status!=="kör")) ny.utfall={typ:T.every(s=>s.status==="framme")?"vinst":"fel"};
+  if(!ny.utfall&&ny.tick>=99) ny.utfall={typ:"fel"};
+  return ny;
+}
+function simulera(nat,plan){ let l=startlage(nat,plan); while(!l.utfall) l=stega(nat,plan,l); return l; }
+function allaLosningar(nat){
+  const n=nat.reglage.length, plan=Array(n).fill(0), ut=[];
+  for(;;){
+    const r=simulera(nat,plan); if(r.utfall.typ==="vinst") ut.push({plan:plan.slice(),tick:r.tick});
+    let i=0; while(i<n&&++plan[i]===nat.reglage[i].antal) plan[i++]=0;
+    if(i===n) return ut;
+  }
+}
+
+/* ---------- Spelets tillstånd ---------- */
+const FARG=["#c95d47","#5d8a72","#d19c42","#7c98b3"], BOK="ABCD", C=64, TAKT=460, GLID=340;
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const lugn=matchMedia("(prefers-reduced-motion:reduce)");
+let nr=0, nat, plan, lage, forra, mode="plan", tips, losningar, timer=0, raf=0, landa=null, tagEl=[], ljudPa=true;
+let klara={};
+try{ klara=JSON.parse(localStorage.getItem("vaxelspel"))||{}; ljudPa=localStorage.getItem("vaxelspel-ljud")!=="av"; }catch(e){}
+const spara=()=>{try{localStorage.setItem("vaxelspel",JSON.stringify(klara));localStorage.setItem("vaxelspel-ljud",ljudPa?"på":"av");}catch(e){}};
+const ticks=n=>n+(n===1?" tick":" ticks");
+
+/* ---------- Ljud ---------- */
+let ac=null, brus=null;
+function ljud(typ){
+  if(!ljudPa) return;
+  try{
+    if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)();
+      brus=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate); const d=brus.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    if(ac.state==="suspended") ac.resume();
+    const t=ac.currentTime+.005;
+    const knapp=(vid,frekv,vol,langd,q=2)=>{ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=brus; f.type="bandpass"; f.frequency.value=frekv; f.Q.value=q;
+      g.gain.setValueAtTime(vol,t+vid); g.gain.exponentialRampToValueAtTime(.0001,t+vid+langd); s.connect(f).connect(g).connect(ac.destination); s.start(t+vid); s.stop(t+vid+langd); };
+    const ton=(vid,frekv,vol,langd,form="sine")=>{ const o=ac.createOscillator(),g=ac.createGain(); o.type=form; o.frequency.value=frekv;
+      g.gain.setValueAtTime(.0001,t+vid); g.gain.linearRampToValueAtTime(vol,t+vid+.008); g.gain.exponentialRampToValueAtTime(.0001,t+vid+langd); o.connect(g).connect(ac.destination); o.start(t+vid); o.stop(t+vid+langd+.02); };
+    if(typ==="växel"){ knapp(0,2400,.28,.035); knapp(.055,900,.4,.06); ton(.055,140,.12,.07,"triangle"); }
+    if(typ==="signal"){ knapp(0,3200,.16,.02); ton(.01,880,.05,.16); }
+    if(typ==="tick"){ knapp(0,1500,.07,.025,3); }
+    if(typ==="framme"){ ton(0,660,.06,.35); ton(.09,880,.05,.4); }
+    if(typ==="krock"){ knapp(0,300,.7,.32,.7); ton(0,82,.22,.4,"triangle"); }
+    if(typ==="vinst"){ [523,659,784].forEach((f,i)=>ton(.12+i*.13,f,.07,.6)); }
+    if(typ==="tips"){ ton(0,740,.05,.25); ton(.1,988,.04,.3); }
+  }catch(e){}
+}
+
+/* ---------- Ritning ---------- */
+function el(namn,attr,forald,text){ const e=document.createElementNS(NS,namn); for(const k in attr) e.setAttribute(k,attr[k]); if(text!==undefined) e.textContent=text; if(forald) forald.appendChild(e); return e; }
+const px=i=>nat.noder[i].x*C, py=i=>nat.noder[i].y*C;
+let lager={}, platser=[], ram0;
+function avstTillSpar(x,y){ let m=1e9; nat.noder.forEach((n,i)=>n.g.forEach(j=>{ if(j<i) return; const ax=px(i),ay=py(i),dx=px(j)-ax,dy=py(j)-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))); m=Math.min(m,Math.hypot(x-ax-u*dx,y-ay-u*dy)); })); return m; }
+// Väljer den ledigaste platsen runt en nod så att skyltar aldrig täcker spår eller varandra
+function plats(i,kand,brett){ let bast=null,bp=-1e9;
+  kand.forEach(([dx,dy],k)=>{ const x=px(i)+dx,y=py(i)+dy; let p=Math.min(30,avstTillSpar(x,y));
+    platser.forEach(q=>{ const d=Math.max(Math.abs(x-q.x)-(q.b+brett)/2,Math.abs(y-q.y)-26); p=Math.min(p,30+Math.min(0,d-4)*2); }); p-=k*.05;
+    if(p>bp){bp=p;bast={x,y,b:brett};} }); platser.push(bast); return bast; }
+function ritaBana(){
+  const s=$("tavla"); s.textContent=""; platser=[];
+  const xs=nat.noder.map(n=>n.x),ys=nat.noder.map(n=>n.y); let y0=Math.min(...ys)-1.1,y1=Math.max(...ys)+1.1; if(y1-y0<5){const m=(y0+y1)/2;y0=m-2.5;y1=m+2.5;}
+  ram0={x:(Math.min(...xs)-.9)*C,y:y0*C,w:(Math.max(...xs)-Math.min(...xs)+1.8)*C,h:(y1-y0)*C};
+  s.setAttribute("viewBox",[ram0.x,ram0.y,ram0.w,ram0.h].join(" "));
+  const d=el("defs",{},s), p=el("pattern",{id:"rutor",width:C,height:C,patternUnits:"userSpaceOnUse",x:C/2,y:C/2},d); el("path",{d:`M0 0H${C}M0 0V${C}`,stroke:"#272e34","stroke-width":2,fill:"none"},p);
+  el("rect",{x:ram0.x-1500,y:ram0.y-1500,width:ram0.w+3000,height:ram0.h+3000,fill:"url(#rutor)"},s);
+  for(const k of ["perrong","spar","vaxel","vag","kon","tag","larm"]) lager[k]=el("g",{},s);
+  lager.vag.style.pointerEvents=lager.tag.style.pointerEvents=lager.larm.style.pointerEvents="none";
+  let dd=""; nat.noder.forEach((n,i)=>n.g.forEach(j=>{ if(j>i) dd+=`M${px(i)} ${py(i)}L${px(j)} ${py(j)}`; })); el("path",{class:"sp",d:dd},lager.spar);
+  nat.noder.forEach((n,i)=>{ if(n.typ==="ände") el("path",{class:"sp",d:`M${px(i)} ${py(i)-11}V${py(i)+11}`,"stroke-width":5},lager.spar);
+    else if(n.typ==="spår") el("circle",{cx:px(i),cy:py(i),r:2,fill:"#181c20"},lager.spar);
+    else if(n.typ==="korsning") el("rect",{x:-8,y:-8,width:16,height:16,transform:`translate(${px(i)} ${py(i)}) rotate(45)`,fill:"#1e2429",stroke:"#e6e0d4","stroke-width":3},lager.spar); });
+  nat.tag.forEach((t,k)=>{ const q=plats(t.mal,[[0,-32],[0,32]],56), g=el("g",{},lager.perrong);
+    el("rect",{x:q.x-28,y:q.y-12,width:56,height:24,rx:3,fill:FARG[k]},g); el("text",{x:q.x,y:q.y+1,class:"et",style:"fill:#14181b"},g,"Mål "+BOK[k]);
+    el("circle",{cx:px(t.mal),cy:py(t.mal),r:8,fill:"#1e2429",stroke:FARG[k],"stroke-width":4},lager.spar); });
+  nat.reglage.forEach((r,k)=>{ if(r.typ==="växel") return;
+    const q=plats(r.nod,r.typ==="start"?[[0,-36],[0,36]]:[[0,-34],[0,34]],58), g=el("g",{class:"kon",role:"button",tabindex:0},lager.kon), x=q.x, y=q.y;
+    const mitt=[(px(r.nod)+x)/2,(py(r.nod)+y)/2]; el("rect",{class:"traff",x:Math.min(x-34,px(r.nod)-26),y:Math.min(y,py(r.nod))-24,width:68,height:Math.abs(y-py(r.nod))+48},g);
+    el("rect",{class:"skylt",x:x-27,y:y-13,width:54,height:26,rx:13,style:r.typ==="start"?"stroke:"+FARG[r.tag]:"stroke:var(--massing)"},g);
+    const v=Math.atan2(py(r.mot)-py(r.nod),px(r.mot)-px(r.nod))*180/Math.PI, hoger=px(r.mot)>=px(r.nod);
+    el("path",{d:"M-5 -5L5 0L-5 5Z",fill:r.typ==="start"?FARG[r.tag]:"#c8a258",transform:`translate(${x+(hoger?19:-19)} ${y}) rotate(${v})`},g);
+    el("text",{x:x+(hoger?-13:14),y:y+1,class:"et",style:"font-size:14px"},g,r.id);
+    r.siffra=el("text",{x:x+(hoger?5:-4),y:y+1,class:"et v",style:"font-size:18px"},g,"0");
+    el("rect",{class:"fokus",x:x-32,y:y-18,width:64,height:36,rx:18},g); r.g=g; koppla(g,k); });
+  nat.reglage.forEach((r,k)=>{ if(r.typ!=="växel") return; const x=px(r.nod),y=py(r.nod);
+    const q=plats(r.nod,[[0,-26],[0,26],[-22,-24],[22,-24],[-22,24],[22,24]],24), g=el("g",{class:"kon",role:"button",tabindex:0},lager.kon);
+    el("circle",{class:"traff",cx:x,cy:y,r:30},g); r.rit=el("g",{},g); el("circle",{class:"vring",cx:x,cy:y,r:8},g);
+    el("text",{x:q.x,y:q.y,class:"et v"},g,r.id); el("circle",{class:"fokus",cx:x,cy:y,r:17},g); r.g=g; koppla(g,k); });
+  tagEl=nat.tag.map((t,k)=>{ const g=el("g",{},lager.tag); const kropp=el("path",{d:"M-19 -12H8Q20 -9 21 0Q20 9 8 12H-19Q-22 12 -22 9V-9Q-22 -12 -19 -12Z",fill:FARG[k],stroke:"#14181b","stroke-width":2},g);
+    const bok=el("text",{class:"et",y:1,style:"fill:#14181b;font-size:17px"},g,BOK[k]);
+    const vant=el("g",{},g); el("circle",{cx:0,cy:0,r:10,fill:"#e6e0d4",stroke:"#14181b","stroke-width":2},vant); const vt=el("text",{class:"et",y:1,style:"fill:#14181b;font-size:14px"},vant,""); return {g,kropp,vant,vt}; });
+}
+function koppla(g,k){ const r=nat.reglage[k];
+  g.addEventListener("click",()=>vrid(k)); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();vrid(k);} });
+  const b=document.createElement("button"); b.type="button"; b.className="reg"; if(r.typ==="start") b.style.setProperty("--farg",FARG[r.tag]);
+  b.addEventListener("click",()=>vrid(k)); for(const [h,v] of [["pointerenter",1],["pointerleave",0],["focus",1],["blur",0]]) b.addEventListener(h,()=>g.classList.toggle("visa",!!v)); r.knapp=b; }
+const lageText=(r,v)=>r.typ==="växel"?(v?"sidospår":"rakt spår"):"vänta "+ticks(v);
+function ritaReglage(){
+  nat.reglage.forEach((r,k)=>{ const v=plan[k];
+    if(r.typ==="växel"){ const n=nat.noder[r.nod], pa=v?n.sida:n.rak, av=v?n.rak:n.sida, x=px(r.nod),y=py(r.nod); r.rit.textContent="";
+      const bit=(j,a,b,kl)=>{ const L=Math.hypot(px(j)-x,py(j)-y),ux=(px(j)-x)/L,uy=(py(j)-y)/L; el("path",{class:kl,d:`M${x+ux*a} ${y+uy*a}L${x+ux*b} ${y+uy*b}`},r.rit); };
+      bit(av,6,27,"lucka"); bit(pa,8,34,"tunga"); }
+    else r.siffra.textContent=v;
+    const T=tips.has(k)&&tips.get(k)!==v, namn=r.typ==="växel"?"Växel "+r.id:r.typ==="start"?"Startsignal "+r.id+", tåg "+BOK[r.tag]:"Mötessignal "+r.id;
+    r.g.classList.toggle("tips",T); r.g.classList.toggle("last",mode!=="plan"); r.g.setAttribute("aria-label",namn+": "+lageText(r,v));
+    r.knapp.classList.toggle("tips",T); r.knapp.setAttribute("aria-disabled",mode!=="plan"); r.knapp.setAttribute("aria-label",namn+": "+lageText(r,v)+(T?". Ledtråd: "+lageText(r,tips.get(k)):""));
+    r.knapp.innerHTML=`<b>${r.id}</b><span>${lageText(r,v).replace(/^./,c=>c.toUpperCase())}</span>${T?`<em>Ledtråd: ${lageText(r,tips.get(k))}</em>`:""}`; });
+}
+// Planerad väg per tåg – räknar bara väg, aldrig tid, så den röjer inga krockar
+function ritaVagar(){
+  lager.vag.textContent=""; if(mode!=="plan") return;
+  const fil=[-8,8,-14,14];
+  nat.tag.forEach((t,k)=>{ const v=[t.start,t.mot]; const sett=new Set();
+    while(v[v.length-1]!==t.mal){ const i=v[v.length-1],f=v[v.length-2]; if(sett.has(i+"|"+f)) break; sett.add(i+"|"+f); const j=nat.nasta(i,f,z=>nat.noder[z].reg!==undefined?plan[nat.noder[z].reg]:0); if(j<0) break; v.push(j); }
+    const norm=v.slice(1).map((j,q)=>{ let dx=px(j)-px(v[q]),dy=py(j)-py(v[q]); if(dx<0||(dx===0&&dy<0)){dx=-dx;dy=-dy;} const L=Math.hypot(dx,dy); return [-dy/L,dx/L]; });
+    const pkt=v.map((i,q)=>{ const a=norm[Math.max(0,q-1)],b=norm[Math.min(norm.length-1,q)]; let mx=a[0]+b[0],my=a[1]+b[1]; const m=2/(mx*mx+my*my); return [px(i)+mx*m*fil[k],py(i)+my*m*fil[k]]; });
+    el("path",{class:"plan-vag",stroke:FARG[k],d:"M"+pkt.map(p=>p.map(z=>z.toFixed(1)).join(" ")).join("L")},lager.vag); });
+}
+function ritaTag(fr,till,u){
+  nat.tag.forEach((t,k)=>{ const a=fr.tag[k],b=till.tag[k],e=tagEl[k], x=px(a.nod)+(px(b.nod)-px(a.nod))*u, y=py(a.nod)+(py(b.nod)-py(a.nod))*u;
+    const [p,q]=b.fran<0?[t.start,t.mot]:[b.fran,b.nod]; e.kropp.setAttribute("transform",`rotate(${Math.atan2(py(q)-py(p),px(q)-px(p))*180/Math.PI})`);
+    e.g.setAttribute("transform",`translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    const syns=mode!=="plan"&&b.status==="kör"&&b.vantar>0&&u===1; e.vant.style.display=syns?"":"none"; e.vt.textContent=b.vantar; e.vant.setAttribute("transform","translate(16 -14)"); });
+}
+function ritaKrock(){ const o=lage.utfall; lager.larm.textContent=""; if(!o||o.typ!=="krock") return;
+  let x=px(o.nod),y=py(o.nod); if(o.slag==="byte"){x=(x+px(o.nod2))/2;y=(y+py(o.nod2))/2;}
+  el("circle",{class:"krockring",cx:x,cy:y,r:30},lager.larm); el("circle",{cx:x,cy:y,r:30,fill:"none",stroke:"#ff7a5c","stroke-width":4},lager.larm);
+  el("path",{d:`M${x-9} ${y-9}l18 18M${x+9} ${y-9}l-18 18`,stroke:"#14181b","stroke-width":9,"stroke-linecap":"round"},lager.larm); el("path",{d:`M${x-9} ${y-9}l18 18M${x+9} ${y-9}l-18 18`,stroke:"#ff7a5c","stroke-width":5,"stroke-linecap":"round"},lager.larm);
+  const R=document.querySelector(".rull"); R.scrollLeft=(x-ram0.x)/ram0.w*R.scrollWidth-R.clientWidth/2;
+  const w=138,lx=Math.max(ram0.x+w/2+6,Math.min(ram0.x+ram0.w-w/2-6,x)),ly=y-56<ram0.y+18?y+56:y-56;
+  el("rect",{x:lx-w/2,y:ly-16,width:w,height:32,rx:4,fill:"#ff7a5c"},lager.larm); el("text",{class:"et",x:lx,y:ly+1,style:"fill:#14181b;font-size:18px"},lager.larm,"Krock, tick "+lage.tick); }
+
+/* ---------- Styrning ---------- */
+function sag(t){ $("status").textContent=t; }
+function uppdatera(){
+  $("tick").textContent=lage.tick; $("ram").classList.toggle("krock",!!lage.utfall&&lage.utfall.typ==="krock"&&mode==="slut");
+  const vila=mode==="plan"||mode==="paus"; $("kor").disabled=!vila; $("stega").disabled=!vila; $("pausa").disabled=mode!=="kör"; $("aterstall").disabled=mode==="plan";
+  const vinst=mode==="slut"&&lage.utfall.typ==="vinst"; $("nasta").hidden=!vinst; $("nasta").textContent=nr<BANOR.length-1?"Nästa bana":"Till bana 1";
+  $("aterstall").classList.toggle("prim",mode==="slut"&&!vinst); $("kor").classList.toggle("prim",mode!=="slut");
+  [...$("banor").children].forEach((b,i)=>{ b.setAttribute("aria-current",i===nr); b.classList.toggle("klar",!!klara[i]); b.setAttribute("aria-label",`Bana ${i+1}: ${BANOR[i].namn}${klara[i]?", klar, bäst "+ticks(klara[i]):""}`); b.title=BANOR[i].namn; });
+  ritaReglage(); ritaVagar();
+}
+function laddaBana(i){ stoppa(); nr=i; nat=byggNat(BANOR[i]); plan=nat.reglage.map(()=>0); tips=new Map(); losningar=null;
+  $("namn").textContent=`Bana ${i+1}: ${BANOR[i].namn}`; $("text").textContent=BANOR[i].text; ritaBana();
+  const R=$("reglage"); R.textContent=""; nat.reglage.forEach(r=>R.appendChild(r.knapp)); tillPlan(); document.querySelector(".rull").scrollLeft=0; }
+function stoppa(){ clearTimeout(timer); cancelAnimationFrame(raf); timer=0; landa=null; }
+const PLANTEXT="Planera: ställ växlar och signaler, tryck sedan på Kör.";
+function tillPlan(t=PLANTEXT){ stoppa(); mode="plan"; lage=forra=startlage(nat,plan); lager.larm.textContent=""; ritaTag(lage,lage,1); uppdatera(); sag(t); }
+function vrid(k){ const r=nat.reglage[k]; if(mode!=="plan"){ sag("Reglagen är låsta under körning. Tryck på Återställ till plan för att ändra."); return; }
+  plan[k]=(plan[k]+1)%r.antal; ljud(r.typ==="växel"?"växel":"signal"); lage=startlage(nat,plan); uppdatera();
+  sag(`${r.id}: ${lageText(r,plan[k])}.`); }
+function ettTick(){
+  if(landa) landa(); if(lage.utfall) return;
+  forra=lage; lage=stega(nat,plan,forra); $("tick").textContent=lage.tick; ljud("tick");
+  const o=lage.utfall, slut=o&&o.typ==="krock"?(o.slag==="byte"?.3:.7):1, t0=performance.now(), fr=forra, till=lage;
+  landa=()=>{ landa=null; cancelAnimationFrame(raf); clearTimeout(timer); ritaTag(fr,till,slut); efterTick(fr,till); };
+  if(!lugn.matches){ const rita=t=>{ const u=Math.max(0,Math.min(1,(t-t0)/GLID)); ritaTag(fr,till,Math.min(.999,slut*u*(2-u)*.5+slut*u*.5)); if(u<1&&landa) raf=requestAnimationFrame(rita); }; raf=requestAnimationFrame(rita); }
+  timer=setTimeout(()=>landa&&landa(),lugn.matches?0:GLID);
+}
+function efterTick(fr,till){
+  const o=till.utfall;
+  if(!o){ if(till.tag.some((s,k)=>s.status==="framme"&&fr.tag[k].status==="kör")) ljud("framme"); if(mode==="kör") timer=setTimeout(ettTick,lugn.matches?TAKT:TAKT-GLID); return; }
+  mode="slut";
+  if(o.typ==="krock"){ ljud("krock"); const [a,b]=o.tag.map(z=>BOK[z]); ritaKrock();
+    uppdatera(); sag(o.slag==="nod"?`Krock på tick ${till.tick}: tåg ${a} och ${b} hamnade på samma nod.`:`Frontalkrock på tick ${till.tick}: tåg ${a} och ${b} bytte plats med varandra.`); }
+  else if(o.typ==="vinst"){ ljud("vinst"); klara[nr]=Math.min(klara[nr]||999,till.tick); spara(); uppdatera(); sag(`Alla tåg är framme utan kollision. Du använde ${ticks(till.tick)}.`); }
+  else { uppdatera(); const f=till.tag.map((s,k)=>s.status==="fel"?BOK[k]:"").filter(Boolean); sag(f.length>1?`Tåg ${f.slice(0,-1).join(", ")} och ${f.slice(-1)} hamnade på fel spår.`:`Tåg ${f[0]} hamnade på fel spår.`); }
+}
+function visaLedtrad(){
+  if(mode!=="plan") tillPlan();
+  if(!losningar) losningar=allaLosningar(nat).map(l=>l.plan);
+  const avst=p=>p.reduce((s,v,k)=>s+(v!==plan[k]),0);
+  let bast=null,ba=1e9; for(const p of losningar){ let ok=true; for(const [k,v] of tips) if(p[k]!==v){ok=false;break;} if(!ok) continue; const a=avst(p); if(a<ba){ba=a;bast=p;} }
+  if(ba===0){ sag("Din plan håller redan. Tryck på Kör."); return; }
+  const k=bast.findIndex((v,i)=>v!==plan[i]&&!tips.has(i));
+  if(k<0){ sag("Inga fler ledtrådar behövs. Ställ om de markerade reglagen, så går det ihop."); return; }
+  tips.set(k,bast[k]); ljud("tips"); uppdatera(); const r=nat.reglage[k];
+  sag(r.typ==="växel"?`Ledtråd: växel ${r.id} ska ligga till ${bast[k]?"sidospår":"rakt spår"}.`:`Ledtråd: signal ${r.id} ska ${lageText(r,bast[k])}.`);
+}
+BANOR.forEach((b,i)=>{ const k=document.createElement("button"); k.type="button"; k.textContent=i+1; k.onclick=()=>{ljud("växel");laddaBana(i);}; $("banor").appendChild(k); });
+$("kor").onclick=()=>{ mode="kör"; ljud("växel"); uppdatera(); sag("Tågen rullar."); ettTick(); };
+$("stega").onclick=()=>{ if(mode==="plan"||mode==="paus"){ mode="paus"; uppdatera(); sag("Stegar ett tick i taget."); ettTick(); } };
+$("pausa").onclick=()=>{ if(mode!=="kör") return; mode="paus"; if(landa) landa(); clearTimeout(timer); if(mode==="paus"){ uppdatera(); sag(`Pausad på tick ${lage.tick}.`); } };
+$("aterstall").onclick=()=>{ ljud("växel"); tillPlan("Tillbaka i planen. Dina inställningar är kvar."); };
+$("rensa").onclick=()=>{ ljud("växel"); plan.fill(0); tips.clear(); tillPlan("Banan är rensad: alla växlar rakt, alla signaler på 0."); };
+$("ledtrad").onclick=visaLedtrad;
+$("nasta").onclick=()=>laddaBana((nr+1)%BANOR.length);
+const ljudText=()=>{ $("ljud").textContent=ljudPa?"Ljud på":"Ljud av"; $("ljud").setAttribute("aria-pressed",ljudPa); };
+$("ljud").onclick=()=>{ ljudPa=!ljudPa; ljudText(); spara(); ljud("signal"); };
+ljudText(); laddaBana(0);
+</script>
+</body>
+</html>
