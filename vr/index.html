@@ -27,6 +27,14 @@ header>div{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:cl
 header img{width:clamp(118px,24vw,230px);height:auto;flex:none}
 h1{font:400 clamp(44px,9vw,104px)/.95 'Lilita One','Arial Black',sans-serif;color:#fff;text-shadow:0 6px 0 #1b1140}
 #lage{margin-top:14px;font-weight:800;line-height:1.35;max-width:34ch;text-wrap:pretty}
+#qrB,#qr button{border:0;cursor:pointer;border-radius:18px;font:400 24px/1 'Lilita One','Arial Black',sans-serif;padding:14px 28px 16px;background:#1b1140;color:#fff;min-height:52px}
+#qrB{margin-top:18px}#qrB:focus-visible,#qr button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+#qr{border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1b1140;text-align:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+#qr[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#qr h2{font:400 clamp(24px,4vw,38px)/1.1 'Lilita One','Arial Black',sans-serif}
+#qr svg{width:min(100%,calc(100dvh - 235px));min-height:0;height:auto;flex:0 1 auto}
+#qr p{font-size:17px;line-height:1.35;max-width:36ch}
+@media (max-height:560px) and (orientation:landscape){#qr[open]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;justify-items:start;gap:10px 20px;text-align:left}#qr svg{grid-row:1/4;grid-column:1;width:auto;height:calc(100dvh - 26px)}#qr h2,#qr p,#qr button{grid-column:2}#qr h2{align-self:end}#qr button{align-self:start}}
 main{max-width:1128px;margin:0 auto;padding:30px 24px calc(44px + env(safe-area-inset-bottom))}
 #spel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:22px}
 .ruta{display:block;max-width:640px;background:#33226e;border-radius:24px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
@@ -43,7 +51,13 @@ footer a{color:#21d4fd;display:inline-block;padding:12px 0}
 </style>
 </head>
 <body>
-<header><div><img src="ikoner/figur.svg" alt="" width="816" height="706"><div><h1>VR-spelen</h1><p id="lage">Välj ett spel och tryck sedan på Spela i VR.</p></div></div></header>
+<header><div><img src="ikoner/figur.svg" alt="" width="816" height="706"><div><h1>VR-spelen</h1><p id="lage">Välj ett spel och tryck sedan på Spela i VR.</p><button id="qrB" type="button">Visa QR-kod</button></div></div></header>
+<dialog id="qr" aria-labelledby="qrR">
+  <h2 id="qrR">Titta på koden med headsetet</h2>
+  <svg viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR-kod till jmai80.github.io/vr"><path fill="#fff" d="M0 0h33v33H0z"/><path d="M4 4h7v1h-7zM12 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h3v1h-3zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h3v1h-3zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM16 7h3v1h-3zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM16 9h2v1h-2zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h3v1h-3zM4 12h4v1h-4zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h2v1h-2zM18 12h1v1h-1zM20 12h2v1h-2zM24 12h3v1h-3zM28 12h1v1h-1zM5 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h3v1h-3zM18 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h3v1h-3zM13 14h3v1h-3zM22 14h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM11 15h1v1h-1zM13 15h3v1h-3zM17 15h3v1h-3zM21 15h1v1h-1zM23 15h4v1h-4zM7 16h4v1h-4zM12 16h3v1h-3zM17 16h2v1h-2zM21 16h2v1h-2zM24 16h1v1h-1zM26 16h3v1h-3zM13 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h4v1h-4zM28 17h1v1h-1zM5 18h4v1h-4zM10 18h1v1h-1zM12 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM26 18h2v1h-2zM4 19h1v1h-1zM8 19h1v1h-1zM11 19h2v1h-2zM14 19h2v1h-2zM19 19h1v1h-1zM21 19h4v1h-4zM28 19h1v1h-1zM7 20h1v1h-1zM9 20h2v1h-2zM12 20h1v1h-1zM14 20h5v1h-5zM20 20h9v1h-9zM12 21h2v1h-2zM15 21h2v1h-2zM19 21h2v1h-2zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM4 22h7v1h-7zM13 22h2v1h-2zM17 22h2v1h-2zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h3v1h-3zM4 23h1v1h-1zM10 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM20 24h6v1h-6zM27 24h2v1h-2zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM12 25h2v1h-2zM15 25h3v1h-3zM19 25h1v1h-1zM21 25h2v1h-2zM24 25h5v1h-5zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h5v1h-5zM18 26h1v1h-1zM20 26h3v1h-3zM24 26h1v1h-1zM26 26h2v1h-2zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h8v1h-8zM22 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM4 28h7v1h-7zM12 28h2v1h-2zM15 28h5v1h-5zM21 28h8v1h-8z"/></svg>
+  <p>Den som har headsetet öppnar QR-läsaren, till exempel genom att säga <b lang="en">”Hey Meta, open QR code scanner”</b>.</p>
+  <button type="button">Stäng</button>
+</dialog>
 <main>
   <div id="spel"></div>
   <footer>Se till att golvet är fritt runt den som spelar. Ta en paus om det börjar snurra i magen.<br><a href="../">Till alla vanliga spel</a></footer>
@@ -60,6 +74,14 @@ document.getElementById('spel').innerHTML = SPEL.map(s =>
 (navigator.xr ? navigator.xr.isSessionSupported('immersive-vr') : Promise.resolve(false)).catch(() => false).then(ok => {
   if (!ok) document.getElementById('lage').textContent = 'Öppna den här sidan i headsetets webbläsare för att spela i VR. Här går det att provspela på skärmen.';
 });
+// QR-koden till den som har headsetet på sig. Skärmen hålls tänd medan koden visas.
+{
+  const qr = document.getElementById('qr'), knapp = document.getElementById('qrB'); let vaken = null;
+  knapp.hidden = /OculusBrowser|Quest/.test(navigator.userAgent) || !qr.showModal;
+  knapp.onclick = () => { qr.showModal(); navigator.wakeLock?.request('screen').then(v => { if (qr.open) vaken = v; else v.release(); }).catch(() => {}); };
+  qr.onclick = () => qr.close();
+  qr.onclose = () => { vaken?.release().catch(() => {}); vaken = null; };
+}
 </script>
 </body>
 </html>
