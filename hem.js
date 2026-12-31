@@ -1,11 +1,11 @@
 // Hämtas av alla spel:  <script src="https://jmai80.github.io/hem.js" data-spel="Spelets namn" defer></script>
 //  1. Visar en flik på vänsterkanten som leder tillbaka till alla spel, men bara när man spelar från
 //     hemskärmen, där webbläsarens bakåtknapp saknas. data-hojd="60" flyttar fliken (procent uppifrån).
-//     data-knapp="nej" för spel som har en egen länk.
+//     Från ett spel i /vr leder fliken till VR-sidan. data-knapp="nej" för spel som har en egen länk.
 //  2. Räknar den som kommer direkt till spelet. Den som klickar på startsidan räknas redan där.
 //     Sparar inga kakor, id-nummer eller ip-adresser.
 (() => {
-  const HEM = 'https://jmai80.github.io/', mig = document.currentScript, d = mig ? mig.dataset : {};
+  const HEM = 'https://jmai80.github.io/', VR = /^\/vr\/./.test(location.pathname), mig = document.currentScript, d = mig ? mig.dataset : {};
   if (window.__hemknapp) return; window.__hemknapp = true;
 
   /* ---------- räkna ---------- */
@@ -32,17 +32,17 @@
     #hem{display:none;padding:0 18px;border-radius:0 12px 12px 0;background:#ffd23f;color:#14162a}.ut #hem{display:flex}
     button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
     svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  </style><div><button id="flik" aria-expanded="false" aria-label="Tillbaka till alla spel"><svg viewBox="0 0 20 20"><path d="M3 10l7-6.5 7 6.5M5 8.5V17h10V8.5"/></svg></button><button id="hem">Alla spel</button></div>`;
+  </style><div><button id="flik" aria-expanded="false" aria-label="Tillbaka till alla ${VR ? 'VR-spel' : 'spel'}"><svg viewBox="0 0 20 20"><path d="M3 10l7-6.5 7 6.5M5 8.5V17h10V8.5"/></svg></button><button id="hem">${VR ? 'Alla VR-spel' : 'Alla spel'}</button></div>`;
   const s = rot.shadowRoot, ruta = s.querySelector('div'), flik = s.getElementById('flik'), ikon = flik.innerHTML; let tid;
   function oppna(ut){
-    ruta.classList.toggle('ut', ut); flik.setAttribute('aria-expanded', ut); flik.setAttribute('aria-label', ut ? 'Stäng' : 'Tillbaka till alla spel');
+    ruta.classList.toggle('ut', ut); flik.setAttribute('aria-expanded', ut); flik.setAttribute('aria-label', ut ? 'Stäng' : VR ? 'Tillbaka till alla VR-spel' : 'Tillbaka till alla spel');
     flik.innerHTML = ut ? '<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>' : ikon;
     clearTimeout(tid); if (ut) tid = setTimeout(() => oppna(false), 5000);
   }
   // Många spel stoppar vanliga klick, så knapparna lyssnar på fingret direkt. detail 0 = tangentbord.
   const tryck = (b, gor) => { b.addEventListener('pointerup', e => { e.preventDefault(); gor(); }); b.addEventListener('click', e => { if (e.detail === 0) gor(); }); };
   tryck(flik, () => oppna(!ruta.classList.contains('ut')));
-  tryck(s.getElementById('hem'), () => { location.href = HEM; });
+  tryck(s.getElementById('hem'), () => { location.href = VR ? HEM + 'vr/' : HEM; });
   // Spelet ska inte märka att man rör fliken
   for (const n of ['pointerdown','pointermove','pointerup','mousedown','mouseup','click','touchstart','touchmove','touchend']) rot.addEventListener(n, e => e.stopPropagation(), { passive:true });
   document.documentElement.append(rot);

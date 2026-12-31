@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Draknatten VR</title>
+<meta name="description" content="Stå på ett tak på nyårsnatten och skjut fyrverkerier med slangbella för att ge pappersdraken ljuset tillbaka. Byggt för VR.">
+<meta name="theme-color" content="#0b0d26">
+<link rel="icon" type="image/png" href="../ikoner/favicon-32.png">
+<script src="https://jmai80.github.io/hem.js" data-spel="Draknatten VR" data-knapp="nej" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%;overflow:hidden;background:#04060f;color:#fdf3df;font:600 19px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#duk{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}h1,h2,button,#hud b,#medd b{font-family:'Lilita One','Arial Black',sans-serif;font-weight:400}
+.skarm{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:24px max(24px,6vw) calc(34px + env(safe-area-inset-bottom));background:linear-gradient(transparent 25%,rgba(6,8,28,.86));pointer-events:none}.skarm>*{pointer-events:auto}
+h1{font-size:clamp(58px,13vw,138px);line-height:.9;color:#ffc531;text-shadow:0 .055em 0 #b8231c,0 .11em 0 #240d33}h2{font-size:clamp(44px,8vw,80px);line-height:1;color:#ffc531}.skarm p{max-width:31em;text-wrap:pretty}
+.rad{display:flex;flex-wrap:wrap;gap:12px}button{border:0;cursor:pointer;font-size:25px;line-height:1;padding:16px 28px 18px;min-height:56px;border-radius:16px;background:#ffc531;color:#241246;box-shadow:0 5px 0 #b8231c}button.lugn{background:#3a2a78;color:#fdf3df;box-shadow:0 5px 0 #1a1040}button:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:3px}a{color:#ffd98a;display:inline-block;padding:8px 0}
+#vrInfo:empty{display:none}#vrInfo{color:#ffd98a}
+#hud{position:fixed;inset:calc(14px + env(safe-area-inset-top)) 18px auto;display:flex;align-items:center;gap:18px;pointer-events:none;text-shadow:0 2px 8px #04060f;opacity:0}[data-lage=spel] #hud{opacity:1}#poang{font-size:44px;line-height:1}#komb{font-size:34px;color:#ffc531}#kvar{margin-left:auto;font-weight:800}#pausB{pointer-events:auto;font-size:18px;padding:10px 16px 12px;min-height:44px}
+#medd{position:fixed;left:0;right:0;top:15%;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 3px 0 #240d33,0 0 22px #04060f}#medd.pa{opacity:1}#medd.lag{top:auto;bottom:9%}#medd b{display:block;font-size:clamp(40px,8vw,80px);line-height:1;color:#ffc531}#medd span{font-weight:800;font-size:clamp(19px,2.6vw,26px)}#slut{background:rgba(6,8,28,.55)}
+</style>
+</head>
+<body>
+<canvas id="duk"></canvas>
+<div id="hud"><b id="poang">0</b><b id="komb"></b><span id="kvar"></span><button id="pausB" class="lugn">Paus</button></div>
+<div id="medd" role="status"></div>
+<section class="skarm" id="meny"><h1>Draknatten</h1><p>Pappersdraken har slukat stadens ljus. Skjut fyrverkerier med din slangbella och ge det tillbaka innan klockan slår tolv.</p><div class="rad"><button id="vrB" hidden>Spela i VR</button><button id="spela" class="lugn">Provspela på skärmen</button></div><p id="vrInfo"></p><a href="../">Alla VR-spel</a></section>
+<section class="skarm" id="paus" hidden><h2>Paus</h2><div class="rad"><button id="fortsatt">Fortsätt</button><button id="avsluta" class="lugn">Avsluta</button></div><a href="../">Alla VR-spel</a></section>
+<section class="skarm" id="slut" hidden><h2 id="sPoang"></h2><p id="sInfo"></p><div class="rad"><button id="igen">Spela igen</button><button id="hem" class="lugn">Till början</button></div><a href="../">Alla VR-spel</a></section>
+<script src="spel.js"></script>
+</body>
+</html>
