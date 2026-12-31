@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planetarium VR</title>
+<meta name="description" content="Stå mitt i solsystemet, ta planeterna i handen, res till dem och kasta sten på månen.">
+<meta name="theme-color" content="#050716">
+<link rel="icon" type="image/png" href="../ikoner/favicon-32.png">
+<script src="https://jmai80.github.io/hem.js" data-spel="Planetarium VR" data-knapp="nej" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%;background:#050716;color:#f3efe2;font:500 20px/1.42 'Familjen Grotesk',system-ui,sans-serif}
+#duk{position:fixed;inset:0;width:100%;height:100%;display:block}main{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:16px;padding:24px max(24px,7vw) calc(36px + env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(5,7,22,.82),rgba(5,7,22,.1) 70%)}
+h1{font-size:clamp(52px,11vw,140px);line-height:.92;letter-spacing:-.035em;color:#f5ecd7}p{max-width:27em;text-wrap:pretty}.rad{display:flex;flex-wrap:wrap;gap:12px}
+.stor{border:0;cursor:pointer;font:700 21px/1.15 'Familjen Grotesk',system-ui,sans-serif;min-height:56px;padding:15px 26px;border-radius:12px;background:#d8432c;color:#fff;text-decoration:none}.stor:hover{background:#b93420}.lugn{background:#2c3468}.lugn:hover{background:#3a4484}:focus-visible{outline:3px solid #ffc94d;outline-offset:3px}a{color:inherit}.lank{padding:8px 0;font-weight:700;text-underline-offset:4px}#vrInfo:empty{display:none}#vrInfo{color:#ffc94d}small{max-width:46em;font-size:15px;color:#b9bedc}
+#laddar{position:fixed;inset:0;background:#050716;display:grid;place-content:center}
+@media(max-width:700px){main{background:linear-gradient(transparent 15%,rgba(5,7,22,.92) 60%)}}
+</style>
+</head>
+<body>
+<canvas id="duk"></canvas>
+<main>
+  <h1>Planet&shy;arium VR</h1>
+  <p>Stå mitt i solsystemet. Hämta en planet till handen, res dit och se den bli större än du själv, eller ställ dig på månen och kasta sten medan jorden lyser på himlen.</p>
+  <p id="vrInfo"></p>
+  <div class="rad"><button id="vrB" class="stor" hidden>Spela i VR</button><a class="stor lugn" href="../../planetarium/">Spela på skärmen</a></div>
+  <a class="lank" href="../">Alla VR-spel</a>
+  <small>Planeternas ytor: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>. Avstånden är förminskade.</small>
+</main>
+<div id="laddar"><p>Laddar solsystemet</p></div>
+<script src="spel.js"></script>
+</body>
+</html>

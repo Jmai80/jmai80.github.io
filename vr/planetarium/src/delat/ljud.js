@@ -1,0 +1,18 @@
+/* Allt ljud görs i webbläsaren, utan ljudfiler. */
+export class Ljud {
+  constructor(pa) { this.pa = pa; }
+  vack() { if (this.c) { if (this.c.state !== 'running') this.c.resume?.(); return; } try { const c = this.c = new (window.AudioContext || window.webkitAudioContext)(), k = c.createDynamicsCompressor(); k.connect(c.destination); this.ut = c.createGain(); this.ut.gain.value = this.pa ? .8 : 0; this.ut.connect(k); const n = c.sampleRate * 2, b = this.brus = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const L = c.sampleRate * 3.2, ir = c.createBuffer(2, L, c.sampleRate); for (let q = 0; q < 2; q++) { const a = ir.getChannelData(q); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.exp(-i / L * 6); } this.eko = c.createConvolver(); this.eko.buffer = ir; const e = c.createGain(); e.gain.value = .5; this.eko.connect(e); e.connect(this.ut); this.matta(); } catch (e) { this.c = null; } }
+  satt(pa) { this.pa = pa; this.vack(); if (this.c) this.ut.gain.setTargetAtTime(pa ? .8 : 0, this.c.currentTime, .08); }
+  vila(av) { if (this.c) av ? this.c.suspend?.() : this.c.resume?.(); }
+  /* En långsam rymdklang: fyra toner som sakta tonar in och ut i olika takt */
+  matta() { const c = this.c, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 620; g.gain.value = 0; g.gain.linearRampToValueAtTime(.055, c.currentTime + 5); f.connect(g); g.connect(this.ut); g.connect(this.eko); [73.42, 110, 146.83, 220, 277.18].forEach((h, i) => { const a = c.createGain(), l = c.createOscillator(), lg = c.createGain(); a.gain.value = .5; l.frequency.value = .021 + i * .013; lg.gain.value = .5; l.connect(lg); lg.connect(a.gain); l.start(); for (const d of [-.5, .5]) { const o = c.createOscillator(); o.type = i < 2 ? 'triangle' : 'sine'; o.frequency.value = h + d * (1 + i * .3); o.connect(a); o.start(); } a.connect(f); }); }
+  ton(f, t, d, v, typ = 'sine') { const c = this.c, o = c.createOscillator(), g = c.createGain(), T = c.currentTime + t; o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .008); g.gain.exponentialRampToValueAtTime(.0007, T + d); o.connect(g); g.connect(this.ut); g.connect(this.eko); o.start(T); o.stop(T + d + .05); }
+  sus(f0, f1, a, d, v, typ = 'bandpass', t = 0) { const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), T = c.currentTime + t; s.buffer = this.brus; s.loop = true; f.type = typ; f.Q.value = .8; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + a); f.frequency.exponentialRampToValueAtTime(Math.max(60, f0 * .6), T + a + d); g.gain.setValueAtTime(.0006, T); g.gain.exponentialRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(.0006, T + a + d); s.connect(f); f.connect(g); g.connect(this.ut); s.start(T, Math.random()); s.stop(T + a + d + .05); }
+  spela(n, x) { if (!this.c || !this.pa) return; try { this[n](x); } catch (e) {} }
+  klick() { this.ton(660, 0, .09, .10, 'triangle'); }
+  resa(d = 2) { this.sus(140, 900, d * .5, d * .6, .16); this.sus(60, 190, d * .5, d * .6, .30, 'lowpass'); }
+  ratt() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => this.ton(f, i * .085, 1.1, .13)); }
+  fel() { this.ton(233, 0, .22, .13, 'triangle'); this.ton(196, .13, .32, .13, 'triangle'); }
+  stampel() { this.sus(700, 160, .004, .14, .8, 'lowpass'); this.ton(92, 0, .22, .5); }
+  fest() { [293.66, 369.99, 440, 587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => this.ton(f, i * .11, 2.2, .11)); }
+}

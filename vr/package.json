@@ -3,5 +3,7 @@
     "snoboll": "esbuild snobollskriget/src/spel.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=snobollskriget/spel.js",
     "helikopter": "esbuild helicopter/src/main.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=helicopter/spel.js",
     "draknatten": "esbuild draknatten/src/spel.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=draknatten/spel.js",
-    "build": "npm run snoboll && npm run helikopter && npm run draknatten" },
+    "planetarium": "esbuild planetarium/src/spel.js --bundle --minify --format=iife --target=es2020 --alias:three=./node_modules/three/build/three.module.js --outfile=planetarium/spel.js",
+    "hamta-planetarium": "cd planetarium/src/delat && for f in varld data ljud; do curl -fsSO https://raw.githubusercontent.com/Jmai80/planetarium/main/src/$f.js; done",
+    "build": "npm run snoboll && npm run helikopter && npm run draknatten && npm run planetarium" },
   "dependencies": { "three": "^0.188.0" }, "devDependencies": { "esbuild": "^0.25.0" } }
