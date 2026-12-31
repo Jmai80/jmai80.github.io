@@ -25,11 +25,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px rgba(20,10,20,.65)}
 #clock{position:absolute;top:16px;left:20px;font-weight:900;font-size:clamp(40px,7vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 #clock.low{color:#ffd0c0}
-#goal{position:absolute;top:18px;right:20px;text-align:right;font-weight:700;font-size:17px;max-width:46vw}
+#pauseB{position:absolute;top:12px;right:14px;width:52px;height:52px;padding:0;display:grid;place-items:center;pointer-events:auto;border-radius:50%}
+#pauseB svg{width:22px;fill:currentColor}
+#goal{position:absolute;top:18px;right:80px;text-align:right;font-weight:700;font-size:17px;max-width:46vw}
 #goal small{display:block;font-weight:500;font-size:14px}
 #map{position:absolute;left:18px;bottom:18px;width:clamp(120px,19vw,190px);height:auto;border-radius:12px;box-shadow:0 4px 18px rgba(20,10,20,.4)}
 #stam{position:absolute;left:50%;bottom:24px;width:min(240px,36vw);height:8px;margin-left:max(-120px,-18vw);background:rgba(20,16,30,.45);border-radius:4px;overflow:hidden}
 #stam i{display:block;height:100%;width:100%;background:var(--sun);transform-origin:left}
+@media (max-width:600px){#stam{left:20px;margin:0;bottom:auto;top:70px;width:110px}}
 #msg{position:absolute;left:50%;top:13%;transform:translateX(-50%);width:min(92vw,640px);text-align:center;font-weight:900;font-size:clamp(26px,4.6vw,44px);line-height:1.08;transition:opacity .3s;opacity:0}
 #msg small{display:block;font-weight:500;font-size:17px;line-height:1.4;margin-top:8px}
 #touch{position:fixed;right:14px;bottom:18px;display:grid;grid-template-columns:auto auto;gap:10px}
@@ -40,6 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="hud" hidden>
   <div id="clock">1:30</div>
   <div id="goal"></div>
+  <button id="pauseB" type="button" aria-label="Paus"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
   <canvas id="map" width="256" height="256" aria-label="Karta med tjuvens läge"></canvas>
   <div id="stam"><i></i></div>
   <div id="msg" role="status"></div>
@@ -48,9 +52,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="stick" hidden><i></i></div>
 
 <style>
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,4vw,48px);background:linear-gradient(180deg,rgba(29,20,40,0) 28%,rgba(29,20,40,.82));overflow:auto}
-#menu h1{margin:0;font-weight:900;font-size:clamp(52px,12vw,148px);line-height:.9;letter-spacing:-.045em}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;touch-action:pan-y;padding:clamp(18px,4vw,48px);background:linear-gradient(180deg,rgba(29,20,40,0) 28%,rgba(29,20,40,.82));overflow:auto}
+#menu h1{margin:auto 0 0;font-weight:900;font-size:clamp(52px,12vw,148px);line-height:.9;letter-spacing:-.045em}
 #menu p{margin:12px 0 18px;max-width:54ch;font-size:clamp(16px,2vw,19px)}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:4px 22px 0;border-radius:6px;background:rgba(29,36,54,.82);color:inherit;font-weight:700;font-size:17px;text-decoration:none}a.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #keys{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font-size:15px}
 #keys b{font-weight:900;color:var(--sun)}
@@ -61,10 +66,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <main id="menu">
   <h1 id="title">Cykeltjuven</h1>
   <p id="lead">Någon länsar Gnesta på cyklar. Trampa ikapp tjuven mellan torget, stationen och Frösjön innan tiden rinner ut. Fem hojar ska hem igen.</p>
-  <div class="row"><button class="main" id="play">Börja jakten</button><button id="free">Cykla fritt</button><button id="vr">Spela i VR</button></div>
+  <div class="row"><button class="main" id="play">Börja jakten</button><button id="again" hidden>Ny jakt</button><button id="free">Cykla fritt</button><button id="vr">Spela i VR</button><a class="btn" href="../">Alla VR-spel</a></div>
   <div id="keys"><span><b>WASD eller pilar</b> cykla</span><span><b>Skift</b> spurta</span><span><b>Mellanslag</b> pling</span><span><b>F</b> flyg som kaja</span><span><b>C</b> byt kamera</span><span><b>P</b> paus</span><span><b>M</b> ljud</span></div>
   <p id="vrnote" hidden></p>
-  <p id="cred">Kartan är förenklad efter © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a>. <span id="best"></span> <a href="../">Till VR-spelen</a></p>
+  <p id="cred">Kartan är förenklad efter © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a>. <span id="best"></span></p>
 </main>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
@@ -419,12 +424,12 @@ function start(m){audio();mode=m;lvl=0;runT=0;time=90;total=0;pause=0;paused=fal
 function goal(){$('goal').replaceChildren(mode=='chase'?`Cykel ${lvl+1} av 5`:'Fri tur');if(mode=='chase'){const s=document.createElement('small');s.textContent=LOOT[lvl][0];$('goal').append(s)}}
 function caught(){pause=2.8;Q.fall=.01;total++;time+=40;P.v*=.2;winS();buzz(1,250);const last=lvl==4;say(last?'Alla hojar är hemma!':'Hit med hojen!',last?'':`Du räddade ${LOOT[lvl][0]}. 40 sekunder till.`,2.8)}
 let run=0;
-function end(win){mode='over';$('hud').hidden=true;$('touch').hidden=true;$('menu').hidden=false;$('title').textContent=win?'Fast!':'Tjuven kom undan';$('lead').textContent=win?`Alla fem cyklar är tillbaka i cykelstället på Stora torget. Det tog dig ${fmt(run)}.`:`Du räddade ${total} av 5 cyklar. Plinga när du är nära, så vinglar han till.`;$('play').textContent='Jaga igen';if(win&&(!best||run<best)){best=run;try{localStorage.setItem('cykeltjuven-best',best)}catch{}}showBest();if(!win)loseS();setPanel($('title').textContent,$('lead').textContent+' Tryck på avtryckaren för att jaga igen.')}
+function end(win){mode='over';$('again').hidden=true;$('hud').hidden=true;$('touch').hidden=true;$('menu').hidden=false;$('title').textContent=win?'Fast!':'Tjuven kom undan';$('lead').textContent=win?`Alla fem cyklar är tillbaka i cykelstället på Stora torget. Det tog dig ${fmt(run)}.`:`Du räddade ${total} av 5 cyklar. Plinga när du är nära, så vinglar han till.`;$('play').textContent='Jaga igen';if(win&&(!best||run<best)){best=run;try{localStorage.setItem('cykeltjuven-best',best)}catch{}}showBest();if(!win)loseS();setPanel($('title').textContent,$('lead').textContent+' Tryck på avtryckaren för att jaga igen.')}
 
 /* styrning */
 const key={},act={};addEventListener('keydown',ev=>{if(/^(Arrow|Space)/.test(ev.code)&&mode!='menu'&&mode!='over')ev.preventDefault();if(ev.repeat)return;key[ev.code]=1;if(ev.code=='Space')act.bell=1;if(ev.code=='KeyF')act.bird=1;if(ev.code=='KeyC')view^=1;if(ev.code=='KeyM'){mute=!mute;if(master)master.gain.value=mute?0:.7}if((ev.code=='KeyP'||ev.code=='Escape')&&(mode=='chase'||mode=='free'))togglePause()});
 addEventListener('keyup',ev=>key[ev.code]=0);addEventListener('blur',()=>{for(const q in key)key[q]=0;if(mode=='chase'&&!vrOn&&!paused&&!window.__test)togglePause()});
-function togglePause(){paused=!paused;$('menu').hidden=!paused;if(paused){$('title').textContent='Paus';$('lead').textContent='Tjuven väntar snällt.';$('play').textContent='Fortsätt'}}
+function togglePause(){paused=!paused;$('menu').hidden=!paused;$('hud').hidden=paused;$('touch').hidden=paused||!mob;$('again').hidden=!paused;if(paused){$('title').textContent='Paus';$('lead').textContent='Tjuven väntar snällt.';$('play').textContent='Fortsätt'}}
 $('play').onclick=()=>paused?(audio(),togglePause()):start('chase');$('free').onclick=()=>start('free');
 const tk={x:0,y:0,on:0};document.querySelectorAll('#touch button').forEach(b=>{const q=b.dataset.k;b.onpointerdown=ev=>{ev.preventDefault();if(q=='bell'||q=='bird')act[q]=1;else tk[q]=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>tk[q]=0});
 let tid=null,t0;cv.onpointerdown=ev=>{if(ev.pointerType=='mouse'||tid!==null||mode=='menu')return;tid=ev.pointerId;t0=[ev.clientX,ev.clientY];tk.on=1;tk.x=tk.y=0;$('stick').hidden=false;$('stick').style.left=t0[0]+'px';$('stick').style.top=t0[1]+'px';$('stick').firstChild.style.transform=''};
@@ -440,7 +445,7 @@ function readXR(){const o={go:0,brake:0,x:0,y:0,sprint:0,trig:0};let L,Rr;for(co
 const inFrame=(()=>{try{return self!==top}catch{return true}})();
 const note=t=>{$('vrnote').textContent=t;$('vrnote').hidden=false};
 $('vr').onclick=async()=>{const why=inFrame?'Den här inbäddade sidan får inte öppna VR. Lägg spelfilen på en egen https-adress och öppna den i headsetets webbläsare.':location.protocol=='file:'?'VR kräver att sidan ligger på en https-adress. Öppna den sedan i headsetets webbläsare.':'Hittar inget VR-headset. Öppna sidan i headsetets egen webbläsare, till exempel på ett Quest.';
- try{if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))return note(why);const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);vrOn=true;rec=2;paused=false;audio();if(mode=='menu'||mode=='over'){start('chase');say('Ta fast tjuven!','Höger avtryckare trampar, vänster bromsar. Håll båda greppen och styr som ett styre. A plingar, B flyger.',9)}else $('menu').hidden=true;s.addEventListener('end',()=>{vrOn=false;panel.visible=vig.visible=false;cam.position.set(0,0,0);cam.rotation.set(0,0,0);off.set(0,0,0);size();if(mode=='chase'&&!paused)togglePause()})}catch(e){note(why)}};
+ try{if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))return note(why);const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);vrOn=true;rec=2;paused=false;audio();if(mode=='menu'||mode=='over'){start('chase');say('Ta fast tjuven!','Höger avtryckare trampar, vänster bromsar. Håll båda greppen och styr som ett styre. A plingar, B flyger.',9)}else{$('menu').hidden=true;$('hud').hidden=false}s.addEventListener('end',()=>{vrOn=false;panel.visible=vig.visible=false;cam.position.set(0,0,0);cam.rotation.set(0,0,0);off.set(0,0,0);size();if(mode=='chase'&&!paused)togglePause()})}catch(e){note(why)}};
 
 /* ---------- uppdatering ---------- */
 const tryMove=(o,nx,nz,r=.45)=>{const ok=(x,z)=>!blocked(x,z)&&!blocked(x+r,z)&&!blocked(x-r,z)&&!blocked(x,z+r)&&!blocked(x,z-r);if(ok(nx,nz)){o.x=nx;o.z=nz;return 0}if(ok(nx,o.z)){o.x=nx;return 1}if(ok(o.x,nz)){o.z=nz;return 1}return 2};
@@ -518,6 +523,8 @@ function frame(now){const raw=(now-last)/1000;last=now;const dt=min(.05,max(.001
  if(!vrOn&&!document.hidden){slow=raw>.03&&raw<.5?slow+1:max(0,slow-1);if(slow>70&&pr>.75){slow=0;pr=max(.75,pr*.8);ren.setPixelRatio(pr);size()}}
  skyM.position.copy(rig.position);ren.render(sc,cam)}
 const start0=start;$('play').onclick=()=>{if(paused){audio();togglePause()}else{runT=0;start0('chase')}};
+$('pauseB').onclick=()=>{if(!paused)togglePause()};$('again').onclick=()=>start0('chase');
+if(mob)$('keys').textContent='Dra med tummen på vänstra halvan för att cykla. Knapparna till höger spurtar, bromsar, plingar och flyger.';
 ren.shadowMap.needsUpdate=true;if(window.__test)window.G0={P,Q,Bd,G,N,E,blocked,inT,thief,gy,X,Z,PX,PY,key,act,start,camera,ren,sc,setT:v=>time=v,get s(){return{mode,lvl,time,total,pause,vrOn,paused,runT}},step};
 ren.setAnimationLoop(frame);
 </script>
