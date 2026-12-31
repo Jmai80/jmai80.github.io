@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Rörlighetscoach</title>
+<meta name="description" content="Träna rörlighet framför kameran. Coachen räknar, tar tid och säger vad du ska rätta.">
+<link rel="icon" type="image/png" sizes="32x32" href="../ikoner/favicon-32.png">
+<meta name="theme-color" content="#1746a2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<script src="https://jmai80.github.io/hem.js" data-spel="Rörlighetscoach" data-knapp="nej" defer></script>
+<style>
+:root{--bg:#1746a2;--deep:#0d2c6b;--ink:#fff;--soft:#cfdcf7;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 4px}h2{font-size:24px;line-height:1.15;margin:0}p{margin:6px 0}
+button,select,.file{font:600 16px Outfit,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+select{background:var(--deep)}
+.main{background:var(--sun);border-color:var(--sun);color:#1a1a1a}
+:focus-visible,.file:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+#stage{position:relative;background:var(--deep);border-radius:14px;overflow:hidden;height:min(66vh,620px);min-height:380px}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:calc(100% - 80px);object-fit:contain}
+.mirror{transform:scaleX(-1)}
+#fig{position:absolute;inset:0;width:100%;height:100%;padding:70px 16px 96px}
+#stage.live #fig{inset:auto auto 100px 12px;width:150px;height:104px;padding:6px;background:#0d2c6bcc;border-radius:10px}
+#big{position:absolute;top:12px;right:16px;font-size:clamp(48px,9vw,104px);font-weight:700;line-height:1;text-shadow:0 2px 12px #000a;font-variant-numeric:tabular-nums}
+#setinfo{position:absolute;top:14px;left:16px;max-width:60%;font-size:20px;font-weight:600;text-shadow:0 1px 8px #000c}
+#cue{position:absolute;left:0;right:0;bottom:0;padding:16px;background:var(--deep);font-size:clamp(22px,3.4vw,36px);font-weight:700;line-height:1.15;min-height:80px}
+#cue.fix{background:var(--sun);color:#1a1a1a}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#stage{height:62vh}}
+</style>
+<div class="top"><div><h1>Rörlighetscoach</h1><p id="day"></p></div>
+<label>Nivå <select id="level"><option value="0">Vecka 1–2</option><option value="1">Vecka 3–4</option><option value="2">Vecka 5–6</option><option value="3">Vecka 7–8</option></select></label></div>
+<div class="grid"><section>
+<div id="stage"><video id="v" playsinline muted hidden></video><canvas id="c" hidden></canvas><svg id="fig" viewBox="0 0 200 140" aria-hidden="true"></svg>
+<div id="setinfo"></div><div id="big"></div><div id="cue" role="status">Tryck på Starta kameran</div></div>
+<div class="bar"><button id="cam" class="main">Starta kameran</button><label class="file">Analysera en video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+<button id="flip" hidden>Byt kamera</button><button id="pause" hidden>Pausa</button><button id="stop" hidden>Stäng av</button><button id="snd" aria-pressed="true">Ljud: på</button></div>
+<h2 id="name"></h2><p id="how"></p><p id="place" style="color:var(--soft)"></p>
+<div id="sum" hidden style="background:var(--deep);border-radius:12px;padding:14px 16px;margin-top:14px"></div>
+</section>
+<section>
+<style>
+#list,#extra{list-style:none;margin:10px 0;padding:0}
+#list button,#extra button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;border:0;border-bottom:1px solid #ffffff40;border-radius:0;padding:12px 8px}
+#list button[aria-current=true],#extra button[aria-current=true]{background:#fff;color:var(--deep);border-radius:8px}
+#list span:last-child,#extra span:last-child{white-space:nowrap;font-weight:400}
+</style>
+<h2>Dagens pass</h2><ol id="list"></ol><h2>Extra</h2><ol id="extra"></ol>
+<div class="bar"><button id="done">Markera klar</button><button id="reset">Nollställ passet</button></div>
+<p style="color:var(--soft)">Värm upp i 5 minuter först. Klockan går bara när du är i rätt läge, och nästa set startar av sig självt.</p>
+<p style="color:var(--soft)">Bilden analyseras i din webbläsare och skickas ingenstans. Coachen ser vinklar, inte smärta: avbryt om något gör skarpt ont.</p>
+<p><a href="../" style="color:#fff;display:inline-block;padding:10px 0">Till alla spel</a></p>
+</section></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),D=180/Math.PI;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// ---------- geometri ----------
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ang=(a,b,c)=>{const d=Math.abs(Math.atan2(a.y-b.y,a.x-b.x)-Math.atan2(c.y-b.y,c.x-b.x))*D;return d>180?360-d:d};
+const lean=(s,h)=>Math.atan2(Math.abs(s.x-h.x),h.y-s.y)*D; // 0 = upprätt, 90 = vågrätt
+const side=(p,o)=>({ear:p[7+o],sh:p[11+o],el:p[13+o],wr:p[15+o],hip:p[23+o],kn:p[25+o],an:p[27+o],he:p[29+o],toe:p[31+o]});
+const near=p=>{const s=[0,1].map(o=>side(p,o)),v=x=>x.sh.v+x.hip.v+x.kn.v+x.an.v;return v(s[0])>=v(s[1])?s[0]:s[1]};
+const heelUp=l=>(l.toe.y-l.he.y)/(dist(l.toe,l.he)||1)>.4;
+const deg=x=>Math.round(x)+'°',no=c=>({ok:false,cue:c});
+// ---------- kontroller per övning: ok = tiden går, cue = det som ska rättas ----------
+const CHECK={
+ squat(p){const s=near(p),k=ang(s.hip,s.kn,s.an);return{ok:true,knee:k,cue:k<140&&lean(s.sh,s.hip)>60?'Lyft bröstet':'',m:k,ml:'Knävinkel'}},
+ deep(p){const s=near(p),k=ang(s.hip,s.kn,s.an);if(k>125)return no('Sjunk ner på huk');return{ok:true,m:k,ml:'Knävinkel',cue:heelUp(s)?'Tryck ner hälarna':lean(s.sh,s.hip)>60?'Lyft bröstet':k>95?'Sjunk lite djupare':''}},
+ hipflex(p){const a=side(p,0),b=side(p,1),[bk,fr]=a.kn.y>b.kn.y?[a,b]:[b,a],shin=dist(bk.kn,bk.an);
+  if(bk.kn.y-fr.kn.y<.3*dist(bk.hip,bk.kn)||lean(bk.sh,bk.hip)>50)return no('Ett knä i golvet, andra foten fram');
+  const d=Math.sign(fr.an.x-bk.kn.x)||1,l=Math.atan2((bk.sh.x-bk.hip.x)*d,bk.hip.y-bk.sh.y)*D,t=Math.atan2((bk.hip.x-bk.kn.x)*d,bk.kn.y-bk.hip.y)*D,e=t-l;
+  return{ok:true,m:e,ml:'Höftsträckning',cue:l>20?'Räta upp överkroppen':l<-14?'Svanka inte, spänn sätet':e<8?'Skjut fram höften':''}},
+ ham(p){const a=side(p,0),b=side(p,1),u=a.an.y<b.an.y?a:b;
+  if(Math.abs(lean(u.sh,u.hip)-90)>35)return no('Lägg dig på rygg');
+  const r=Math.atan2(u.hip.y-u.an.y,Math.abs(u.an.x-u.hip.x))*D;if(r<30)return no('Dra upp ena benet');
+  return{ok:true,m:r,ml:'Benets höjd',cue:ang(u.hip,u.kn,u.an)<145?'Sträck knät lite mer':''}},
+ calf(p,set){const a=side(p,0),b=side(p,1),w={x:(a.wr.x+b.wr.x)/2,y:0},bk=Math.abs(a.an.x-w.x)>Math.abs(b.an.x-w.x)?a:b,k=ang(bk.hip,bk.kn,bk.an);
+  if(lean(bk.sh,bk.hip)>60||Math.abs(a.an.x-b.an.x)<.5*dist(bk.kn,bk.an))return no('Ta ett långt steg bak från väggen');
+  const f=Math.atan2(Math.abs(bk.kn.x-bk.an.x),bk.an.y-bk.kn.y)*D;
+  return{ok:true,m:f,ml:'Vristvinkel',cue:heelUp(bk)?'Tryck ner bakre hälen':set%2==0&&k<155?'Sträck bakre knät':set%2==1&&k>170?'Böj bakre knät lite':''}},
+ butter(p){const a=side(p,0),b=side(p,1),t=(dist(a.sh,a.hip)+dist(b.sh,b.hip))/2;
+  if(dist(a.kn,b.kn)<.9*t||(a.an.y+b.an.y-a.hip.y-b.hip.y)/2>.6*t)return no('Sitt ner med knäna åt sidorna');
+  const h=((a.an.y+b.an.y)/2-(a.kn.y+b.kn.y)/2)/t*100;
+  return{ok:true,m:h,ml:'Knähöjd',unit:' %',cue:dist(a.an,b.an)>.6*t?'För ihop fotsulorna':Math.abs(Math.atan((a.sh.y-b.sh.y)/(a.sh.x-b.sh.x||1)))*D>10?'Sitt rakt, axlarna i nivå':''}},
+ plank(p){const s=near(p),t=dist(s.sh,s.hip);
+  if(Math.abs(lean(s.sh,s.hip)-90)>40||s.wr.y-s.sh.y<.4*t||ang(s.hip,s.kn,s.an)<140)return no('Ställ dig i planka på raka armar');
+  const y=s.sh.y+(s.an.y-s.sh.y)*(s.hip.x-s.sh.x)/((s.an.x-s.sh.x)||1),g=(s.hip.y-y)/t;
+  return{ok:true,m:ang(s.sh,s.hip,s.an),ml:'Kroppslinje',cue:g>.16?'Lyft höften':g<-.2?'Sänk höften':ang(s.sh,s.el,s.wr)<150?'Sträck armarna':''}},
+ dog(p){const s=near(p),t=dist(s.sh,s.hip);
+  if(s.sh.y-s.hip.y<.25*t||s.wr.y<s.sh.y||s.an.y-s.hip.y<.6*t)return no('Händer och fötter i golvet, höften högt');
+  const a=ang(s.wr,s.sh,s.hip);return{ok:true,m:a,ml:'Axelvinkel',cue:ang(s.sh,s.el,s.wr)<150?'Sträck armarna':a<150?'Pressa bröstet mot låren':''}},
+ lunge(p,set,b){const a=side(p,0),d=side(p,1),t=(dist(a.sh,a.hip)+dist(d.sh,d.hip))/2,ka=ang(a.hip,a.kn,a.an),kd=ang(d.hip,d.kn,d.an);
+  if(Math.abs(a.an.x-d.an.x)<t)return no('Ställ fötterna brett isär');
+  const l=b=='vänster'||(!b&&ka<kd),k=l?ka:kd,o=l?kd:ka;if(k>140)return no(b?'Sitt ner över '+b+' ben':'Sitt ner över ena benet');
+  return{ok:true,m:k,ml:'Knävinkel',cue:o<150?'Sträck det andra benet':lean(a.sh,a.hip)>50?'Lyft bröstet':''}},
+ reach(p){const a=side(p,0),d=side(p,1),t=(dist(a.sh,a.hip)+dist(d.sh,d.hip))/2;
+  if(a.wr.y>a.ear.y-.15*t||d.wr.y>d.ear.y-.15*t)return no('Båda armarna rakt upp');
+  const m=(ang(a.el,a.sh,a.hip)+ang(d.el,d.sh,d.hip))/2;return{ok:true,m,ml:'Axelvinkel',cue:Math.min(ang(a.sh,a.el,a.wr),ang(d.sh,d.el,d.wr))<150?'Sträck armarna':lean({x:(a.sh.x+d.sh.x)/2,y:(a.sh.y+d.sh.y)/2},{x:(a.hip.x+d.hip.x)/2,y:(a.hip.y+d.hip.y)/2})>12?'Stå rakt':''}}
+};
+// ---------- övningar: dos per nivå [set, reps/sek]; pose ritas som streckfigur ----------
+const S='Ställ kameran i höfthöjd, 2–3 meter bort, och stå med sidan mot den.',G='Ställ kameran lågt, 2–3 meter bort, med din sida mot den.';
+const EX=[
+{id:'squat',n:'Knäböj, hälarna på bok',rep:1,low:1,d:[[2,10],[3,10],[3,10],[3,8]],how:'Hälarna på en bok, sänk dig långsamt och res dig hela vägen. Vecka 7–8 utan bok.',where:S,
+ p:{head:[90,42],sh:[82,62],el:[104,64],wr:[124,62],hip:[62,96],k:[98,94],a:[82,120],t:[102,125]},x:'M72 122h16v6h-16z'},
+{id:'deep',n:'Djup niga med stöd',low:1,d:[[3,20],[3,30],[3,45],[2,60]],how:'Håll i en dörrkarm, sjunk så djupt det går och häng kvar.',where:S,
+ p:{head:[90,54],sh:[82,73],el:[104,78],wr:[124,72],hip:[64,112],k:[100,92],a:[82,121],t:[102,126]},x:'M125 20h5v108h-5z'},
+{id:'hipflex',n:'Höftböjare, ett knä i golvet',side:1,d:[[2,45],[2,60],[2,60],[2,60]],how:'Kudde under knät. Spänn sätet och för höften framåt utan att svanka.',where:G,
+ p:{head:[99,26],sh:[97,46],el:[84,64],wr:[96,78],hip:[96,84],k:[128,88],a:[126,120],t:[143,126],k2:[78,122],a2:[46,122],t2:[36,126]}},
+{id:'ham',n:'Baksida lår, liggande',side:1,d:[[2,45],[2,60],[2,60],[2,60]],how:'Handduk runt foten. Dra upp benet så rakt du kan, det andra ligger kvar.',where:G,
+ p:{head:[30,118],sh:[48,122],el:[72,100],wr:[98,78],hip:[96,122],k:[106,84],a:[114,46],t:[104,38],k2:[132,122],a2:[168,122],t2:[172,111]}},
+{id:'calf',n:'Vad mot vägg',side:1,d:[[2,30],[2,45],[2,45],[2,45]],how:'Set 1 med rakt bakre knä, set 2 med böjt. Hälen kvar i golvet.',where:S,
+ p:{head:[122,32],sh:[112,50],el:[138,54],wr:[162,50],hip:[92,84],k:[122,98],a:[114,121],t:[131,126],k2:[72,103],a2:[52,121],t2:[69,126]},x:'M164 10h5v118h-5z'},
+{id:'butter',n:'Fjärilen, sittande',low:1,d:[[1,60],[2,60],[2,60],[2,60]],how:'Fotsulorna ihop och rak rygg. Sitt gärna på en kudde.',where:'Ställ kameran lågt, 2 meter bort, och sitt vänd mot den.',
+ p:{head:[100,40],sh:[84,64],sh2:[116,64],el:[74,90],wr:[94,116],el2:[126,90],wr2:[106,116],hip:[90,110],hip2:[110,110],k:[56,112],a:[95,122],t:[98,126],k2:[144,112],a2:[105,122],t2:[102,126]}},
+{id:'plank',n:'Planka',d:[[2,30],[3,30],[3,40],[3,45]],how:'Raka armar, händerna under axlarna, kroppen i en linje.',where:G,
+ p:{head:[158,68],sh:[140,76],el:[141,100],wr:[142,126],hip:[96,89],k:[66,101],a:[36,112],t:[42,126]}},
+{id:'dog',n:'Nedåtgående hund',d:[[2,20],[3,30],[3,30],[3,40]],how:'Höften högt, pressa bröstet mot låren. Böj gärna knäna.',where:G,
+ p:{head:[143,101],sh:[134,84],el:[150,104],wr:[166,126],hip:[100,46],k:[78,84],a:[54,118],t:[70,126]}},
+{id:'lunge',n:'Sidoutfall',extra:1,side:1,low:1,d:[[2,20],[2,30],[2,30],[2,45]],how:'Stå brett, sitt ner över ena benet och håll det andra rakt.',where:'Ställ kameran i höfthöjd, 2–3 meter bort, och stå vänd mot den.',
+ p:{head:[78,30],sh:[64,52],sh2:[94,52],el:[56,76],wr:[74,88],el2:[102,76],wr2:[84,88],hip:[68,92],hip2:[86,92],k:[42,96],a:[52,121],t:[40,126],k2:[118,106],a2:[150,121],t2:[162,126]}},
+{id:'reach',n:'Sträck uppåt',extra:1,d:[[2,20],[3,20],[3,30],[3,40]],how:'Båda armarna rakt upp, så högt du kan, utan att svanka.',where:'Ställ kameran 2–3 meter bort, så att händerna får plats, och stå vänd mot den.',
+ p:{head:[100,42],sh:[86,60],sh2:[114,60],el:[82,36],wr:[85,12],el2:[118,36],wr2:[115,12],hip:[92,90],hip2:[108,90],k:[90,106],a:[90,121],t:[82,126],k2:[110,106],a2:[110,121],t2:[118,126]}}];
+const line=(...q)=>`<polyline points="${q.map(x=>x.join()).join(' ')}"/>`;
+const draw=e=>{const p=e.p,far=p.k2?line(p.hip2||p.hip,p.k2,p.a2,p.t2):'';
+ $('fig').innerHTML=`<path d="M6 129h188" stroke="#fff" stroke-width="1.5"/>${e.x?`<path d="${e.x}" fill="#cfdcf7"/>`:''}<g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8fb0f2">${far}</g><g stroke="#ffd23f">${line(p.sh,p.hip,p.k,p.a,p.t)}${p.sh2?line(p.sh,p.sh2)+line(p.sh2,p.hip2)+line(p.hip,p.hip2):''}</g><g stroke="#fff" stroke-width="6">${line(p.sh,p.el,p.wr)}${p.sh2?line(p.sh2,p.el2,p.wr2):''}</g></g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="10" fill="#fff"/>`};
+// ---------- tillstånd ----------
+const now=new Date(),key=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+const wk=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,30))/6048e5);
+let lv=Math.max(0,Math.min(3,Math.floor(wk/2))),cur=0,done=load('coach-'+key,[]),best=load('coach-best',{}),sound=load('coach-sound',true);
+let mode='',paused=false,phase='idle',stepI=0,val=0,okT=0,badT=0,last=0,restEnd=0,rep=null,stats=null,facing='user',stream=null,tts=null,actx=null,lastSay=0,cueT=0,cueNow='',ready=false,gen=0;
+const dose=e=>e.d[lv],steps=e=>{const[n]=dose(e),r=[];for(let i=0;i<n;i++)e.side?r.push({s:i,b:'vänster'},{s:i,b:'höger'}):r.push({s:i});return r};
+const doseT=e=>{const[n,a]=dose(e);return`${n} × ${a}${e.rep?'':' s'}${e.side?' per sida':''}`};
+const left=x=>!x.extra&&!done.includes(x.id);
+const list=()=>{for(const[k,z]of[['list',0],['extra',1]])$(k).innerHTML=EX.map((e,i)=>!!e.extra!=z?'':`<li><button data-i="${i}" aria-current="${i==cur}"><span>${done.includes(e.id)?'✓ ':''}${e.n}</span><span>${doseT(e)}</span></button></li>`).join('')};
+const fresh=()=>{stats={cues:{},hold:0,reps:0,best:null}};
+const pick=(i,keep)=>{cur=i;stepI=0;val=0;okT=0;rep=null;fresh();const e=EX[i];$('name').textContent=e.n+', '+doseT(e);$('how').textContent=e.how;$('place').textContent=e.where;draw(e);list();if(!keep)$('sum').hidden=true;if(mode=='cam')prep(12);else if(!mode)$('setinfo').textContent='',$('big').textContent=''};
+const show=(t,fix)=>{if($('cue').textContent!=t)$('cue').textContent=t;$('cue').className=fix?'fix':''};
+const beep=(f=880,d=.12)=>{if(!sound||!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)};
+const say=(t,force)=>{const n=performance.now();if(!sound||!tts||(!force&&n-lastSay<6000))return;lastSay=n;tts.speak(t,{language:'sv'}).catch(e=>{if(e?.code=='not_granted')tts=null;if(e?.code=='rate_limited')lastSay=n+30000})};
+const stepName=()=>{const e=EX[cur],s=steps(e)[stepI];return`Set ${s.s+1} av ${dose(e)[0]}${s.b?', '+s.b+' ben':''}`};
+const prep=sec=>{phase='rest';restEnd=performance.now()+sec*1000;val=0;okT=0;rep=null;say(`${EX[cur].n}. ${stepName()}`,true)};
+const best1=(e,m)=>stats.best==null||(e.low?m<stats.best:m>stats.best);
+const summary=(file)=>{const e=EX[cur],c=Object.entries(stats.cues).filter(x=>x[1]>1.5).sort((a,b)=>b[1]-a[1]).slice(0,3),old=best[e.id],u=stats.unit||'°';
+ let h=`<h2>${e.n}</h2><p>${e.rep?stats.reps+' repetitioner':Math.round(stats.hold)+' sekunder i rätt läge'}${stats.best!=null?`. Bästa ${stats.ml.toLowerCase()}: ${Math.round(stats.best)}${u}`:''}${old!=null&&stats.best!=null?` (tidigare bäst ${Math.round(old)}${u})`:''}.</p>`;
+ h+=stats.hold||stats.reps?(c.length?`<p>Att jobba på: ${c.map(x=>x[0].toLowerCase()).join(', ')}.</p>`:'<p>Inga tydliga fel.</p>'):`<p>Jag kunde inte se övningen. Filma från rätt håll med hela kroppen i bild.</p>`;
+ $('sum').innerHTML=h;$('sum').hidden=false;
+ if(stats.best!=null&&(old==null||(e.low?stats.best<old:stats.best>old))){best[e.id]=stats.best;save('coach-best',best)}};
+const mark=()=>{const id=EX[cur].id;if(!done.includes(id))done.push(id);save('coach-'+key,done)};
+const next=()=>{beep(1320,.3);const e=EX[cur];stepI++;val=0;rep=null;okT=0;
+ if(stepI<steps(e).length){prep(e.side?12:25);return}
+ stepI=0;summary();mark();const n=EX.findIndex((x,i)=>i>cur&&left(x)),m=e.extra?-1:n<0?EX.findIndex(left):n;
+ if(m<0){list();phase='end';const t=e.extra?'Klart. Bra jobbat!':'Passet är klart. Bra jobbat!';show(t);$('big').textContent='';say(t,true)}else{pick(m,true);prep(30)}};
+// ---------- varje bildruta ----------
+const NEED=[11,12,23,24,25,26,27,28];
+const tick=(p,t)=>{const dt=Math.min(.3,Math.max(0,t-last));last=t;const e=EX[cur],file=mode=='file';
+ if(paused||phase=='end')return;
+ if(!file){$('setinfo').textContent=e.n+'. '+stepName();
+  if(phase=='rest'){const r=Math.ceil((restEnd-performance.now())/1000);$('big').textContent=Math.max(0,r);show('Gör dig redo');if(r<=0){phase='go';beep()}return}}
+ const target=dose(e)[1],put=()=>$('big').textContent=e.rep?`${stats&&file?stats.reps:val}`:file?Math.floor(stats.hold)+' s':Math.max(0,Math.ceil(target-val));put();
+ let r;
+ const vis=p&&[0,1].some(o=>[11,23,25,27].every(i=>{const q=p[i+o];return q.v>.45&&q.y>-.02&&q.y<1.02&&q.x>-.02&&q.x<p.asp+.02}));
+ if(!vis)r=no(p?'Hela kroppen måste synas, backa lite':'Jag ser dig inte, ställ dig i bild');else r=CHECK[e.id](p,file?0:steps(e)[stepI].s,file?'':steps(e)[stepI].b);
+ if(r.ok&&r.m!=null){stats.ml=r.ml;stats.unit=r.unit;}
+ if(r.ok){okT+=dt;badT=0}else{badT+=dt;if(badT>.6)okT=0}
+ const on=r.ok&&okT>.8;
+ if(on&&r.cue)stats.cues[r.cue]=(stats.cues[r.cue]||0)+dt;
+ if(e.rep){if(on){rep??={down:false,min:180};if(r.knee<125){rep.down=true}if(rep.down)rep.min=Math.min(rep.min,r.knee);
+   if(rep.down&&r.knee>155){val++;stats.reps++;if(best1(e,rep.min))stats.best=rep.min;beep();rep.msg=rep.min>100?'Gå lite djupare':'Bra djup';if(rep.min>100)stats.cues['Gå lite djupare']=(stats.cues['Gå lite djupare']||0)+1;rep={down:false,min:180,msg:rep.msg}}}
+ }else if(on){val+=dt;stats.hold+=dt;if(best1(e,r.m))stats.best=r.m}
+ const txt=r.cue||(e.rep?(rep?.msg||'Sänk dig långsamt'):on?`Bra, håll kvar. ${r.ml} ${Math.round(r.m)}${r.unit||'°'}`:'Bra, stanna där');
+ if(txt!=cueNow&&t-cueT>.7){cueNow=txt;cueT=t;show(txt,!!r.cue);if(r.cue&&!file)say(r.cue)}
+ put();if(!file&&val>=target)next()};
+// ---------- kroppsigenkänning ----------
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
+const v=$('v'),c=$('c'),g=c.getContext('2d');let pose=null;
+const onRes=res=>{if(!mode)return;const w=c.width=v.videoWidth,h=c.height=v.videoHeight;if(!h)return;let p=null;
+ if(res.poseLandmarks){p=res.poseLandmarks.map(q=>({x:q.x*w/h,y:q.y,v:q.visibility??1}));p.asp=w/h;g.lineWidth=h/90;g.lineCap='round';g.strokeStyle='#ffd23f';
+  for(const[a,b]of BONES)if(p[a].v>.4&&p[b].v>.4){g.beginPath();g.moveTo(p[a].x*h,p[a].y*h);g.lineTo(p[b].x*h,p[b].y*h);g.stroke()}
+  g.fillStyle='#fff';for(const i of NEED)if(p[i].v>.4){g.beginPath();g.arc(p[i].x*h,p[i].y*h,h/75,0,7);g.fill()}}
+ tick(p,mode=='file'?v.currentTime:performance.now()/1000)};
+// Samma kroppsmodell som i Snöbollskriget, i en egen tråd. Bilden lämnar aldrig enheten.
+const BAS=new URL('../snobollskriget/rorelse/',document.baseURI).href;
+const initPose=()=>pose?Promise.resolve():new Promise((ok,nej)=>{const a=new Worker(BAS+'arbetare.js');let svar=null,miss=0;
+ a.onerror=e=>{e.preventDefault?.();nej(Error('modell'))};
+ a.onmessage=({data:d})=>{if(d.typ=='klar'){pose={send:({image})=>createImageBitmap(image).then(bild=>new Promise((k,f)=>{svar=[k,f];a.postMessage({typ:'bild',bild,t:performance.now()},[bild])}))};ok()}
+  else if(d.typ=='fel'&&d.start){a.terminate();nej(Error(d.text))}
+  else if(svar){const[k,f]=svar;svar=null;if(d.typ=='kropp'){miss=0;const l=d.kroppar[0];onRes({poseLandmarks:l&&l.map(q=>({x:q[0],y:q[1],visibility:q[2]}))});k()}else ++miss>20?f(Error(d.text)):k()}};
+ a.postMessage({typ:'start',bas:BAS})});
+const loop=async id=>{while(id==gen&&mode){if(v.readyState>=2&&!paused&&!(mode=='file'&&v.paused)){try{await pose.send({image:v})}catch(e){console.error(e);show('Kroppsigenkänningen stannade. Ladda om sidan.',true);return}}
+ await new Promise(r=>requestAnimationFrame(r))}};
+const ui=on=>{$('stage').classList.toggle('live',on);v.hidden=c.hidden=!on;for(const i of['pause','stop'])$(i).hidden=!on;$('flip').hidden=!(on&&mode=='cam');$('cam').hidden=on};
+const stop=msg=>{gen++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.pause();v.srcObject=null;if(v.src){URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load()}mode='';phase='idle';paused=false;$('pause').textContent='Pausa';ui(false);$('big').textContent=$('setinfo').textContent='';show(msg||'Tryck på Starta kameran')};
+const audio=()=>{try{actx??=new AudioContext();actx.resume()}catch{}};
+const begin=async()=>{show('Laddar kroppsigenkänning, cirka 17 MB första gången');try{await initPose();return true}catch(e){console.error(e);stop('Kroppsigenkänningen gick inte att ladda. Ladda om sidan och försök igen.');return false}};
+const cam=async()=>{audio();stop('Väntar på kameran');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:720}},audio:false})}
+ catch(e){show(e.name=='NotFoundError'?'Ingen kamera hittades. Välj Analysera en video i stället.':'Tillåt kameran i webbläsaren, eller välj Analysera en video.',true);return}
+ mode='cam';const id=++gen;v.srcObject=stream;v.className=c.className=facing=='user'?'mirror':'';ui(true);await v.play().catch(()=>{});
+ if(!await begin()||id!=gen)return;try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
+ fresh();stepI=0;last=performance.now()/1000;prep(12);loop(id)};
+$('cam').onclick=cam;$('flip').onclick=()=>{facing=facing=='user'?'environment':'user';cam()};
+$('file').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;audio();stop();mode='file';const id=++gen;v.src=URL.createObjectURL(f);v.className=c.className='';ui(true);$('sum').hidden=true;
+ if(!await begin()||id!=gen)return;fresh();val=0;okT=0;rep=null;last=0;cueT=-1;phase='go';$('setinfo').textContent=EX[cur].n;
+ v.onended=()=>{if(id==gen){summary(true);stop('Videon är analyserad')}};v.onerror=()=>{if(id==gen&&v.src)stop('Videon gick inte att spela upp')};v.playbackRate=1;try{await v.play()}catch{if(id==gen)stop('Videon gick inte att spela upp');return}loop(id)};
+$('stop').onclick=()=>{tts?.stop();stop()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Fortsätt':'Pausa';if(mode=='file')paused?v.pause():v.play();if(paused)show('Pausad');else if(mode=='cam'&&phase=='rest')restEnd=performance.now()+8000};
+const snd=()=>{$('snd').textContent='Ljud: '+(sound?'på':'av');$('snd').setAttribute('aria-pressed',sound)};snd();
+$('snd').onclick=()=>{sound=!sound;save('coach-sound',sound);audio();if(!sound)tts?.stop();snd()};
+$('list').onclick=$('extra').onclick=ev=>{const b=ev.target.closest('button');if(b)pick(+b.dataset.i)};
+$('level').value=lv;$('level').onchange=ev=>{lv=+ev.target.value;pick(cur)};
+$('done').onclick=()=>{mark();const m=EX.findIndex(left);pick(m<0?cur:m)};
+$('reset').onclick=()=>{done=[];save('coach-'+key,done);pick(0)};
+$('day').textContent=now.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
+const f0=EX.findIndex(left);pick(f0<0?0:f0);
+if(window.speechSynthesis)tts={speak(t){const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';speechSynthesis.cancel();speechSynthesis.speak(u);return Promise.resolve()},stop(){speechSynthesis.cancel()}};
+}
+</script></body></html>
